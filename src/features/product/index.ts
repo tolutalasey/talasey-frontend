@@ -6,3 +6,4 @@ export { ProductPhotos } from './components/ProductPhotos';
 export { getProduct, getProductHandles } from './loaders.server';
 export { productDescription, productPath, productStructuredData } from './seo';
 export { getProductView, leadTimeText, type ProductView } from './view.server';
+export { MERGED_PRODUCTS } from './merged-products';

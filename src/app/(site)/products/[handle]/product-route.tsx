@@ -16,6 +16,7 @@ import {
   getProduct,
   getProductView,
   leadTimeText,
+  MERGED_PRODUCTS,
   OfflineAction,
   ProductPage,
   ProductActions,
@@ -79,6 +80,8 @@ export async function productRouteMetadata(
   query: Query,
   colourSlug?: string,
 ): Promise<Metadata> {
+  const merged = MERGED_PRODUCTS[handle];
+  if (merged) permanentRedirect(colourPath(merged.handle, merged.colour));
   const product = await getProduct(handle);
   if (!product) notFound();
   const colour = colourSlug ? colourFromSlug(product.options, colourSlug) : null;
@@ -170,6 +173,8 @@ export async function ProductRoute({
   query: Query;
   colourSlug?: string;
 }) {
+  const merged = MERGED_PRODUCTS[handle];
+  if (merged) permanentRedirect(colourPath(merged.handle, merged.colour));
   const found = await getProduct(handle);
   if (!found) notFound();
   const colour = colourSlug ? colourFromSlug(found.options, colourSlug) : null;

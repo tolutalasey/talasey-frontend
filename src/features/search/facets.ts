@@ -50,9 +50,13 @@ const KINDS: { kind: string; words: RegExp }[] = [
   { kind: 'Porcelain', words: /\bporcelain\b/i },
   {
     kind: 'Natural stone',
-    words: /\b(sandstone|limestone|granite|slate|basalt|yorkstone|natural stone)\b/i,
+    words:
+      /\b(sandstone|limestone|granite|slate|basalt|yorkstone|natural stone|classicstone|cragstone|premiastone|fossestone|cottagestone)\b/i,
   },
   { kind: 'Walling', words: /\b(walling|copings?)\b/i },
+  { kind: 'Edging', words: /\bedging\b/i },
+  { kind: 'Block paving, setts & cobbles', words: /\b(block paving|setts|pavers|cobbles)\b/i },
+  { kind: 'Circle kits', words: /\bcircle kits?\b/i },
   { kind: 'Porcelain cladding', words: /\bporcelain\b.*\bcladding\b/i },
   { kind: 'Composite cladding', words: /^(?!.*\bporcelain\b).*\bcladding\b/i },
   { kind: 'Cleaners', words: /\b(cleaners?|cleanser|remover|eraser|green[- ]off)\b/i },
