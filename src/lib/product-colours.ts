@@ -25,12 +25,15 @@ export const colourFromSlug = (options: Option[], slug: string) =>
 // The words that say what a product is, so the colour goes in front of them:
 // "Anno Lite Porcelain Paving" in Pearl is "Anno Lite Pearl Porcelain Paving".
 const KIND_WORDS =
-  /^(shadow|traditional|porcelain|sandstone|limestone|granite|slate|basalt|natural|paving|composite|decking|cladding|fencing|fence|planter|pergola|screen|edging|walling|copings?|kerbs?|setts|block|artificial|jointing)$/i;
+  /^(shadow|traditional|porcelain|sandstone|limestone|granite|slate|basalt|natural|paving|composite|decking|cladding|fencing|fence|planter|pergola|screen|edging|walling|copings?|kerbs?|setts|block|artificial|jointing|patio|circle|cobbles|pavers|fire)$/i;
+const STONE_COLOUR = /\b(sandstone|limestone|slate|yorkstone)$/i;
 
 export function colourTitle(title: string, colour: string): string {
   if (title.toLowerCase().includes(colour.toLowerCase())) return title;
+  const named = STONE_COLOUR.test(colour) ? title.replace(/^Natural Stone /, '') : title;
+  if (named !== title) return `${colour} ${named}`;
   const words = title.split(' ');
-  const at = words.findIndex((word, index) => index > 0 && KIND_WORDS.test(word));
+  const at = words.findIndex((word) => KIND_WORDS.test(word));
   return at < 0
     ? `${title} ${colour}`
     : [...words.slice(0, at), colour, ...words.slice(at)].join(' ');
