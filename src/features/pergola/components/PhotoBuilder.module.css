@@ -97,6 +97,41 @@
   font-size: 0.75rem;
 }
 
+.shot {
+  object-fit: contain;
+  background: var(--color-white);
+}
+
+.gallery {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+}
+
+.gallery button {
+  flex: none;
+  width: 6rem;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: var(--color-white);
+  cursor: pointer;
+}
+
+.gallery button[aria-pressed='true'] {
+  border-color: var(--color-brand800);
+}
+
+.gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
 .views {
   display: flex;
   flex-wrap: wrap;

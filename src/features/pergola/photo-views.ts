@@ -59,3 +59,50 @@ export function sidePhoto(length: number, look: SideLook): string {
   );
   return `${FOLDER}/side-${nearest}-${look}.webp`;
 }
+
+export interface PergolaPhoto {
+  file: string;
+  kind: 'setting' | 'studio' | 'dimensions';
+  width: number;
+  height: number;
+  with: string[];
+}
+
+export interface GalleryPhoto {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+const KIND_TEXT: Record<PergolaPhoto['kind'], string> = {
+  setting: 'in a garden',
+  studio: 'on its own',
+  dimensions: 'with its measurements',
+};
+
+const listed = (items: string[]) =>
+  items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+
+// Talasey's own photos of the pergola at this size and fixing: in gardens, on its own, then
+// its measurements.
+export function galleryPhotos(
+  rules: Pick<PergolaRules, 'slug' | 'range'>,
+  size: Pick<PergolaSize, 'width' | 'depth' | 'label'> | null,
+  fixing: Fixing | null,
+  photos: Record<string, PergolaPhoto[]>,
+): GalleryPhoto[] {
+  if (!size) return [];
+  const key = `${model(rules)}-${size.width}x${size.depth}-${fixing ?? 'free-standing'}`;
+  return (photos[key] ?? []).map((photo) => ({
+    src: `/images/pergolas/${key}/${photo.file}`,
+    alt: [
+      `${rules.range} Pergola ${size.label}, ${fixing === 'wall-mounted' ? 'wall-mounted' : 'free-standing'}, ${KIND_TEXT[photo.kind]}`,
+      photo.with.length ? `with ${listed(photo.with)}` : '',
+    ]
+      .filter(Boolean)
+      .join(' '),
+    width: photo.width,
+    height: photo.height,
+  }));
+}

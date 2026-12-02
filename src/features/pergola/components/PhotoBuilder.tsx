@@ -20,7 +20,15 @@ import {
   type SideOption,
   type Slat,
 } from '../rules';
-import { PHOTO_HEIGHT, PHOTO_WIDTH, sideLook, sidePhoto, wholePhoto } from '../photo-views';
+import {
+  galleryPhotos,
+  PHOTO_HEIGHT,
+  PHOTO_WIDTH,
+  sideLook,
+  sidePhoto,
+  wholePhoto,
+} from '../photo-views';
+import { PERGOLA_PHOTOS } from '../pergola-photos';
 import { BiggerSize, type OtherBuilder } from './BiggerSize';
 import { lookOf, type SceneSide } from './PergolaScene3D';
 import { pounds, usePergolaBuild } from './usePergolaBuild';
@@ -35,7 +43,8 @@ interface Props {
 }
 
 type Step = 'structure' | 'styling' | 'addons' | 'overview';
-type View = 'whole' | 'all' | 'spin' | SideId;
+type Tab = 'whole' | 'all' | 'spin' | SideId;
+type View = Tab | 'photo';
 
 const PergolaScene3D = dynamic(() => import('./PergolaScene3D'), {
   ssr: false,
@@ -103,9 +112,16 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
   const [step, setStep] = useState<Step>('structure');
   const [view, setView] = useState<View>('whole');
   const [activeSide, setActiveSide] = useState<SideId>('front');
+  const [shot, setShot] = useState(0);
 
   const size = sizeOf(rules, build);
   const sides = size ? sidesOf(size, build.fixing) : [];
+  const gallery = galleryPhotos(rules, size, build.fixing, PERGOLA_PHOTOS);
+  const shown = gallery[shot] ?? gallery[0];
+  const showPhoto = (at: number) => {
+    setShot(at);
+    setView('photo');
+  };
   const sideById = (id: SideId) => sides.find((side) => side.id === id);
   const optionOf = (id: SideId) =>
     rules.sides.find((option) => option.name === build.sides[id].option) ?? null;
@@ -146,6 +162,24 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
   });
 
   const stage = () => {
+    if (view === 'photo' && shown) {
+      return (
+        <>
+          <Image
+            key={shown.src}
+            src={shown.src}
+            alt={shown.alt}
+            width={shown.width}
+            height={shown.height}
+            sizes="(min-width: 64rem) 60vw, 100vw"
+            className={`${styles.photo} ${styles.shot}`}
+          />
+          <span className={styles.chip}>
+            {shot + 1} of {gallery.length}
+          </span>
+        </>
+      );
+    }
     if (view === 'spin' && size) {
       return (
         <>
@@ -196,7 +230,7 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
         </div>
       );
     }
-    const side = view === 'whole' || view === 'spin' ? null : sideById(view);
+    const side = view === 'whole' || view === 'spin' || view === 'photo' ? null : sideById(view);
     const src = side && !side.onWall ? sideShot(side) : wholePhoto(rules, size, build.fixing);
     const label = side
       ? `${side.name} side (${side.length} m) · ${sideCaption(side)}`
@@ -466,7 +500,7 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
         <section className={styles.stage} aria-label="Preview">
           <div className={styles.frame}>{stage()}</div>
           <div className={styles.views} role="tablist" aria-label="Preview view">
-            {(['whole', 'spin', 'all', ...SIDE_ORDER] as View[]).map((option) => (
+            {(['whole', 'spin', 'all', ...SIDE_ORDER] as Tab[]).map((option) => (
               <button
                 key={option}
                 type="button"
@@ -488,6 +522,20 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
               </button>
             ))}
           </div>
+          {gallery.length > 0 && (
+            <div className={styles.gallery} aria-label="Photos of this pergola">
+              {gallery.map((photo, at) => (
+                <button
+                  key={photo.src}
+                  type="button"
+                  aria-pressed={view === 'photo' && shown === photo}
+                  onClick={() => showPhoto(at)}
+                >
+                  <Image src={photo.src} alt={photo.alt} width={120} height={120} sizes="6rem" />
+                </button>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className={styles.panel} aria-label="Build your pergola">
