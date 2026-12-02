@@ -22,6 +22,16 @@ export function CatalogueTransfer() {
             Download as Excel (.xlsx)
           </a>
         </p>
+        <p>
+          To change products in bulk, download them as the product master sheet, edit it and upload
+          it below. Prices, weights, names and descriptions are updated; options without a SKU are
+          listed on the Not imported tab.
+        </p>
+        <p>
+          <a href="/admin/catalogue/export/master-sheet/" download>
+            Download as product master sheet (.xlsx)
+          </a>
+        </p>
       </section>
 
       <form action={action} className={`${styles.panel} ${styles.stack}`} aria-labelledby="import">
