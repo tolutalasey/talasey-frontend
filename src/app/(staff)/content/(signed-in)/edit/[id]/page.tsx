@@ -36,11 +36,13 @@ export default async function EditContent({ params, searchParams }: Props) {
   const status = CONTENT_STATUS[document.status];
   return (
     <>
-      <PageHeader
-        back={{ href: `/content/${type.type}/`, label: type.label }}
-        title={document.title}
-        meta={<Badge tone={status.tone}>{status.label}</Badge>}
-      />
+      {!hasPagePreview(type.type) && (
+        <PageHeader
+          back={{ href: `/content/${type.type}/`, label: type.label }}
+          title={document.title}
+          meta={<Badge tone={status.tone}>{status.label}</Badge>}
+        />
+      )}
       <Notice message={message} error={error} />
       <ContentEditor
         document={{ ...document, draft: withPhotoDefaults(type.type, document.draft) }}

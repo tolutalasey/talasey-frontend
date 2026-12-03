@@ -19,6 +19,8 @@ import { CONTENT_STATUS, savedAt } from './ContentList';
 import { LivePreview } from './LivePreview';
 import { PickPanel } from './PickPanel';
 import { PickProvider } from './PickContext';
+import { EditorStudio } from './EditorStudio';
+import { SectionPanel } from './SectionPanel';
 
 const STATUS_TEXT = {
   draft: 'Not on the site yet.',
@@ -153,6 +155,28 @@ function Publishing({ document, type, releases, preview }: Props) {
   );
 }
 
+const STUDIO_STATUS = {
+  draft: 'Not on the site yet',
+  published: 'Live, matching this draft',
+  changed: 'Your draft differs from the live page',
+} as const;
+
+function Problems({ document }: Pick<Props, 'document'>) {
+  if (document.problems.length === 0) return null;
+  return (
+    <div className={styles.problem}>
+      <div>
+        <strong>Before this can be published</strong>
+        <ul>
+          {document.problems.map((problem) => (
+            <li key={problem}>{problem}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function Main({ document, type, products }: Pick<Props, 'document' | 'type' | 'products'>) {
   return (
     <>
@@ -204,31 +228,47 @@ export function ContentEditor({ document, type, releases, preview, products }: P
 
   if (preview) {
     return (
-      <form
-        action={saveContent}
-        encType="multipart/form-data"
-        className={styles.workspace}
-        data-wide=""
-      >
+      <form action={saveContent} encType="multipart/form-data" data-wide="">
         <PickProvider>
           {hidden}
-          <div className={styles.workspaceForm}>
-            <details className={styles.publishing}>
-              <summary>
-                <span>Status, release and history</span>
-                <Badge tone={CONTENT_STATUS[document.status].tone}>
-                  {CONTENT_STATUS[document.status].label}
-                </Badge>
-              </summary>
-              <div className={styles.publishingPanels}>
+          <EditorStudio
+            back={
+              type.singleton
+                ? { href: '/content/', label: 'Content' }
+                : { href: `/content/${type.type}/`, label: type.label }
+            }
+            title={document.title}
+            status={STUDIO_STATUS[document.status]}
+            actions={
+              <>
+                <Button
+                  type="submit"
+                  name="intent"
+                  value="save"
+                  variant={type.canPublish ? 'secondary' : 'primary'}
+                >
+                  Save draft
+                </Button>
+                {type.canPublish && (
+                  <Button type="submit" name="intent" value="publish">
+                    Publish
+                  </Button>
+                )}
+              </>
+            }
+            preview={<LivePreview documentId={document.id} livePath={preview.livePath} />}
+            problems={<Problems document={document} />}
+            fields={
+              <SectionPanel>
+                <ContentFields fields={type.fields} data={document.draft} products={products} />
+              </SectionPanel>
+            }
+            publishing={
+              <div className={styles.stack}>
                 <Publishing document={document} type={type} releases={releases} preview={preview} />
               </div>
-            </details>
-            <Main document={document} type={type} products={products} />
-          </div>
-          <div className={styles.workspacePreview}>
-            <LivePreview documentId={document.id} livePath={preview.livePath} />
-          </div>
+            }
+          />
         </PickProvider>
       </form>
     );

@@ -1,3 +1,4 @@
+import Form from 'next/form';
 import NextLink from 'next/link';
 import {
   Badge,
@@ -84,7 +85,7 @@ export function ProductList({
             </NextLink>
           ))}
         </nav>
-        <form method="get" role="search" className={styles.filters}>
+        <Form action="/admin/products/" role="search" className={styles.filters}>
           {view !== 'all' && <input type="hidden" name="show" value={view} />}
           <CategoryFilter categories={categories} value={category} />
           <span className={styles.search}>
@@ -96,7 +97,7 @@ export function ProductList({
               aria-label="Find a product"
             />
           </span>
-        </form>
+        </Form>
       </div>
 
       {shown.length === 0 ? (

@@ -26,8 +26,41 @@ const asList = (value: unknown) => (Array.isArray(value) ? value.join('\n') : ''
 const asData = (value: unknown): Data =>
   value && typeof value === 'object' ? (value as Data) : {};
 
-// Draws the editing form from the content type's field descriptions.
+// A long form split by its section headings: the fields of each section, with its name.
+function sectionsOf(fields: Field[]) {
+  const groups: { name: string; fields: Field[] }[] = [];
+  for (const field of fields) {
+    if (field.kind === 'section' || groups.length === 0) {
+      groups.push({ name: field.kind === 'section' ? field.label : 'General', fields: [] });
+    }
+    groups[groups.length - 1]?.fields.push(field);
+  }
+  return groups;
+}
+
+// Draws the editing form from the content type's field descriptions. A form with section
+// headings is drawn one block per section, so the editor can show one section at a time.
 export function ContentFields({ fields, data, prefix = 'data', products }: Props) {
+  if (prefix === 'data' && fields.some((field) => field.kind === 'section')) {
+    return (
+      <div className={styles.stack}>
+        {sectionsOf(fields).map((section, index) => (
+          <div
+            key={section.name}
+            data-section-group={index}
+            data-section-name={section.name}
+            className={styles.stack}
+          >
+            <FieldList fields={section.fields} data={data} prefix={prefix} products={products} />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return <FieldList fields={fields} data={data} prefix={prefix} products={products} />;
+}
+
+function FieldList({ fields, data, prefix = 'data', products }: Props) {
   return (
     <div className={styles.stack}>
       {fields.map((field) => (

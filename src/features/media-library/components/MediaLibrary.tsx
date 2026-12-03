@@ -1,3 +1,4 @@
+import Form from 'next/form';
 import NextLink from 'next/link';
 import { Button } from '@/ui/Button/Button';
 import { TextField } from '@/ui/TextField/TextField';
@@ -79,7 +80,7 @@ export function MediaLibrary({ files, kind, search, oldSite }: Props) {
               </NextLink>
             ))}
           </nav>
-          <form method="get" role="search" className={styles.search}>
+          <Form action="/admin/media/" role="search" className={styles.search}>
             {kind && <input type="hidden" name="kind" value={kind} />}
             <SearchIcon />
             <input
@@ -88,7 +89,7 @@ export function MediaLibrary({ files, kind, search, oldSite }: Props) {
               placeholder="File name"
               aria-label="Find a file"
             />
-          </form>
+          </Form>
         </div>
         {files.length === 0 ? (
           <EmptyState

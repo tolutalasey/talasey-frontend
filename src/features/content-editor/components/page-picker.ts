@@ -169,9 +169,107 @@ export function showNewPhoto(doc: Document, path: string, url: string) {
   });
 }
 
+const SECTION = 'data-edit-section';
+const SECTION_OPEN = 'data-edit-section-open';
+const TYPEABLE = 'data-edit-text';
+
+export interface FormSection {
+  index: number;
+  name: string;
+  paths: string[];
+}
+
+// The sections of the form, and the fields in each, so the page's own sections can be labelled.
+export function formSections(form: HTMLFormElement): FormSection[] {
+  return [...form.querySelectorAll<HTMLElement>('[data-section-group]')].map((group) => ({
+    index: Number(group.dataset.sectionGroup),
+    name: group.dataset.sectionName ?? '',
+    paths: [...group.querySelectorAll<HTMLElement>('[data-field]')].map(
+      (field) => field.dataset.field ?? '',
+    ),
+  }));
+}
+
+const inSection = (path: string, section: FormSection) =>
+  section.paths.some((field) => path === field || path.startsWith(`${field}.`));
+
+// Numbers each part of the page after the form section its words come from, like 04 Why Talasey.
+export function markSections(doc: Document, sections: FormSection[]) {
+  doc.querySelectorAll(`[${SECTION}]`).forEach((element) => {
+    element.removeAttribute(SECTION);
+    element.removeAttribute('data-edit-section-name');
+  });
+  for (const section of sections) {
+    const first = [...doc.querySelectorAll<HTMLElement>(`[${EDIT}]`)].find((element) =>
+      inSection(element.getAttribute(EDIT) ?? '', section),
+    );
+    const block = first?.closest<HTMLElement>('section, header, footer, aside');
+    if (!block || block.hasAttribute(SECTION)) continue;
+    block.setAttribute(SECTION, String(section.index));
+    block.setAttribute(
+      'data-edit-section-name',
+      `${String(section.index + 1).padStart(2, '0')}  ${section.name}`,
+    );
+  }
+}
+
+export const sectionAt = (element: Element | null): number | null => {
+  const block = element?.closest(`[${SECTION}]`);
+  return block ? Number(block.getAttribute(SECTION)) : null;
+};
+
+export function showOpenSection(doc: Document, index: number | null) {
+  doc
+    .querySelectorAll(`[${SECTION_OPEN}]`)
+    .forEach((element) => element.removeAttribute(SECTION_OPEN));
+  if (index === null) return;
+  const block = doc.querySelector(`[${SECTION}="${index}"]`);
+  block?.setAttribute(SECTION_OPEN, '');
+  block?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+// Lets the words on the page be typed over. Only the innermost marked text, never photos.
+export function makeTypeable(doc: Document, on: boolean) {
+  for (const element of doc.querySelectorAll<HTMLElement>(`[${EDIT}]`)) {
+    if (!on) {
+      element.removeAttribute('contenteditable');
+      element.removeAttribute(TYPEABLE);
+      continue;
+    }
+    if (element.tagName === 'IMG' || element.querySelector(`[${EDIT}]`)) continue;
+    element.setAttribute('contenteditable', 'plaintext-only');
+    element.setAttribute('spellcheck', 'true');
+    element.setAttribute(TYPEABLE, tidy(element.textContent ?? ''));
+  }
+}
+
+// The field's new value once the words shown on the page change: the whole value, or the one
+// line of a list that the page shows on its own.
+export function typedValue(element: HTMLElement, value: string): string {
+  const before = element.getAttribute(TYPEABLE) ?? '';
+  const typed = (element.innerText ?? '').replace(/\s*\n\s*/g, ' ').trim();
+  element.setAttribute(TYPEABLE, tidy(typed));
+  if (tidy(value) === before || !value.includes('\n')) return typed;
+  return value
+    .split('\n')
+    .map((line) => (tidy(line) === before ? typed : line))
+    .join('\n');
+}
+
 export const PAGE_STYLE = `
   [${EDIT}] { cursor: pointer; }
   [${HOVER}] { outline: 2px dashed #6b3a8c; outline-offset: 3px; }
   [${PICKED}] { outline: 3px solid #3d1a55; outline-offset: 3px; }
   img[${HOVER}], img[${PICKED}] { outline-offset: -3px; }
+  [${SECTION}] { position: relative; }
+  [${SECTION}]::before {
+    content: attr(data-edit-section-name); position: absolute; z-index: 30; top: 6px; left: 6px;
+    padding: 3px 8px; background: #fff; color: #6A1F62; font: 600 12px/1.3 system-ui, sans-serif;
+    letter-spacing: .02em; white-space: pre; pointer-events: none; box-shadow: 0 0 0 1px #E4DED8;
+  }
+  [${SECTION_OPEN}] { outline: 2px solid #6A1F62; outline-offset: -2px; }
+  [${SECTION_OPEN}]::before { background: #6A1F62; color: #fff; box-shadow: none; }
+  [contenteditable] { cursor: text; }
+  [contenteditable]:hover { outline: 1px dashed #6A1F62; outline-offset: 3px; }
+  [contenteditable]:focus { outline: 2px solid #6A1F62; outline-offset: 3px; }
 `;

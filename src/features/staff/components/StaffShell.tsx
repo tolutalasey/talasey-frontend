@@ -57,7 +57,7 @@ export function StaffShell({ area, groups, me, children }: Props) {
     <>
       <NextLink href={`/${area}/`} className={styles.brand}>
         <Image
-          src="/images/brand/talasey-logo-on-dark.png"
+          src="/images/brand/talasey-logo.png"
           alt="Talasey"
           width={900}
           height={212}

@@ -78,7 +78,7 @@ interface EditLink {
 }
 
 // Where a clicked link goes, with the way to edit that page in a new tab so this draft stays open.
-function FollowedLink({ path }: { path: string }) {
+export function FollowedLink({ path }: { path: string }) {
   const [found, setFound] = useState<{ path: string; link: EditLink | null } | null>(null);
 
   useEffect(() => {

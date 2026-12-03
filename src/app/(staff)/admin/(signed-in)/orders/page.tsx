@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Form from 'next/form';
 import NextLink from 'next/link';
 import { OrderList, type OrderSummary } from '@/features/admin';
 import {
@@ -91,7 +92,7 @@ export default async function Orders({ searchParams }: Props) {
                 </NextLink>
               ))}
             </nav>
-            <form method="get" role="search" className={styles.search}>
+            <Form action="/admin/orders/" role="search" className={styles.search}>
               {view !== 'all' && <input type="hidden" name="show" value={view} />}
               <SearchIcon />
               <input
@@ -100,7 +101,7 @@ export default async function Orders({ searchParams }: Props) {
                 placeholder="Order number, name or postcode"
                 aria-label="Find an order"
               />
-            </form>
+            </Form>
           </div>
           {shown.length > 0 ? (
             <>

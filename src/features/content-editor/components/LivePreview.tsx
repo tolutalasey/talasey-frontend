@@ -6,12 +6,18 @@ import styles from './LivePreview.module.css';
 import {
   EDIT,
   editableAt,
+  formSections,
+  makeTypeable,
   markPage,
+  markSections,
   PAGE_STYLE,
+  sectionAt,
   setHover,
   showNewPhoto,
+  showOpenSection,
   showPicked,
   targetsIn,
+  typedValue,
 } from './page-picker';
 import { usePick } from './PickContext';
 
@@ -38,6 +44,32 @@ interface Props {
 const isElement = (node: EventTarget | null): node is Element =>
   node !== null && 'closest' in node && typeof node.closest === 'function';
 
+type Field = HTMLInputElement | HTMLTextAreaElement;
+
+const fieldIn = (form: HTMLFormElement, path: string): Field | null => {
+  const element = form.elements.namedItem(path);
+  return element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
+    ? element
+    : null;
+};
+
+// Changes a form field the way typing would, so the form keeps what was typed on the page.
+function setField(field: Field, value: string) {
+  const prototype =
+    field instanceof HTMLTextAreaElement
+      ? HTMLTextAreaElement.prototype
+      : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(prototype, 'value')?.set?.call(field, value);
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+interface LinkBox {
+  hrefPath: string;
+  field: Field;
+  top: number;
+  left: number;
+}
+
 // A link on the page preview as a path on the site, or nothing for links elsewhere.
 function sitePath(href: string): string | null {
   try {
@@ -61,6 +93,11 @@ export function LivePreview({ documentId, livePath }: Props) {
   const newPhotos = useRef(new Map<string, string>());
   const pick = usePick();
   const pickedPath = pick?.picked?.path ?? null;
+  const onPage = pick?.onPage ?? false;
+  const openSection = pick?.openSection ?? null;
+  const onPageNow = useRef(onPage);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [linkBox, setLinkBox] = useState<LinkBox | null>(null);
 
   useEffect(() => {
     const element = screen.current;
@@ -91,7 +128,9 @@ export function LivePreview({ documentId, livePath }: Props) {
       else setState('failed');
     };
 
+    // While typing on the page, the page already shows the words; it is redrawn afterwards.
     const later = () => {
+      if (onPageNow.current) return;
       clearTimeout(timer);
       timer = setTimeout(stage, PAUSE);
     };
@@ -139,6 +178,8 @@ export function LivePreview({ documentId, livePath }: Props) {
     style.textContent = PAGE_STYLE;
     page.head.append(style);
     markPage(page, targetsIn(form));
+    markSections(page, formSections(form));
+    makeTypeable(page, onPageNow.current);
     newPhotos.current.forEach((url, path) => showNewPhoto(page, path, url));
 
     const labelOf = (path: string) => {
@@ -156,28 +197,66 @@ export function LivePreview({ documentId, livePath }: Props) {
       const found = editableAt(page, event.clientX, event.clientY);
       // The page is in a frame with its own window, so its elements fail `instanceof Element` here.
       const target = isElement(event.target) ? event.target : null;
+      const link = target?.closest('a');
       if (found) {
         event.preventDefault();
         event.stopPropagation();
         const path = found.getAttribute(EDIT) ?? '';
+        if (onPageNow.current && found.tagName !== 'IMG') {
+          showLinkBox(found, path);
+          return;
+        }
+        pick.setOnPage(false);
         pick.pick({ path, label: labelOf(path) });
         pick.setShowAll(false);
         return;
       }
-      const link = target?.closest('a');
       if (target?.closest('a, form')) {
         event.preventDefault();
         event.stopPropagation();
       }
+      setLinkBox(null);
       const path = link ? sitePath(link.href) : null;
-      if (path) pick.follow(path);
-      else if (!target?.closest('button')) pick.miss();
+      const section = sectionAt(target);
+      if (path && !onPageNow.current) pick.follow(path);
+      else if (section !== null) {
+        pick.pick(null);
+        pick.setOpenSection(section);
+      } else if (!target?.closest('button')) pick.miss();
+    };
+    // A button or link typed on the page also says where it goes, from the form's own field.
+    const showLinkBox = (element: HTMLElement, path: string) => {
+      const hrefPath = path.replace(/\.(label|title|text)$/, '.href');
+      const view = frame.current?.getBoundingClientRect();
+      const host = screen.current?.getBoundingClientRect();
+      const field = fieldIn(form, hrefPath);
+      if (!element.closest('a') || hrefPath === path || !field || !view || !host) {
+        setLinkBox(null);
+        return;
+      }
+      const box = element.getBoundingClientRect();
+      const zoom = view.width / (page.documentElement.clientWidth || view.width);
+      setLinkBox({
+        hrefPath,
+        field,
+        top: view.top - host.top + box.bottom * zoom + 8,
+        left: Math.max(8, view.left - host.left + box.left * zoom),
+      });
+    };
+    const typed = (event: Event) => {
+      const element = isElement(event.target)
+        ? event.target.closest<HTMLElement>(`[${EDIT}][contenteditable]`)
+        : null;
+      const field = element && fieldIn(form, element.getAttribute(EDIT) ?? '');
+      if (element && field) setField(field, typedValue(element, field.value));
     };
     const submit = (event: Event) => event.preventDefault();
     page.addEventListener('mousemove', move);
     page.addEventListener('click', click, true);
     page.addEventListener('submit', submit, true);
+    page.addEventListener('input', typed);
     return () => {
+      page.removeEventListener('input', typed);
       page.removeEventListener('mousemove', move);
       page.removeEventListener('click', click, true);
       page.removeEventListener('submit', submit, true);
@@ -190,6 +269,18 @@ export function LivePreview({ documentId, livePath }: Props) {
   useEffect(() => {
     if (page) showPicked(page, pickedPath);
   }, [page, pickedPath]);
+
+  useEffect(() => {
+    if (page) showOpenSection(page, openSection);
+  }, [page, openSection]);
+
+  // Typing on the page switches the words to typeable; leaving it redraws the page from the form.
+  useEffect(() => {
+    const was = onPageNow.current;
+    onPageNow.current = onPage;
+    if (page) makeTypeable(page, onPage);
+    if (was && !onPage) panel.current?.closest('form')?.dispatchEvent(new Event('input'));
+  }, [page, onPage]);
 
   const showing = view === 'live' && livePath ? livePath : `/preview/${documentId}/?v=${version}`;
   const pageWidth = WIDTH[device];
@@ -249,6 +340,7 @@ export function LivePreview({ documentId, livePath }: Props) {
       <div ref={screen} className={styles.screen} data-device={device}>
         {version > 0 || view === 'live' ? (
           <iframe
+            ref={frame}
             key={view}
             src={showing}
             title={view === 'live' ? 'The page as it is now' : 'Preview of your draft'}
@@ -267,7 +359,35 @@ export function LivePreview({ documentId, livePath }: Props) {
         ) : (
           <div className={styles.loading}>Getting the preview ready…</div>
         )}
+        {onPage && linkBox && (
+          <LinkGoesTo key={linkBox.hrefPath} box={linkBox} close={() => setLinkBox(null)} />
+        )}
       </div>
+    </div>
+  );
+}
+
+function LinkGoesTo({ box, close }: { box: LinkBox; close: () => void }) {
+  const { field } = box;
+  return (
+    <div
+      className={styles.linkBox}
+      style={{ top: box.top, left: box.left }}
+      role="dialog"
+      aria-label="Where this link goes"
+    >
+      <label className={styles.linkLabel}>
+        Goes to
+        <input
+          defaultValue={field.value}
+          onChange={(event) => setField(field, event.currentTarget.value)}
+          placeholder="/porcelain-paving/"
+          className={styles.linkInput}
+        />
+      </label>
+      <button type="button" onClick={close} className={styles.linkDone}>
+        Done
+      </button>
     </div>
   );
 }

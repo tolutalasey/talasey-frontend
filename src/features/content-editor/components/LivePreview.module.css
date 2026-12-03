@@ -1,13 +1,10 @@
 .panel {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  height: calc(100vh - 4rem - var(--space-8) * 2);
-  min-height: 32rem;
+  height: 100%;
+  min-height: 24rem;
   overflow: hidden;
-  border: 1px solid var(--color-line);
-  border-radius: 14px;
   background: var(--color-white);
-  box-shadow: 0 1px 2px rgb(42 40 44 / 0.04);
 }
 
 .toolbar {
@@ -22,7 +19,7 @@
 .segment {
   display: inline-flex;
   padding: 3px;
-  border-radius: 9px;
+  border-radius: 4px;
   background: #f1ece8;
 }
 
@@ -30,7 +27,7 @@
   height: 1.875rem;
   padding: 0 0.75rem;
   border: 0;
-  border-radius: 6px;
+  border-radius: 2px;
   background: transparent;
   color: var(--color-ink-muted);
   font: inherit;
@@ -73,7 +70,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: #4c9a6e;
+  background: var(--color-brand600);
 }
 
 .state[data-state='updating']::before {
@@ -106,7 +103,7 @@
   place-items: center;
   width: 2rem;
   height: 2rem;
-  border-radius: 8px;
+  border-radius: 4px;
   color: var(--color-ink-muted);
 }
 
@@ -155,7 +152,7 @@
 }
 
 .screen[data-device='phone'] .frame {
-  border-radius: 24px;
+  border-radius: 6px;
   box-shadow:
     0 0 0 8px #2a282c,
     0 20px 48px rgb(42 40 44 / 0.3);
@@ -168,4 +165,52 @@
   height: 100%;
   color: var(--color-ink-muted);
   font-size: var(--font-size-small);
+}
+
+.linkBox {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  gap: var(--space-2);
+  align-items: end;
+  width: min(22rem, 90%);
+  padding: var(--space-3);
+  background: var(--color-white);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+.linkLabel {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
+.linkInput {
+  height: 2.25rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--font-size-small);
+}
+
+.linkInput:focus {
+  border-color: var(--color-brand600);
+  outline: none;
+}
+
+.linkDone {
+  height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 4px;
+  background: var(--color-brand600);
+  color: var(--color-white);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
 }
