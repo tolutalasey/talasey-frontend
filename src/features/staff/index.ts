@@ -9,6 +9,7 @@ export { PageHeader } from './components/PageHeader';
 export { Pager, pageOf } from './components/Pager';
 export { RowActions } from './components/RowActions';
 export { SaveBar } from './components/SaveBar';
+export { ListSkeleton, ShellSkeleton, StudioSkeleton } from './components/Skeleton';
 export { SignInPage } from './components/SignInPage';
 export { StaffShell, type StaffLink, type StaffNavGroup } from './components/StaffShell';
 export { default as staffStyles } from './components/Staff.module.css';

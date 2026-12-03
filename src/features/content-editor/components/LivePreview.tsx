@@ -283,12 +283,17 @@ export function LivePreview({ documentId, livePath, src, formId }: Props) {
   useEffect(() => {
     const form = formOf(panel.current, formId);
     if (!page || !form) return;
+    const folded = new Map<number, boolean>();
     const fold = (event: Event) => {
       const box = event.target;
       if (!(box instanceof HTMLInputElement) || box.type !== 'checkbox') return;
       if (!box.name.startsWith('data.hide')) return;
       const group = box.closest<HTMLElement>('[data-section-group]');
-      if (group) foldSection(page, Number(group.dataset.sectionGroup), box.checked);
+      if (!group) return;
+      const index = Number(group.dataset.sectionGroup);
+      if (folded.get(index) === box.checked) return;
+      folded.set(index, box.checked);
+      void foldSection(page, index, box.checked);
     };
     form.addEventListener('change', fold);
     return () => form.removeEventListener('change', fold);
@@ -431,7 +436,12 @@ export function LivePreview({ documentId, livePath, src, formId }: Props) {
               ))}
           </div>
         ) : (
-          <div className={styles.loading}>Getting the preview ready…</div>
+          <div className={styles.loading} aria-busy="true" aria-label="Getting the preview ready">
+            <span className={styles.bone} data-size="bar" />
+            <span className={styles.bone} data-size="hero" />
+            <span className={styles.bone} data-size="title" />
+            <span className={styles.bone} data-size="block" />
+          </div>
         )}
         {onPage && linkBox && (
           <LinkGoesTo key={linkBox.hrefPath} box={linkBox} close={() => setLinkBox(null)} />

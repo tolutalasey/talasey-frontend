@@ -1,0 +1,155 @@
+.bone {
+  display: block;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ece5df 0%, #f6f2ef 40%, #ece5df 80%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
+}
+
+.page {
+  display: grid;
+  gap: var(--space-6);
+  animation: appear 200ms ease-out both;
+  animation-delay: 120ms;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.header {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.panel {
+  border: 1px solid var(--color-line);
+  background: var(--color-white);
+}
+
+.toolbar {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.lines {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+}
+
+/* The page editor: its header, the page on the left and the panel on the right */
+.studio {
+  display: grid;
+  flex: 1;
+  grid-template-rows: 4rem minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--color-white);
+  animation: appear 200ms ease-out both;
+  animation-delay: 120ms;
+}
+
+.studioBar {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.studioBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24rem;
+  min-height: 0;
+}
+
+.studioPage {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background: var(--color-stone);
+}
+
+.studioPanel {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-left: 1px solid var(--color-line);
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Before the menu itself is ready */
+.shell {
+  display: grid;
+  grid-template-columns: 16.5rem minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--color-stone50);
+}
+
+.shellSide {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-4);
+  border-right: 1px solid var(--color-line);
+  background: var(--color-white);
+}
+
+.shellMain {
+  padding: var(--space-8);
+}
+
+@media (max-width: 63.99rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shellSide {
+    display: none;
+  }
+
+  .studioBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .studioPanel {
+    display: none;
+  }
+}

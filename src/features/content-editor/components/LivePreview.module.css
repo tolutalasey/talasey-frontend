@@ -171,10 +171,50 @@
 
 .loading {
   display: grid;
-  place-items: center;
+  align-content: start;
+  gap: var(--space-4);
   height: 100%;
-  color: var(--color-ink-muted);
-  font-size: var(--font-size-small);
+  padding: var(--space-6);
+}
+
+.bone {
+  display: block;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #e9e1da 0%, #f6f2ef 40%, #e9e1da 80%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.bone[data-size='bar'] {
+  height: 3rem;
+}
+
+.bone[data-size='hero'] {
+  height: 22rem;
+}
+
+.bone[data-size='title'] {
+  width: 55%;
+  height: 1.75rem;
+}
+
+.bone[data-size='block'] {
+  height: 10rem;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
 }
 
 .linkBox {

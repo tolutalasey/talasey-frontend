@@ -1,8 +1,8 @@
-import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextAreaField } from '@/ui/TextAreaField/TextAreaField';
 import { TextField } from '@/ui/TextField/TextField';
 import { staffStyles as styles } from '@/features/staff';
+import { FormCheckbox } from './FormCheckbox';
 import {
   EXTRA_PICKS,
   EXTRA_ROWS,
@@ -156,9 +156,9 @@ function FieldInput({ field, value, path, products }: FieldInputProps) {
       );
     case 'boolean':
       return (
-        <Checkbox name={path} defaultSelected={value === true} description={field.help}>
+        <FormCheckbox name={path} defaultSelected={value === true} description={field.help}>
           {field.label}
-        </Checkbox>
+        </FormCheckbox>
       );
     case 'select':
       return (

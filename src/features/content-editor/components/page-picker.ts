@@ -217,24 +217,64 @@ export function markSections(doc: Document, sections: FormSection[]) {
   }
 }
 
-// Folds a section away, or back open, the moment it is hidden or shown in the panel.
-export function foldSection(doc: Document, index: number, hidden: boolean) {
-  const block = doc.querySelector<HTMLElement>(`[${SECTION}="${index}"]`);
-  if (!block) return;
-  const still = doc.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  block.getAnimations().forEach((animation) => animation.cancel());
-  block.style.display = '';
+const FOLDING = 'data-edit-folding';
+const SKELETON_MS = 420;
+const FOLD_MS = 380;
+const EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function resize(block: HTMLElement, from: string, to: string, ms: number) {
   block.style.overflow = 'hidden';
-  const open = { height: `${block.scrollHeight}px`, opacity: 1 };
-  const closed = { height: '0px', opacity: 0 };
-  const run = block.animate(hidden ? [open, closed] : [closed, open], {
-    duration: still ? 0 : 360,
-    easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
-  });
-  run.onfinish = () => {
-    block.style.overflow = '';
-    if (hidden) block.style.display = 'none';
-  };
+  return block
+    .animate(
+      [
+        { height: from, opacity: from === '0px' ? 0 : 1 },
+        { height: to, opacity: to === '0px' ? 0 : 1 },
+      ],
+      { duration: ms, easing: EASE },
+    )
+    .finished.catch(() => undefined)
+    .finally(() => {
+      block.style.overflow = '';
+    });
+}
+
+// Hiding a section: it turns into a skeleton, then folds away. Showing one: it unfolds as a
+// skeleton and the section appears in its place. A section hidden before the page loaded has
+// nothing to unfold, so a skeleton stands in until the page redraws with it.
+export async function foldSection(doc: Document, index: number, hidden: boolean) {
+  const still = doc.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ms = (value: number) => (still ? 0 : value);
+  let block = doc.querySelector<HTMLElement>(`[${SECTION}="${index}"]`);
+  if (!block && hidden) return;
+  if (!block) {
+    const before = [...doc.querySelectorAll<HTMLElement>(`[${SECTION}]`)]
+      .filter((each) => Number(each.getAttribute(SECTION)) < index)
+      .pop();
+    block = doc.createElement('section');
+    block.setAttribute(SECTION, String(index));
+    block.setAttribute(FOLDING, '');
+    block.style.height = '22rem';
+    if (before) before.after(block);
+    else (doc.querySelector('main') ?? doc.body).prepend(block);
+    await resize(block, '0px', '22rem', ms(FOLD_MS));
+    return;
+  }
+  block.getAnimations().forEach((animation) => animation.cancel());
+  block.setAttribute(FOLDING, '');
+  if (hidden) {
+    await pause(ms(SKELETON_MS));
+    await resize(block, `${block.offsetHeight}px`, '0px', ms(FOLD_MS));
+    block.style.display = 'none';
+    block.removeAttribute(FOLDING);
+    return;
+  }
+  block.style.display = '';
+  await resize(block, '0px', `${block.scrollHeight}px`, ms(FOLD_MS));
+  block.setAttribute(FOLDING, 'out');
+  await pause(ms(200));
+  block.removeAttribute(FOLDING);
 }
 
 export const sectionAt = (element: Element | null): number | null => {
@@ -293,6 +333,30 @@ export const PAGE_STYLE = `
   }
   [${SECTION_OPEN}] { outline: 2px solid #6A1F62; outline-offset: -2px; }
   [${SECTION_OPEN}]::before { background: #6A1F62; color: #fff; box-shadow: none; }
+  [${FOLDING}] { position: relative; }
+  [${FOLDING}]::after {
+    content: ''; position: absolute; inset: 0; z-index: 40; pointer-events: none;
+    background:
+      linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .6) 50%, transparent 70%) 0 0 / 60% 100% no-repeat,
+      linear-gradient(#e7dfd8, #e7dfd8) 8% 16% / 18% 10px no-repeat,
+      linear-gradient(#e7dfd8, #e7dfd8) 8% 26% / 52% 26px no-repeat,
+      linear-gradient(#efe8e2, #efe8e2) 8% 42% / 20% 12px no-repeat,
+      linear-gradient(#efe8e2, #efe8e2) 36% 42% / 20% 12px no-repeat,
+      linear-gradient(#efe8e2, #efe8e2) 64% 42% / 20% 12px no-repeat,
+      linear-gradient(#f1ebe6, #f1ebe6) 8% 78% / 24% 34% no-repeat,
+      linear-gradient(#f1ebe6, #f1ebe6) 38% 78% / 24% 34% no-repeat,
+      linear-gradient(#f1ebe6, #f1ebe6) 68% 78% / 24% 34% no-repeat,
+      #f8f5f2;
+    animation: edit-skeleton-in .18s ease-out both, edit-shimmer 1.2s linear infinite;
+  }
+  [${FOLDING}='out']::after { animation: edit-skeleton-out .2s ease-in both; }
+  @keyframes edit-skeleton-in { from { opacity: 0; } }
+  @keyframes edit-skeleton-out { to { opacity: 0; } }
+  @keyframes edit-shimmer {
+    from { background-position: -80% 0, 8% 16%, 8% 26%, 8% 42%, 36% 42%, 64% 42%, 8% 78%, 38% 78%, 68% 78%; }
+    to { background-position: 180% 0, 8% 16%, 8% 26%, 8% 42%, 36% 42%, 64% 42%, 8% 78%, 38% 78%, 68% 78%; }
+  }
+  @media (prefers-reduced-motion: reduce) { [${FOLDING}]::after { animation: none; } }
   [contenteditable] { cursor: text; }
   [contenteditable]:hover { outline: 1px dashed #6A1F62; outline-offset: 3px; }
   [contenteditable]:focus { outline: 2px solid #6A1F62; outline-offset: 3px; }
