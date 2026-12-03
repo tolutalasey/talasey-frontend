@@ -25,7 +25,9 @@ export function CatalogueTransfer() {
         <p>
           To change products in bulk, download them as the product master sheet, edit it and upload
           it below. Prices, weights, names and descriptions are updated; options without a SKU are
-          listed on the Not imported tab.
+          listed on the Not imported tab. The Page words tab has the rest of each product page:
+          features, warranty, fitting, care, questions, documents and what else is needed. An empty
+          cell there leaves that part as it is; a single - empties it.
         </p>
         <p>
           <a href="/admin/catalogue/export/master-sheet/" download>
