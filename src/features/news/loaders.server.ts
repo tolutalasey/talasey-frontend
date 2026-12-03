@@ -2,11 +2,9 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 import { cacheTags } from '@/lib/cache-tags';
 import { bySlug, contentOr } from '@/lib/content';
-import fallbackPosts from './fallback-posts.json';
 import { relatedPosts } from './news';
+import { fallbackPosts as fallback } from './fallback';
 import { newsPostSchema, type NewsPost } from './schemas';
-
-const fallback: NewsPost[] = newsPostSchema.array().parse(fallbackPosts);
 
 export async function getNewsPosts(): Promise<NewsPost[]> {
   'use cache';

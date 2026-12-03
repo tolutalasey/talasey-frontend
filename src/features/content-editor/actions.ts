@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { uploadDocument, uploadPhoto } from '@/features/admin';
 import { done, failed, staffApi, text } from '@/features/staff';
 import { dataFromForm, uploadPaths, type Field, type Uploaded } from './fields';
-import { liveEntries } from './live-content';
+import { liveEntries, unsavedEntries } from './live-content';
 import { fromLondonTime } from '@/lib/london-time';
 import type { ContentTypeInfo } from './types';
 
@@ -69,6 +69,56 @@ export async function editLiveContent(form: FormData) {
   if (!data) failed(list, problemText(error));
   await api.POST('/content/documents/{id}/publish', { params: { path: { id: data.id } } });
   redirect(`/content/edit/${data.id}/`);
+}
+
+const BATCH = 5;
+
+// Saves and publishes every page of a type that the site shows but nobody has saved yet, so all
+// of them can be edited here. Each goes live with the words shoppers already see.
+export async function loadBuiltIn(form: FormData) {
+  const type = text(form, 'type') ?? '';
+  const level = text(form, 'kind');
+  const list = text(form, 'list') ?? `/content/${type}/`;
+  const api = await staffApi();
+  const { data: saved } = await api.GET('/content/documents', { params: { query: { type } } });
+  if (!saved) failed(list, 'Could not read the saved pages. Try again.');
+  const entries = unsavedEntries(
+    type,
+    saved.map((document) => document.key),
+  ).filter((entry) => !level || entry.data.kind === level);
+
+  const outcomes: ('live' | 'draft' | 'failed')[] = [];
+  for (let start = 0; start < entries.length; start += BATCH) {
+    const batch = entries.slice(start, start + BATCH);
+    outcomes.push(
+      ...(await Promise.all(
+        batch.map(async (entry) => {
+          const { data } = await api.POST('/content/documents', {
+            body: { type, data: entry.data },
+          });
+          if (!data) return 'failed' as const;
+          const { error } = await api.POST('/content/documents/{id}/publish', {
+            params: { path: { id: data.id } },
+          });
+          return error ? ('draft' as const) : ('live' as const);
+        }),
+      )),
+    );
+  }
+  const count = (outcome: string) => outcomes.filter((each) => each === outcome).length;
+  const drafts = count('draft');
+  const failures = count('failed');
+  done(
+    list,
+    [
+      `${count('live')} loaded and live, matching the site.`,
+      drafts > 0 &&
+        `${drafts} saved as drafts: the site keeps showing them, and each says what to fix before publishing.`,
+      failures > 0 && `${failures} could not be loaded. Try again.`,
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
 }
 
 export async function deleteContent(form: FormData) {

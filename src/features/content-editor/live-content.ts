@@ -13,7 +13,13 @@ import {
   type BrandPage,
   type ProjectPage,
 } from '@/features/content';
+import { fallbackAcknowledgements, fallbackBrochures } from '@/features/brochures';
 import { fallbackHomeContent, heroScenes, tilePhoto } from '@/features/home';
+import { fallbackDocuments, fallbackVideos } from '@/features/knowledge-hub';
+import { defaultNavigation, defaultSiteSettings } from '@/features/layout';
+import { fallbackPosts } from '@/features/news';
+import { fallbackPages } from '@/features/pages';
+import { defaultFinder } from '@/features/product-finder';
 import { slugify } from '@/lib/slug';
 import type { Data } from './fields';
 
@@ -26,6 +32,14 @@ export interface LiveEntry {
 }
 
 const paragraphs = (lines: string[]) => lines.join('\n\n');
+
+const SLUG_LIMIT = 80;
+
+// A question's web address, cut at a whole word so it stays within the limit.
+const faqSlug = (question: string) => {
+  const slug = slugify(question);
+  return slug.length <= SLUG_LIMIT ? slug : slug.slice(0, SLUG_LIMIT).replace(/-[^-]*$/, '');
+};
 
 const pageData = ({ story, ...page }: BrandPage | ProjectPage): Data => ({
   ...page,
@@ -49,6 +63,7 @@ const rangeData = (fallback: Range): Data => {
     scope: {
       categories: range.scope.categories ?? [],
       titleIncludes: range.scope.titleIncludes ?? [],
+      ...(range.scope.clearance && { clearance: true }),
     },
     buyingGuide: paragraphs(range.buyingGuide),
     faqs: range.faqs,
@@ -122,12 +137,51 @@ const LIVE: Record<string, () => LiveEntry[]> = {
       title: guide.title,
       data: { ...guide, body: paragraphs(body), author: { name: author.name, role: author.role } },
     })),
+  page: () =>
+    fallbackPages.map((page) => ({ key: page.slug, title: page.title, data: { ...page } })),
+  'news-post': () =>
+    fallbackPosts.map((post) => ({ key: post.slug, title: post.title, data: { ...post } })),
+  brochure: () =>
+    fallbackBrochures.map((brochure) => ({
+      key: brochure.slug,
+      title: brochure.title,
+      data: { ...brochure, edition: String(brochure.edition) },
+    })),
+  acknowledgement: () =>
+    fallbackAcknowledgements.map(({ photos, page, ...thanks }) => ({
+      key: thanks.slug,
+      title: thanks.company,
+      data: {
+        ...thanks,
+        page: page === null || page === undefined ? undefined : String(page),
+        photos: photos.map((photo) => ({ photo })),
+      },
+    })),
+  'hub-document': () =>
+    fallbackDocuments.map((document) => ({
+      key: document.slug,
+      title: document.title,
+      data: { ...document },
+    })),
+  video: () =>
+    fallbackVideos.map((video) => ({
+      key: video.slug,
+      title: video.title,
+      data: { ...video, youtube: `https://www.youtube.com/watch?v=${video.youtube}` },
+    })),
+  'product-finder': () => [
+    { key: 'product-finder', title: 'Product finder', data: { ...defaultFinder } },
+  ],
+  navigation: () => [{ key: 'navigation', title: 'Menus', data: { ...defaultNavigation } }],
+  'site-settings': () => [
+    { key: 'site-settings', title: 'Site settings', data: { ...defaultSiteSettings } },
+  ],
   faq: () =>
     Object.entries(fallbackFaqs).flatMap(([topic, faqs]) =>
       faqs.map((faq) => ({
-        key: slugify(faq.question),
+        key: faqSlug(faq.question),
         title: faq.question,
-        data: { ...faq, topic, slug: slugify(faq.question) },
+        data: { ...faq, topic, slug: faqSlug(faq.question) },
       })),
     ),
 };

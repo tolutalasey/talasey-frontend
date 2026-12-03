@@ -1965,3 +1965,15 @@ th > .cellInput {
   padding-top: 0;
   border-top: 0;
 }
+
+.loadAll {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.loadAll p {
+  margin: 0;
+}

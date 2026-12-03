@@ -6,3 +6,5 @@ export { parseHubFilters } from './filters';
 export { getHubDocuments, getProductResources, getVideos, getVideoView } from './loaders.server';
 export { videoPath } from './paths';
 export { hubDocumentSchema, videoSchema } from './schemas';
+export { fallbackDocuments } from './fallback-documents';
+export { fallbackVideos } from './fallback-videos';

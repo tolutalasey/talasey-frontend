@@ -30,6 +30,7 @@ export async function LevelPages({ level, searchParams }: Props) {
         label: page.label ?? type.label,
         text: page.text ?? '',
         basePath: page.href ?? `/content/${type.type}/`,
+        level,
         includes: (key, kind) => pageLevel(key, kind) === level,
       }}
     />

@@ -1,4 +1,13 @@
-import { Badge, CreateMenu, Notice, PageHeader, staffApi } from '@/features/staff';
+import { Button } from '@/ui/Button/Button';
+import {
+  Badge,
+  CreateMenu,
+  Notice,
+  PageHeader,
+  staffApi,
+  staffStyles as styles,
+} from '@/features/staff';
+import { loadBuiltIn } from '../actions';
 import { unsavedEntries } from '../live-content';
 import { typeMeta } from '../type-meta';
 import type { ContentTypeInfo } from '../types';
@@ -14,6 +23,7 @@ interface Props {
     label: string;
     text: string;
     basePath: string;
+    level?: string;
     includes: (key: string, kind: string | null) => boolean;
   };
 }
@@ -55,6 +65,20 @@ export async function ContentTypeView({ type, view, message, error, part }: Prop
         }
       />
       <Notice message={message} error={error} />
+      {unsaved.length > 1 && (
+        <form action={loadBuiltIn} className={`${styles.panel} ${styles.loadAll}`}>
+          <input type="hidden" name="type" value={type.type} />
+          {part?.level && <input type="hidden" name="kind" value={part.level} />}
+          <input type="hidden" name="list" value={part?.basePath ?? `/content/${type.type}/`} />
+          <p>
+            <strong>{unsaved.length} pages</strong> are on the site but not saved here yet. Load
+            them all to edit them here. Nothing changes on the site.
+          </p>
+          <Button type="submit" variant="secondary">
+            Load all {unsaved.length}
+          </Button>
+        </form>
+      )}
       <ContentList
         type={type}
         basePath={part?.basePath}
