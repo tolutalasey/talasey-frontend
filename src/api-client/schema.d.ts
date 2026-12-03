@@ -596,6 +596,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/products/photos-by-name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProductPhotosController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/content/types": {
         parameters: {
             query?: never;
@@ -814,6 +830,102 @@ export interface paths {
         get: operations["StoreContentController_published"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UploadsController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/uploads/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UploadsController_uploadDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MediaController_list"];
+        put?: never;
+        post: operations["MediaController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/media/old-site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MediaController_oldSiteProgress"];
+        put?: never;
+        post: operations["MediaController_moveOldSite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MediaController_find"];
+        put?: never;
+        post?: never;
+        delete: operations["MediaController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["MediaController_rename"];
+        trace?: never;
+    };
+    "/admin/media/{id}/replace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MediaController_replace"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1278,102 +1390,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminSamplesController_dispatch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/uploads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["UploadsController_upload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/uploads/documents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["UploadsController_uploadDocument"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/media": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["MediaController_list"];
-        put?: never;
-        post: operations["MediaController_add"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/media/old-site": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["MediaController_oldSiteProgress"];
-        put?: never;
-        post: operations["MediaController_moveOldSite"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/media/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["MediaController_find"];
-        put?: never;
-        post?: never;
-        delete: operations["MediaController_remove"];
-        options?: never;
-        head?: never;
-        patch: operations["MediaController_rename"];
-        trace?: never;
-    };
-    "/admin/media/{id}/replace": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["MediaController_replace"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2917,6 +2933,12 @@ export interface operations {
                                 option: string;
                                 value: string;
                             } | null;
+                            /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
+                            size?: string | null;
+                            /** @description The finish it shows; empty suits every finish */
+                            finish?: string | null;
+                            /** @description The colour it shows; empty suits every colour */
+                            colour?: string | null;
                         }[];
                         /** @enum {string|null} */
                         pageType: "2" | "3" | "4" | "1A" | "1B" | null;
@@ -3026,6 +3048,12 @@ export interface operations {
                                 option: string;
                                 value: string;
                             } | null;
+                            /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
+                            size?: string | null;
+                            /** @description The finish it shows; empty suits every finish */
+                            finish?: string | null;
+                            /** @description The colour it shows; empty suits every colour */
+                            colour?: string | null;
                         }[];
                         /** @enum {string|null} */
                         pageType: "2" | "3" | "4" | "1A" | "1B" | null;
@@ -3338,6 +3366,12 @@ export interface operations {
                                 option: string;
                                 value: string;
                             } | null;
+                            /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
+                            size?: string | null;
+                            /** @description The finish it shows; empty suits every finish */
+                            finish?: string | null;
+                            /** @description The colour it shows; empty suits every colour */
+                            colour?: string | null;
                         }[];
                         colourImages: {
                             url: string;
@@ -3349,10 +3383,12 @@ export interface operations {
                                 option: string;
                                 value: string;
                             } | null;
-                            /** Format: uuid */
-                            colourId: string;
                             size: string;
                             finish: string;
+                            /** @description The colour it shows; empty suits every colour */
+                            colour?: string | null;
+                            /** Format: uuid */
+                            colourId: string;
                         }[];
                         /** Format: uuid */
                         id: string;
@@ -3470,6 +3506,12 @@ export interface operations {
                                 option: string;
                                 value: string;
                             } | null;
+                            /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
+                            size?: string | null;
+                            /** @description The finish it shows; empty suits every finish */
+                            finish?: string | null;
+                            /** @description The colour it shows; empty suits every colour */
+                            colour?: string | null;
                         }[];
                         colourImages: {
                             url: string;
@@ -3481,10 +3523,12 @@ export interface operations {
                                 option: string;
                                 value: string;
                             } | null;
-                            /** Format: uuid */
-                            colourId: string;
                             size: string;
                             finish: string;
+                            /** @description The colour it shows; empty suits every colour */
+                            colour?: string | null;
+                            /** Format: uuid */
+                            colourId: string;
                         }[];
                         /** Format: uuid */
                         id: string;
@@ -3600,6 +3644,12 @@ export interface operations {
                             option: string;
                             value: string;
                         } | null;
+                        /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
+                        size?: string | null;
+                        /** @description The finish it shows; empty suits every finish */
+                        finish?: string | null;
+                        /** @description The colour it shows; empty suits every colour */
+                        colour?: string | null;
                     }[];
                     colourImages: {
                         url: string;
@@ -3611,10 +3661,12 @@ export interface operations {
                             option: string;
                             value: string;
                         } | null;
-                        /** Format: uuid */
-                        colourId: string;
                         size: string;
                         finish: string;
+                        /** @description The colour it shows; empty suits every colour */
+                        colour?: string | null;
+                        /** Format: uuid */
+                        colourId: string;
                     }[];
                 };
             };
@@ -3689,6 +3741,12 @@ export interface operations {
                                 option: string;
                                 value: string;
                             } | null;
+                            /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
+                            size?: string | null;
+                            /** @description The finish it shows; empty suits every finish */
+                            finish?: string | null;
+                            /** @description The colour it shows; empty suits every colour */
+                            colour?: string | null;
                         }[];
                         colourImages: {
                             url: string;
@@ -3700,10 +3758,12 @@ export interface operations {
                                 option: string;
                                 value: string;
                             } | null;
-                            /** Format: uuid */
-                            colourId: string;
                             size: string;
                             finish: string;
+                            /** @description The colour it shows; empty suits every colour */
+                            colour?: string | null;
+                            /** Format: uuid */
+                            colourId: string;
                         }[];
                         /** Format: uuid */
                         id: string;
@@ -3817,6 +3877,12 @@ export interface operations {
                                 option: string;
                                 value: string;
                             } | null;
+                            /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
+                            size?: string | null;
+                            /** @description The finish it shows; empty suits every finish */
+                            finish?: string | null;
+                            /** @description The colour it shows; empty suits every colour */
+                            colour?: string | null;
                         }[];
                         /** @enum {string|null} */
                         pageType: "2" | "3" | "4" | "1A" | "1B" | null;
@@ -4448,6 +4514,62 @@ export interface operations {
             };
             /** @description The role does not allow this */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductPhotosController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                    name?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "added" | "already-there" | "no-match";
+                        product?: string;
+                        size?: string | null;
+                        finish?: string | null;
+                        colour?: string | null;
+                        problem?: string;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No photo sent */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5505,6 +5627,584 @@ export interface operations {
             };
             /** @description No such content type */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UploadsController_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Where the site loads it from, like /media/<id>/patio.jpg */
+                        url: string;
+                        width: number;
+                        height: number;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bigger than 10 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a JPEG, PNG or WebP photo */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UploadsController_uploadDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Where the site loads it from, like /media/<id>/fitting-guide.pdf */
+                        url: string;
+                        bytes: number;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bigger than 25 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a PDF */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaController_list: {
+        parameters: {
+            query?: {
+                search?: string;
+                kind?: "photo" | "document";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        kind: "photo" | "document";
+                        /** @description Where the site loads it from; it stays the same when replaced */
+                        url: string;
+                        bytes: number;
+                        width: number | null;
+                        height: number | null;
+                        /** @description Where it was copied from on the current site */
+                        sourceUrl: string | null;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        updatedBy: string;
+                    }[];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                    name?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        kind: "photo" | "document";
+                        /** @description Where the site loads it from; it stays the same when replaced */
+                        url: string;
+                        bytes: number;
+                        width: number | null;
+                        height: number | null;
+                        /** @description Where it was copied from on the current site */
+                        sourceUrl: string | null;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        updatedBy: string;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bigger than 25 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a photo or a PDF */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaController_oldSiteProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        moved: number;
+                        entriesChanged: number;
+                        failed: {
+                            url: string;
+                            problem: string;
+                        }[];
+                        left: number;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaController_moveOldSite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default 10 */
+                    limit?: number;
+                    /** @default false */
+                    retry?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        moved: number;
+                        entriesChanged: number;
+                        failed: {
+                            url: string;
+                            problem: string;
+                        }[];
+                        left: number;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaController_find: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        kind: "photo" | "document";
+                        /** @description Where the site loads it from; it stays the same when replaced */
+                        url: string;
+                        bytes: number;
+                        width: number | null;
+                        height: number | null;
+                        /** @description Where it was copied from on the current site */
+                        sourceUrl: string | null;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        updatedBy: string;
+                        usedOn: {
+                            label: string;
+                            href: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such file */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such file */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Still used on the site */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaController_rename: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        kind: "photo" | "document";
+                        /** @description Where the site loads it from; it stays the same when replaced */
+                        url: string;
+                        bytes: number;
+                        width: number | null;
+                        height: number | null;
+                        /** @description Where it was copied from on the current site */
+                        sourceUrl: string | null;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        updatedBy: string;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such file */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaController_replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                    name?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        kind: "photo" | "document";
+                        /** @description Where the site loads it from; it stays the same when replaced */
+                        url: string;
+                        bytes: number;
+                        width: number | null;
+                        height: number | null;
+                        /** @description Where it was copied from on the current site */
+                        sourceUrl: string | null;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        updatedBy: string;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such file */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bigger than 25 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the same kind of file */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8392,584 +9092,6 @@ export interface operations {
             };
             /** @description No such request, or it was already sent */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UploadsController_upload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file?: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Where the site loads it from, like /media/<id>/patio.jpg */
-                        url: string;
-                        width: number;
-                        height: number;
-                    };
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The role does not allow this */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bigger than 10 MB */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not a JPEG, PNG or WebP photo */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UploadsController_uploadDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file?: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Where the site loads it from, like /media/<id>/fitting-guide.pdf */
-                        url: string;
-                        bytes: number;
-                    };
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The role does not allow this */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bigger than 25 MB */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not a PDF */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    MediaController_list: {
-        parameters: {
-            query?: {
-                search?: string;
-                kind?: "photo" | "document";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        name: string;
-                        /** @enum {string} */
-                        kind: "photo" | "document";
-                        /** @description Where the site loads it from; it stays the same when replaced */
-                        url: string;
-                        bytes: number;
-                        width: number | null;
-                        height: number | null;
-                        /** @description Where it was copied from on the current site */
-                        sourceUrl: string | null;
-                        /** Format: date-time */
-                        updatedAt: string;
-                        updatedBy: string;
-                    }[];
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The role does not allow this */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    MediaController_add: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file?: string;
-                    name?: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        name: string;
-                        /** @enum {string} */
-                        kind: "photo" | "document";
-                        /** @description Where the site loads it from; it stays the same when replaced */
-                        url: string;
-                        bytes: number;
-                        width: number | null;
-                        height: number | null;
-                        /** @description Where it was copied from on the current site */
-                        sourceUrl: string | null;
-                        /** Format: date-time */
-                        updatedAt: string;
-                        updatedBy: string;
-                    };
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The role does not allow this */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bigger than 25 MB */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not a photo or a PDF */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    MediaController_oldSiteProgress: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        moved: number;
-                        entriesChanged: number;
-                        failed: {
-                            url: string;
-                            problem: string;
-                        }[];
-                        left: number;
-                    };
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The role does not allow this */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    MediaController_moveOldSite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @default 10 */
-                    limit?: number;
-                    /** @default false */
-                    retry?: boolean;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        moved: number;
-                        entriesChanged: number;
-                        failed: {
-                            url: string;
-                            problem: string;
-                        }[];
-                        left: number;
-                    };
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The role does not allow this */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    MediaController_find: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        name: string;
-                        /** @enum {string} */
-                        kind: "photo" | "document";
-                        /** @description Where the site loads it from; it stays the same when replaced */
-                        url: string;
-                        bytes: number;
-                        width: number | null;
-                        height: number | null;
-                        /** @description Where it was copied from on the current site */
-                        sourceUrl: string | null;
-                        /** Format: date-time */
-                        updatedAt: string;
-                        updatedBy: string;
-                        usedOn: {
-                            label: string;
-                            href: string;
-                        }[];
-                    };
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The role does not allow this */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No such file */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    MediaController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The role does not allow this */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No such file */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Still used on the site */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    MediaController_rename: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    name: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        name: string;
-                        /** @enum {string} */
-                        kind: "photo" | "document";
-                        /** @description Where the site loads it from; it stays the same when replaced */
-                        url: string;
-                        bytes: number;
-                        width: number | null;
-                        height: number | null;
-                        /** @description Where it was copied from on the current site */
-                        sourceUrl: string | null;
-                        /** Format: date-time */
-                        updatedAt: string;
-                        updatedBy: string;
-                    };
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The role does not allow this */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No such file */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    MediaController_replace: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file?: string;
-                    name?: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        name: string;
-                        /** @enum {string} */
-                        kind: "photo" | "document";
-                        /** @description Where the site loads it from; it stays the same when replaced */
-                        url: string;
-                        bytes: number;
-                        width: number | null;
-                        height: number | null;
-                        /** @description Where it was copied from on the current site */
-                        sourceUrl: string | null;
-                        /** Format: date-time */
-                        updatedAt: string;
-                        updatedBy: string;
-                    };
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The role does not allow this */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No such file */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bigger than 25 MB */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not the same kind of file */
-            422: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { CatalogueTransfer } from '@/features/admin';
+import { CatalogueTransfer, PhotosFromFolder } from '@/features/admin';
 import { OldWordsPanel } from '@/features/product-page-admin';
 import { NotAllowed, Notice, PageHeader, requireStaff } from '@/features/staff';
 
@@ -20,6 +20,7 @@ export default async function CatalogueImportExport({ searchParams }: Props) {
       />
       <Notice message={message} error={error} />
       <CatalogueTransfer />
+      <PhotosFromFolder />
       <OldWordsPanel after={after} />
     </>
   );

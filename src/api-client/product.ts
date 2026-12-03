@@ -51,6 +51,10 @@ export interface ProductImage {
   height?: number | null;
   // The one option this photo shows, such as Colour: Kandla Grey; none suits every option.
   shows?: { option: string; value: string } | null;
+  // The size, finish and colour this photo shows; empty suits every one.
+  size?: string | null;
+  finish?: string | null;
+  colour?: string | null;
 }
 
 export type OfflineAction = 'stockist' | 'installer' | 'showroom';

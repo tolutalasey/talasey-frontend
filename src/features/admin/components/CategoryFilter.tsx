@@ -3,11 +3,11 @@
 import { staffStyles as styles } from '@/features/staff/client';
 
 interface Props {
-  categories: { id: string; name: string }[];
+  choices: { id: string; name: string }[];
   value?: string;
 }
 
-export function CategoryFilter({ categories, value }: Props) {
+export function CategoryFilter({ choices, value }: Props) {
   return (
     <select
       name="category"
@@ -17,7 +17,7 @@ export function CategoryFilter({ categories, value }: Props) {
       onChange={(event) => event.currentTarget.form?.requestSubmit()}
     >
       <option value="">All categories</option>
-      {categories.map((category) => (
+      {choices.map((category) => (
         <option key={category.id} value={category.id}>
           {category.name}
         </option>

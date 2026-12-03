@@ -216,6 +216,11 @@ export function ProductEditor({
               <div key={image.url} className={styles.photo}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- staff thumbnails, never on the shop */}
                 <img src={image.url} alt="" />
+                {(image.size || image.finish || image.colour) && (
+                  <small>
+                    {[image.size, image.colour ?? image.finish].filter(Boolean).join(' · ')}
+                  </small>
+                )}
                 <TextField
                   label={
                     index === 0 ? 'Main photo: what it shows' : `Photo ${index + 1}: what it shows`

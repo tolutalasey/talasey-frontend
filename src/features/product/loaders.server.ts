@@ -55,6 +55,9 @@ export async function getProductContent(handle: string): Promise<ProductContent>
     width: image.width ?? 1200,
     height: image.height ?? 900,
     shows: image.shows ?? null,
+    size: image.size ?? null,
+    finish: image.finish ?? null,
+    colour: image.colour ?? null,
   }));
   const oldWording = product
     ? oldWordingFor(handle, pageColours(product.options), oldPages as OldProductPage[])

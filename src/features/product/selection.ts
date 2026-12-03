@@ -86,7 +86,6 @@ const madeIn = (product: Product, colour: string | undefined, title: string, val
     (variant) => variant.options[COLOUR] === colour && variant.options[title] === value,
   );
 
-
 export function optionGroups(product: Product, selection: Selection): OptionGroup[] {
   const colour = selection.options[COLOUR];
   return product.options.map((option) => ({

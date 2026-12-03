@@ -14,6 +14,7 @@ import {
 } from '@/features/staff';
 import { deleteProduct } from '../actions';
 import { type Category, pageTypeName, type ProductSummary } from '../types';
+import { categoryAndBelow, categoryTree } from '../categories';
 import { CategoryFilter } from './CategoryFilter';
 
 export type ProductView = 'all' | 'live' | 'hidden' | 'unpriced' | 'clearance';
@@ -56,8 +57,9 @@ export function ProductList({
   page: pageParam,
 }: Props) {
   const categoryName = new Map(categories.map((item) => [item.id, item.name]));
-  const products = category
-    ? allProducts.filter((product) => product.categoryId === category)
+  const inCategory = category ? categoryAndBelow(categories, category) : null;
+  const products = inCategory
+    ? allProducts.filter((product) => product.categoryId && inCategory.has(product.categoryId))
     : allProducts;
   const matching = products.filter(PRODUCT_VIEWS[view].keep);
   const page = pageOf(pageParam, matching.length, PAGE_SIZE);
@@ -87,11 +89,20 @@ export function ProductList({
         </nav>
         <Form action="/admin/products/" role="search" className={styles.filters}>
           {view !== 'all' && <input type="hidden" name="show" value={view} />}
-          <CategoryFilter categories={categories} value={category} />
+          <CategoryFilter
+            key={category ?? ''}
+            choices={categoryTree(categories).map(({ category: each, depth }) => ({
+              id: each.id,
+              name: `${'\u2003'.repeat(depth)}${each.name}`,
+            }))}
+            value={category}
+          />
           <span className={styles.search}>
             <SearchIcon />
             <input
+              key={search ?? ''}
               name="search"
+              type="search"
               defaultValue={search}
               placeholder="Name, web address or SKU"
               aria-label="Find a product"
@@ -105,9 +116,11 @@ export function ProductList({
           icon={search ? <SearchIcon /> : <ProductsIcon />}
           title={search || category ? 'No products match' : 'Nothing here yet'}
         >
-          {search || category
+          {search
             ? 'Check the spelling, or search by SKU instead.'
-            : 'Add a product with the button at the top of the page.'}
+            : category
+              ? 'No products in this category on this tab. Try another tab or category.'
+              : 'Add a product with the button at the top of the page.'}
         </EmptyState>
       ) : (
         <ul className={styles.list}>
