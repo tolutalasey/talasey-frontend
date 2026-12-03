@@ -144,11 +144,21 @@
   background: radial-gradient(circle at 50% 0%, rgb(108 27 120 / 0.08), transparent 60%), #ebe3dd;
 }
 
+.stack {
+  display: grid;
+}
+
 .frame {
   display: block;
+  grid-area: 1 / 1;
   border: 0;
   background: var(--color-stone);
   transform-origin: top left;
+}
+
+.frame[data-incoming] {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .screen[data-device='phone'] .frame {

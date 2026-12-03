@@ -6,6 +6,7 @@ import styles from './LivePreview.module.css';
 import {
   EDIT,
   editableAt,
+  foldSection,
   formSections,
   makeTypeable,
   markPage,
@@ -98,6 +99,8 @@ export function LivePreview({ documentId, livePath, src, formId }: Props) {
   const [device, setDevice] = useState<Device>('desktop');
   const [state, setState] = useState<State>('updating');
   const [version, setVersion] = useState(src ? 1 : 0);
+  // The version on screen; a newer one loads underneath and fades in once it is ready.
+  const [shown, setShown] = useState(version);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [page, setPage] = useState<Document | null>(null);
   const newPhotos = useRef(new Map<string, string>());
@@ -278,6 +281,20 @@ export function LivePreview({ documentId, livePath, src, formId }: Props) {
   }, [page]);
 
   useEffect(() => {
+    const form = formOf(panel.current, formId);
+    if (!page || !form) return;
+    const fold = (event: Event) => {
+      const box = event.target;
+      if (!(box instanceof HTMLInputElement) || box.type !== 'checkbox') return;
+      if (!box.name.startsWith('data.hide')) return;
+      const group = box.closest<HTMLElement>('[data-section-group]');
+      if (group) foldSection(page, Number(group.dataset.sectionGroup), box.checked);
+    };
+    form.addEventListener('change', fold);
+    return () => form.removeEventListener('change', fold);
+  }, [page, formId]);
+
+  useEffect(() => {
     if (page) showPicked(page, pickedPath);
   }, [page, pickedPath]);
 
@@ -285,10 +302,10 @@ export function LivePreview({ documentId, livePath, src, formId }: Props) {
     if (page) showOpenSection(page, openSection);
   }, [page, openSection]);
 
-  // With no draft to send, words typed in the panel replace the same words on the page.
+  // Words typed in the panel replace the same words on the page straight away.
   useEffect(() => {
     const form = formOf(panel.current, formId);
-    if (!src || !page || !form) return;
+    if (!page || !form) return;
     const shown = new Map(targetsIn(form).map((target) => [target.path, target.texts[0] ?? '']));
     const patch = (event: Event) => {
       const field = event.target;
@@ -307,7 +324,7 @@ export function LivePreview({ documentId, livePath, src, formId }: Props) {
     };
     form.addEventListener('input', patch);
     return () => form.removeEventListener('input', patch);
-  }, [src, page, formId]);
+  }, [page, formId]);
 
   // Typing on the page switches the words to typeable; leaving it redraws the page from the form.
   useEffect(() => {
@@ -321,6 +338,12 @@ export function LivePreview({ documentId, livePath, src, formId }: Props) {
     view === 'live' && livePath ? livePath : (src ?? `/preview/${documentId ?? ''}/?v=${version}`);
   const pageWidth = WIDTH[device];
   const scale = size.width > 0 ? Math.min(1, size.width / pageWidth) : 1;
+  const frameSrc = (each: number) => src ?? `/preview/${documentId ?? ''}/?v=${each}`;
+  const frameStyle = {
+    width: pageWidth,
+    height: size.height / scale,
+    transform: `scale(${scale})`,
+  };
 
   return (
     <div ref={panel} className={styles.panel}>
@@ -374,24 +397,39 @@ export function LivePreview({ documentId, livePath, src, formId }: Props) {
       </div>
 
       <div ref={screen} className={styles.screen} data-device={device}>
-        {version > 0 || view === 'live' ? (
+        {view === 'live' ? (
           <iframe
             ref={frame}
-            key={view}
+            key="live"
             src={showing}
-            title={view === 'live' ? 'The page as it is now' : 'Preview of your draft'}
+            title="The page as it is now"
             className={styles.frame}
-            onLoad={(event) => {
-              if (view !== 'draft') return;
-              setState((current) => (current === 'failed' ? current : 'ready'));
-              setPage(event.currentTarget.contentDocument);
-            }}
-            style={{
-              width: pageWidth,
-              height: size.height / scale,
-              transform: `scale(${scale})`,
-            }}
+            style={frameStyle}
           />
+        ) : version > 0 ? (
+          <div className={styles.stack}>
+            {[...new Set([shown, version])]
+              .filter((each) => each > 0)
+              .map((each) => (
+                <iframe
+                  ref={each === shown ? frame : undefined}
+                  key={each}
+                  src={frameSrc(each)}
+                  title="Preview of your draft"
+                  className={styles.frame}
+                  data-incoming={each !== shown || undefined}
+                  aria-hidden={each !== shown || undefined}
+                  tabIndex={each !== shown ? -1 : undefined}
+                  onLoad={(event) => {
+                    if (each !== version) return;
+                    setShown(each);
+                    setState((current) => (current === 'failed' ? current : 'ready'));
+                    setPage(event.currentTarget.contentDocument);
+                  }}
+                  style={frameStyle}
+                />
+              ))}
+          </div>
         ) : (
           <div className={styles.loading}>Getting the preview ready…</div>
         )}

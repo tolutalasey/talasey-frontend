@@ -136,6 +136,7 @@ export function SectionPanel({ children }: { children: ReactNode }) {
           </button>
           <p className={styles.title}>
             <span className={styles.number}>{number(current.index)}</span> {current.name}
+            {current.hidden && <span className={styles.hiddenTag}>Hidden</span>}
           </p>
         </div>
       )}

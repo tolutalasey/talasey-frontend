@@ -706,13 +706,17 @@
   color: var(--color-ink);
 }
 
-/* A page editor fills the space under the top bar edge to edge; notices sit above it */
+/* A page editor has its own header, so it takes the top bar's place and fills the screen */
 @media (min-width: 64rem) {
+  .body:has([data-studio]) > .bar {
+    display: none;
+  }
+
   .main:has([data-studio]) {
     display: flex;
     flex-direction: column;
     max-width: none;
-    height: calc(100dvh - var(--bar-height));
+    height: 100dvh;
     padding: 0;
   }
 

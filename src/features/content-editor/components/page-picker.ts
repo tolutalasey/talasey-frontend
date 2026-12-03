@@ -217,6 +217,26 @@ export function markSections(doc: Document, sections: FormSection[]) {
   }
 }
 
+// Folds a section away, or back open, the moment it is hidden or shown in the panel.
+export function foldSection(doc: Document, index: number, hidden: boolean) {
+  const block = doc.querySelector<HTMLElement>(`[${SECTION}="${index}"]`);
+  if (!block) return;
+  const still = doc.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  block.getAnimations().forEach((animation) => animation.cancel());
+  block.style.display = '';
+  block.style.overflow = 'hidden';
+  const open = { height: `${block.scrollHeight}px`, opacity: 1 };
+  const closed = { height: '0px', opacity: 0 };
+  const run = block.animate(hidden ? [open, closed] : [closed, open], {
+    duration: still ? 0 : 360,
+    easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+  });
+  run.onfinish = () => {
+    block.style.overflow = '';
+    if (hidden) block.style.display = 'none';
+  };
+}
+
 export const sectionAt = (element: Element | null): number | null => {
   const block = element?.closest(`[${SECTION}]`);
   return block ? Number(block.getAttribute(SECTION)) : null;
