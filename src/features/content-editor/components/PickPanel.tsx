@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePick } from './PickContext';
 import styles from './PickPanel.module.css';
 
@@ -35,7 +35,7 @@ export function PickPanel({ children }: { children: ReactNode }) {
   }, [path]);
 
   if (!pick) return children;
-  const { picked, missed, showAll, setShowAll } = pick;
+  const { picked, missed, followed, showAll, setShowAll } = pick;
 
   return (
     <div ref={root} className={styles.panel} data-picking={showAll ? undefined : ''}>
@@ -46,6 +46,8 @@ export function PickPanel({ children }: { children: ReactNode }) {
           <p>
             Changing <strong>{picked.label}</strong>
           </p>
+        ) : followed ? (
+          <FollowedLink path={followed} />
         ) : missed ? (
           <p>
             That part is not written here. It comes from the products, the menu or the site
@@ -67,5 +69,40 @@ export function PickPanel({ children }: { children: ReactNode }) {
       </div>
       <div className={styles.fields}>{children}</div>
     </div>
+  );
+}
+
+interface EditLink {
+  href: string;
+  label: string;
+}
+
+// Where a clicked link goes, with the way to edit that page in a new tab so this draft stays open.
+function FollowedLink({ path }: { path: string }) {
+  const [found, setFound] = useState<{ path: string; link: EditLink | null } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/staff/edit-link?path=${encodeURIComponent(path)}`, { signal: controller.signal })
+      .then((response) => (response.status === 200 ? response.json() : null))
+      .then((link: EditLink | null) => setFound({ path, link }))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [path]);
+
+  const link = found?.path === path ? found.link : null;
+  return (
+    <p>
+      That link goes to <strong>{path}</strong>. To change where it goes, click its words.{' '}
+      {link && (
+        <a href={link.href} target="_blank" rel="noreferrer">
+          {link.label.replace('this', 'that')}
+        </a>
+      )}
+      {link && ' · '}
+      <a href={path} target="_blank" rel="noreferrer">
+        Open it on the site
+      </a>
+    </p>
   );
 }

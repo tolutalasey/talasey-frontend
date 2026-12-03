@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { trustPoints } from '@/lib/trust-points';
 
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 export type Season = (typeof SEASONS)[number];
@@ -13,6 +14,19 @@ const photo = z.object({
 
 // Wording and order from the current talasey.co.uk homepage, used until /content says otherwise.
 const DEFAULTS = {
+  heroEyebrow: 'Paving, decking and outdoor living',
+  heroSticker: 'Free samples',
+  trustPoints: trustPoints.map(({ title, text, href }) => ({ title, text, href })),
+  projectsEyebrow: 'Outdoor living',
+  whyEyebrow: 'Why Talasey',
+  collectionsEyebrow: 'Collections',
+  featuredEyebrow: 'From the shop',
+  featuredAction: { label: 'Shop all paving', href: '/paving/' },
+  stepsEyebrow: 'Plan your garden',
+  seasonEyebrow: 'This season',
+  newsEyebrow: 'Inspiration hub',
+  newsAction: { label: 'See all articles', href: '/news/' },
+  samplesEyebrow: 'Samples and brochures',
   projectsHeading: 'Design your perfect outdoor space',
   projectsIntro:
     'Whether you’re creating a relaxing retreat, an entertainment hub, or a complete garden transformation, discover solutions tailored to your vision.',
@@ -147,11 +161,15 @@ const orDefault = <T extends z.ZodType>(schema: T, fallback: z.output<T>) =>
 const titled = z.object({ title: z.string().min(1), text: z.string().min(1) });
 const stat = z.object({ value: z.string().min(1), label: z.string().min(1) });
 const step = z.object({ title: z.string().min(1), links: z.array(link).default([]) });
+const reason = z.object({ title: z.string().min(1), text: z.string().min(1), href: z.string() });
+const hidden = z.boolean().default(false);
 
 export const homeContentSchema = z.object({
+  heroEyebrow: orDefault(z.string().min(1), DEFAULTS.heroEyebrow),
   h1: z.string().min(1),
   intro: z.string().min(1),
   heroActions: z.tuple([link, link]),
+  heroSticker: orDefault(z.string().min(1), DEFAULTS.heroSticker),
   heroScenes: z
     .array(
       z.object({
@@ -162,18 +180,30 @@ export const homeContentSchema = z.object({
       }),
     )
     .default([]),
+  hideTrust: hidden,
+  trustPoints: orDefault(z.array(reason).max(4), DEFAULTS.trustPoints),
+  hideProjects: hidden,
+  projectsEyebrow: orDefault(z.string().min(1), DEFAULTS.projectsEyebrow),
   projectsHeading: orDefault(z.string().min(1), DEFAULTS.projectsHeading),
   projectsIntro: orDefault(z.string(), DEFAULTS.projectsIntro),
   projectTiles: z.array(tile).min(2),
+  hideWhy: hidden,
+  whyEyebrow: orDefault(z.string().min(1), DEFAULTS.whyEyebrow),
   whyHeading: orDefault(z.string().min(1), DEFAULTS.whyHeading),
   whyPoints: orDefault(z.array(titled), DEFAULTS.whyPoints),
   whyStats: orDefault(z.array(stat), DEFAULTS.whyStats),
+  hideCollections: hidden,
+  collectionsEyebrow: orDefault(z.string().min(1), DEFAULTS.collectionsEyebrow),
   collectionsHeading: orDefault(z.string().min(1), DEFAULTS.collectionsHeading),
   collectionsIntro: orDefault(z.string(), DEFAULTS.collectionsIntro),
   collections: orDefault(z.array(tile), DEFAULTS.collections),
+  hideSteps: hidden,
+  stepsEyebrow: orDefault(z.string().min(1), DEFAULTS.stepsEyebrow),
   stepsHeading: orDefault(z.string().min(1), DEFAULTS.stepsHeading),
   stepsIntro: orDefault(z.string(), DEFAULTS.stepsIntro),
   steps: orDefault(z.array(step), DEFAULTS.steps),
+  hideSeason: hidden,
+  seasonEyebrow: orDefault(z.string().min(1), DEFAULTS.seasonEyebrow),
   seasonalBlocks: z
     .array(
       z.object({
@@ -184,14 +214,23 @@ export const homeContentSchema = z.object({
       }),
     )
     .default([]),
+  hideFeatured: hidden,
+  featuredEyebrow: orDefault(z.string().min(1), DEFAULTS.featuredEyebrow),
   featuredHeading: z.string().min(1).default('Featured products'),
   products: z.array(z.string()).default([]),
+  featuredAction: orDefault(link, DEFAULTS.featuredAction),
+  hideNews: hidden,
+  newsEyebrow: orDefault(z.string().min(1), DEFAULTS.newsEyebrow),
   newsHeading: orDefault(z.string().min(1), DEFAULTS.newsHeading),
   newsIntro: orDefault(z.string(), DEFAULTS.newsIntro),
+  newsAction: orDefault(link, DEFAULTS.newsAction),
+  hideSamples: hidden,
+  samplesEyebrow: orDefault(z.string().min(1), DEFAULTS.samplesEyebrow),
   samplesHeading: orDefault(z.string().min(1), DEFAULTS.samplesHeading),
   samplesText: orDefault(z.string(), DEFAULTS.samplesText),
   samplesPoints: orDefault(z.array(z.string()), DEFAULTS.samplesPoints),
   samplesActions: orDefault(z.array(link), DEFAULTS.samplesActions),
+  hideClosing: hidden,
   closingHeading: orDefault(z.string().min(1), DEFAULTS.closingHeading),
   closingText: orDefault(z.string(), DEFAULTS.closingText),
   closingActions: orDefault(z.array(link), DEFAULTS.closingActions),
@@ -217,6 +256,16 @@ export const fallbackHomeContent: HomeContent = {
   ],
   heroScenes: [],
   ...DEFAULTS,
+  hideTrust: false,
+  hideProjects: false,
+  hideWhy: false,
+  hideCollections: false,
+  hideFeatured: false,
+  hideSteps: false,
+  hideSeason: false,
+  hideNews: false,
+  hideSamples: false,
+  hideClosing: false,
   projectTiles: [
     {
       title: 'Pergolas',

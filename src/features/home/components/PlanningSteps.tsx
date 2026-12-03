@@ -2,14 +2,14 @@ import NextLink from 'next/link';
 import type { HomeContent } from '../content';
 import styles from './HomeSections.module.css';
 
-type Props = Pick<HomeContent, 'stepsHeading' | 'stepsIntro' | 'steps'>;
+type Props = Pick<HomeContent, 'stepsEyebrow' | 'stepsHeading' | 'stepsIntro' | 'steps'>;
 
-export function PlanningSteps({ stepsHeading, stepsIntro, steps }: Props) {
+export function PlanningSteps({ stepsEyebrow, stepsHeading, stepsIntro, steps }: Props) {
   if (steps.length === 0) return null;
   return (
     <section className={styles.section} aria-labelledby="steps-title">
       <div className={styles.head}>
-        <p className="eyebrow">Plan your garden</p>
+        <p className="eyebrow">{stepsEyebrow}</p>
         <h2 id="steps-title">{stepsHeading}</h2>
         {stepsIntro && <p className={styles.intro}>{stepsIntro}</p>}
       </div>

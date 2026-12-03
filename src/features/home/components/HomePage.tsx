@@ -1,6 +1,5 @@
-import { TrustStrip } from '@/ui/TrustStrip/TrustStrip';
+import { TrustStrip, type TrustPoint } from '@/ui/TrustStrip/TrustStrip';
 import type { SearchRecord } from '@/features/search';
-import { trustPoints } from '@/lib/trust-points';
 import type { HomeContent, SeasonalBlock as Block } from '../content';
 import { ClosingBlock } from './ClosingBlock';
 import { FeaturedProducts } from './FeaturedProducts';
@@ -20,33 +19,66 @@ export interface HomePageProps {
   rangeNames: string[];
 }
 
+const ICONS = ['truck', 'samples', 'ruler', 'chat'] as const;
+
+// The icons stay in their places; the words and links come from /content.
+const reasonsOf = (content: HomeContent): TrustPoint[] =>
+  content.trustPoints.map((point, index) => ({
+    ...point,
+    href: point.href || undefined,
+    icon: ICONS[index % ICONS.length] ?? 'truck',
+  }));
+
 // In the order of the current talasey.co.uk homepage, with the shop's own sections added.
 export function HomePage({ content, season, featured, news, rangeNames }: HomePageProps) {
   return (
     <>
       <HomeHero content={content} rangeNames={rangeNames} />
-      <TrustStrip points={trustPoints} label="Why buy from Talasey" />
-      <TileSection
-        id="projects-title"
-        eyebrow="Outdoor living"
-        heading={content.projectsHeading}
-        intro={content.projectsIntro}
-        tiles={content.projectTiles}
-      />
-      <WhyTalasey {...content} />
-      <TileSection
-        id="collections-title"
-        eyebrow="Collections"
-        heading={content.collectionsHeading}
-        intro={content.collectionsIntro}
-        tiles={content.collections}
-      />
-      <FeaturedProducts heading={content.featuredHeading} products={featured} />
-      <PlanningSteps {...content} />
-      {season && <SeasonalBlock block={season} />}
-      <LatestNews heading={content.newsHeading} intro={content.newsIntro} items={news} />
-      <SamplesBlock {...content} />
-      <ClosingBlock {...content} />
+      {!content.hideTrust && (
+        <TrustStrip points={reasonsOf(content)} label="Why buy from Talasey" />
+      )}
+      {!content.hideProjects && (
+        <TileSection
+          id="projects-title"
+          eyebrow={content.projectsEyebrow}
+          heading={content.projectsHeading}
+          intro={content.projectsIntro}
+          tiles={content.projectTiles}
+        />
+      )}
+      {!content.hideWhy && <WhyTalasey {...content} />}
+      {!content.hideCollections && (
+        <TileSection
+          id="collections-title"
+          eyebrow={content.collectionsEyebrow}
+          heading={content.collectionsHeading}
+          intro={content.collectionsIntro}
+          tiles={content.collections}
+        />
+      )}
+      {!content.hideFeatured && (
+        <FeaturedProducts
+          eyebrow={content.featuredEyebrow}
+          heading={content.featuredHeading}
+          action={content.featuredAction}
+          products={featured}
+        />
+      )}
+      {!content.hideSteps && <PlanningSteps {...content} />}
+      {season && !content.hideSeason && (
+        <SeasonalBlock block={season} eyebrow={content.seasonEyebrow} />
+      )}
+      {!content.hideNews && (
+        <LatestNews
+          eyebrow={content.newsEyebrow}
+          heading={content.newsHeading}
+          intro={content.newsIntro}
+          action={content.newsAction}
+          items={news}
+        />
+      )}
+      {!content.hideSamples && <SamplesBlock {...content} />}
+      {!content.hideClosing && <ClosingBlock {...content} />}
     </>
   );
 }

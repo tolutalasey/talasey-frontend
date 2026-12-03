@@ -12,6 +12,7 @@ import {
 } from '@/features/staff';
 import { londonLabel } from '@/lib/london-time';
 import { saveContent } from '../actions';
+import type { ProductChoice } from '../fields';
 import type { ContentDocument, ContentRelease, ContentTypeInfo } from '../types';
 import { ContentFields } from './ContentFields';
 import { CONTENT_STATUS, savedAt } from './ContentList';
@@ -31,6 +32,7 @@ interface Props {
   releases: ContentRelease[];
   // Set when this content has a page of its own, so it can be previewed beside the form.
   preview?: { livePath: string | null };
+  products?: ProductChoice[];
 }
 
 function Publishing({ document, type, releases, preview }: Props) {
@@ -151,7 +153,7 @@ function Publishing({ document, type, releases, preview }: Props) {
   );
 }
 
-function Main({ document, type }: Pick<Props, 'document' | 'type'>) {
+function Main({ document, type, products }: Pick<Props, 'document' | 'type' | 'products'>) {
   return (
     <>
       {document.problems.length > 0 && (
@@ -169,7 +171,7 @@ function Main({ document, type }: Pick<Props, 'document' | 'type'>) {
 
       <section className={styles.panel} aria-label="Content">
         <PickPanel>
-          <ContentFields fields={type.fields} data={document.draft} />
+          <ContentFields fields={type.fields} data={document.draft} products={products} />
         </PickPanel>
       </section>
 
@@ -192,7 +194,7 @@ function Main({ document, type }: Pick<Props, 'document' | 'type'>) {
   );
 }
 
-export function ContentEditor({ document, type, releases, preview }: Props) {
+export function ContentEditor({ document, type, releases, preview, products }: Props) {
   const hidden = (
     <>
       <input type="hidden" name="id" value={document.id} />
@@ -222,7 +224,7 @@ export function ContentEditor({ document, type, releases, preview }: Props) {
                 <Publishing document={document} type={type} releases={releases} preview={preview} />
               </div>
             </details>
-            <Main document={document} type={type} />
+            <Main document={document} type={type} products={products} />
           </div>
           <div className={styles.workspacePreview}>
             <LivePreview documentId={document.id} livePath={preview.livePath} />
@@ -236,7 +238,7 @@ export function ContentEditor({ document, type, releases, preview }: Props) {
     <form action={saveContent} encType="multipart/form-data" className={styles.editor}>
       {hidden}
       <div className={styles.editorMain}>
-        <Main document={document} type={type} />
+        <Main document={document} type={type} products={products} />
       </div>
       <aside className={styles.aside} aria-label="Publishing">
         <Publishing document={document} type={type} releases={releases} preview={preview} />

@@ -39,8 +39,7 @@ export interface HeroScene {
   href: string;
 }
 
-// Always the first scene, even when the homepage's photos are edited in /content.
-export const builderScene: HeroScene = {
+const builderScene: HeroScene = {
   photo: heroPhoto,
   topic: 'Pergola Builder',
   title: 'Try our Pergola Builder',
@@ -48,7 +47,19 @@ export const builderScene: HeroScene = {
 };
 
 // The hero photo changes every six seconds; each scene has a tab that links to its range.
+// The first photo matches the buttons under the heading, which start on porcelain paving.
 export const heroScenes: HeroScene[] = [
+  {
+    photo: photo(
+      'paving-pale-patio',
+      'A pale porcelain patio beside a lawn and a timber garden bar',
+      1600,
+      1199,
+    ),
+    topic: 'Porcelain paving',
+    title: 'Porcelain patios',
+    href: '/porcelain-paving/',
+  },
   builderScene,
   {
     photo: photo(

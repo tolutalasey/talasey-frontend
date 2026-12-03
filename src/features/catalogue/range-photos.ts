@@ -27,7 +27,7 @@ const PHOTOS: Record<string, RangePhoto> = {
   'porcelain-paving': brand('paving-pale-patio', 1600, 1199),
   'natural-stone-paving': brand('project-patio', 1600, 1200),
   'composite-decking': showcase('20', 720, 510),
-  'composite-cladding': brand('project-screens', 1600, 1200),
+  'composite-cladding': showcase('10', 720, 478),
   'composite-fencing': brand('project-lighting', 1600, 1200),
   'paving-jointing': brand('jointing', 900, 900),
   pergolas: brand('hero-pergola-patio', 1234, 873),
@@ -151,10 +151,7 @@ const GALLERIES: Record<string, RangeGalleryItem[]> = {
     item(showcase('21', 720, 510), 'Steel planters on composite decking'),
     item(showcase('20', 720, 510), 'A pergola over a dining deck'),
   ],
-  'composite-cladding': [
-    item(brand('project-screens', 1600, 1200), 'Cladding and screens around a garden'),
-    item(showcase('10', 720, 510), 'A patio beside a clad garden building'),
-  ],
+  'composite-cladding': [item(showcase('10', 720, 478), 'A patio beside a clad garden building')],
   'composite-fencing': [
     item(brand('project-lighting', 1600, 1200), 'Slatted fencing lit at night'),
     item(showcase('22', 720, 510), 'A patio enclosed by fencing'),
@@ -166,7 +163,7 @@ const GALLERIES: Record<string, RangeGalleryItem[]> = {
   ],
   'garden-furniture': [
     item(showcase('09', 720, 510), 'Garden furniture under a parasol'),
-    item(showcase('10', 720, 510), 'An outdoor sofa set on a dark patio'),
+    item(showcase('10', 720, 478), 'An outdoor sofa set on a dark patio'),
     item(showcase('22', 720, 510), 'A bistro table and chairs on paving'),
   ],
 };

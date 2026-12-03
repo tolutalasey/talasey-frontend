@@ -7,10 +7,11 @@ import styles from './HomeSections.module.css';
 
 type Props = Pick<
   HomeContent,
-  'samplesHeading' | 'samplesText' | 'samplesPoints' | 'samplesActions'
+  'samplesEyebrow' | 'samplesHeading' | 'samplesText' | 'samplesPoints' | 'samplesActions'
 >;
 
 export function SamplesBlock({
+  samplesEyebrow,
   samplesHeading,
   samplesText,
   samplesPoints,
@@ -29,7 +30,7 @@ export function SamplesBlock({
           />
         </div>
         <div className={styles.storyText}>
-          <p className="eyebrow">Samples and brochures</p>
+          <p className="eyebrow">{samplesEyebrow}</p>
           <h2 id="samples-title">{samplesHeading}</h2>
           {samplesText && <p>{samplesText}</p>}
           {samplesPoints.length > 0 && (

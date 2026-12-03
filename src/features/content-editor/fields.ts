@@ -8,7 +8,28 @@ export type Field =
     }
   | { name: string; label: string; kind: 'select'; options: string[]; help?: string }
   | { name: string; label: string; kind: 'group' | 'items'; fields: Field[]; help?: string }
-  | { name: string; label: string; kind: 'image' | 'file'; help?: string };
+  | { name: string; label: string; kind: 'image' | 'file'; help?: string }
+  | { name: string; label: string; kind: 'section'; help?: string }
+  | { name: string; label: string; kind: 'products'; help?: string };
+
+const pickers = (fields: Field[]): boolean =>
+  fields.some(
+    (field) =>
+      field.kind === 'products' ||
+      ((field.kind === 'group' || field.kind === 'items') && pickers(field.fields)),
+  );
+
+// Whether the form needs the shop's products to pick from.
+export const picksProducts = (fields: Field[]) => pickers(fields);
+
+// A product to pick in a "products" field.
+export interface ProductChoice {
+  handle: string;
+  title: string;
+}
+
+// Empty picks under the chosen products, so more can be added without JavaScript.
+export const EXTRA_PICKS = 3;
 
 export type Data = Record<string, unknown>;
 
@@ -58,6 +79,18 @@ function valueOf(field: Field, form: FormData, uploaded: Uploaded, path: string)
   switch (field.kind) {
     case 'boolean':
       return form.get(path) === 'on';
+    case 'section':
+      return undefined;
+    case 'products':
+      return [
+        ...new Set(
+          form
+            .getAll(path)
+            .flatMap((value) => (typeof value === 'string' ? value.split('\n') : []))
+            .map((value) => value.trim())
+            .filter(Boolean),
+        ),
+      ];
     case 'list':
       return textOf(form, path)
         .split('\n')

@@ -3,12 +3,21 @@ import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextAreaField } from '@/ui/TextAreaField/TextAreaField';
 import { TextField } from '@/ui/TextField/TextField';
 import { staffStyles as styles } from '@/features/staff';
-import { EXTRA_ROWS, fieldPath, type Data, type Field } from '../fields';
+import {
+  EXTRA_PICKS,
+  EXTRA_ROWS,
+  fieldPath,
+  type Data,
+  type Field,
+  type ProductChoice,
+} from '../fields';
 
 interface Props {
   fields: Field[];
   data: Data;
   prefix?: string;
+  // The shop's products, for "products" fields. Without them those fields take web addresses.
+  products?: ProductChoice[];
 }
 
 const asText = (value: unknown) =>
@@ -18,7 +27,7 @@ const asData = (value: unknown): Data =>
   value && typeof value === 'object' ? (value as Data) : {};
 
 // Draws the editing form from the content type's field descriptions.
-export function ContentFields({ fields, data, prefix = 'data' }: Props) {
+export function ContentFields({ fields, data, prefix = 'data', products }: Props) {
   return (
     <div className={styles.stack}>
       {fields.map((field) => (
@@ -28,15 +37,52 @@ export function ContentFields({ fields, data, prefix = 'data' }: Props) {
           data-kind={field.kind}
           data-label={field.label}
         >
-          <FieldInput field={field} value={data[field.name]} path={fieldPath(prefix, field.name)} />
+          <FieldInput
+            field={field}
+            value={data[field.name]}
+            path={fieldPath(prefix, field.name)}
+            products={products}
+          />
         </div>
       ))}
     </div>
   );
 }
 
-function FieldInput({ field, value, path }: { field: Field; value: unknown; path: string }) {
+interface FieldInputProps {
+  field: Field;
+  value: unknown;
+  path: string;
+  products?: ProductChoice[];
+}
+
+function FieldInput({ field, value, path, products }: FieldInputProps) {
   switch (field.kind) {
+    case 'section':
+      return (
+        <div className={styles.formSection}>
+          <h3>{field.label}</h3>
+          {field.help && <p className={styles.muted}>{field.help}</p>}
+        </div>
+      );
+    case 'products':
+      return products ? (
+        <ProductPicks
+          label={field.label}
+          help={field.help}
+          path={path}
+          value={value}
+          products={products}
+        />
+      ) : (
+        <TextAreaField
+          label={field.label}
+          name={path}
+          rows={4}
+          defaultValue={asList(value)}
+          description={field.help ?? 'Product web addresses, one per line'}
+        />
+      );
     case 'text':
       return (
         <TextField
@@ -97,7 +143,12 @@ function FieldInput({ field, value, path }: { field: Field; value: unknown; path
         <fieldset className={styles.fieldSet}>
           <legend>{field.label}</legend>
           {field.help && <p className={styles.muted}>{field.help}</p>}
-          <ContentFields fields={field.fields} data={asData(value)} prefix={path} />
+          <ContentFields
+            fields={field.fields}
+            data={asData(value)}
+            prefix={path}
+            products={products}
+          />
         </fieldset>
       );
     case 'items': {
@@ -117,7 +168,12 @@ function FieldInput({ field, value, path }: { field: Field; value: unknown; path
                 {index < rows.length ? `${index + 1}` : 'Add another (leave empty to skip)'}
               </legend>
               <input type="hidden" name={`${path}.${index}.__row`} value="" />
-              <ContentFields fields={field.fields} data={row} prefix={`${path}.${index}`} />
+              <ContentFields
+                fields={field.fields}
+                data={row}
+                prefix={`${path}.${index}`}
+                products={products}
+              />
             </fieldset>
           ))}
           <p className={styles.muted}>To remove one, empty its fields and save.</p>
@@ -181,4 +237,40 @@ function FieldInput({ field, value, path }: { field: Field; value: unknown; path
       );
     }
   }
+}
+
+interface ProductPicksProps {
+  label: string;
+  help?: string;
+  path: string;
+  value: unknown;
+  products: ProductChoice[];
+}
+
+function ProductPicks({ label, help, path, value, products }: ProductPicksProps) {
+  const chosen = Array.isArray(value) ? value.map(asText).filter(Boolean) : [];
+  const known = new Set(products.map((product) => product.handle));
+  const options = [
+    ...chosen
+      .filter((handle) => !known.has(handle))
+      .map((handle) => ({ value: handle, label: `${handle} (not in the shop)` })),
+    ...products.map((product) => ({ value: product.handle, label: product.title })),
+  ];
+  return (
+    <fieldset className={styles.fieldSet}>
+      <legend>{label}</legend>
+      {help && <p className={styles.muted}>{help}</p>}
+      {[...chosen, ...Array.from({ length: EXTRA_PICKS }, () => '')].map((handle, index) => (
+        <SelectField
+          key={`${index}-${handle}`}
+          label={index < chosen.length ? `${index + 1}` : 'Add a product'}
+          name={path}
+          options={options}
+          defaultValue={handle}
+          emptyLabel="None"
+        />
+      ))}
+      <p className={styles.muted}>To remove one, set it to None and save.</p>
+    </fieldset>
+  );
 }

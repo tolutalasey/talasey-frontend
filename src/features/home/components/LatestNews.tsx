@@ -1,4 +1,5 @@
 import NextLink from 'next/link';
+import type { HomeLink } from '../content';
 import styles from './HomeSections.module.css';
 
 export interface NewsItem {
@@ -9,23 +10,25 @@ export interface NewsItem {
 }
 
 interface Props {
+  eyebrow: string;
   heading: string;
   intro: string;
+  action: HomeLink;
   items: NewsItem[];
 }
 
-export function LatestNews({ heading, intro, items }: Props) {
+export function LatestNews({ eyebrow, heading, intro, action, items }: Props) {
   if (items.length === 0) return null;
   return (
     <section className={styles.section} aria-labelledby="news-title">
       <div className={styles.headRow}>
         <div className={styles.head}>
-          <p className="eyebrow">Inspiration hub</p>
+          <p className="eyebrow">{eyebrow}</p>
           <h2 id="news-title">{heading}</h2>
           {intro && <p className={styles.intro}>{intro}</p>}
         </div>
-        <NextLink href="/news/" className="chip">
-          See all articles
+        <NextLink href={action.href} className="chip">
+          {action.label}
         </NextLink>
       </div>
       <ul className={styles.news}>

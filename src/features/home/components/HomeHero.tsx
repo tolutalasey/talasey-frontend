@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import NextLink from 'next/link';
 import { MotionToggle } from '@/ui/MotionToggle/MotionToggle';
-import { builderScene, heroScenes } from '../brand';
+import { heroScenes } from '../brand';
 import type { HomeContent } from '../content';
 import styles from './HomeHero.module.css';
 
@@ -12,8 +12,7 @@ interface Props {
 
 export function HomeHero({ content, rangeNames }: Props) {
   const [primary, secondary] = content.heroActions;
-  const chosen = content.heroScenes.length > 0 ? content.heroScenes : heroScenes;
-  const scenes = [builderScene, ...chosen.filter((scene) => scene.href !== builderScene.href)];
+  const scenes = content.heroScenes.length > 0 ? content.heroScenes : heroScenes;
   return (
     <section className={styles.hero} aria-labelledby="home-title" data-motion="">
       <div className={styles.frame}>
@@ -31,11 +30,11 @@ export function HomeHero({ content, rangeNames }: Props) {
           ))}
         </div>
         <span className={`sticker ${styles.sticker}`} aria-hidden="true">
-          Free samples
+          {content.heroSticker}
         </span>
         <MotionToggle label="Pause the photos" tone="dark" className={styles.toggle} />
         <div className={styles.panel}>
-          <p className="eyebrow">Paving, decking and outdoor living</p>
+          <p className="eyebrow">{content.heroEyebrow}</p>
           <h1 id="home-title" className={styles.title}>
             {content.h1}
           </h1>

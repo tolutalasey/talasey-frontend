@@ -35,6 +35,17 @@ interface Props {
 
 // The real page beside the form. A moment after typing stops, what is in the form is sent for
 // the preview only, and the page redraws in the same spot.
+// A link on the page preview as a path on the site, or nothing for links elsewhere.
+function sitePath(href: string): string | null {
+  try {
+    const url = new URL(href);
+    if (url.origin !== window.location.origin || url.pathname.startsWith('/preview/')) return null;
+    return url.pathname;
+  } catch {
+    return null;
+  }
+}
+
 export function LivePreview({ documentId, livePath }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
@@ -149,11 +160,14 @@ export function LivePreview({ documentId, livePath }: Props) {
         pick.setShowAll(false);
         return;
       }
+      const link = target?.closest('a');
       if (target?.closest('a, form')) {
         event.preventDefault();
         event.stopPropagation();
       }
-      if (!target?.closest('button')) pick.miss();
+      const path = link ? sitePath(link.href) : null;
+      if (path) pick.follow(path);
+      else if (!target?.closest('button')) pick.miss();
     };
     const submit = (event: Event) => event.preventDefault();
     page.addEventListener('mousemove', move);
