@@ -14,7 +14,7 @@ import {
 import { deleteProduct } from '../actions';
 import { pageTypeName, type ProductSummary } from '../types';
 
-export type ProductView = 'all' | 'live' | 'hidden' | 'unpriced';
+export type ProductView = 'all' | 'live' | 'hidden' | 'unpriced' | 'clearance';
 
 export const PRODUCT_VIEWS: Record<
   ProductView,
@@ -24,6 +24,7 @@ export const PRODUCT_VIEWS: Record<
   live: { label: 'On the shop', keep: (product) => product.published },
   hidden: { label: 'Hidden', keep: (product) => !product.published },
   unpriced: { label: 'Missing prices', keep: (product) => product.unpriced > 0 },
+  clearance: { label: 'Clearance', keep: (product) => product.reduced > 0 },
 };
 
 interface Props {
@@ -111,6 +112,7 @@ export function ProductList({ products, view, search, page: pageParam }: Props) 
                 </span>
               </span>
               <span className={styles.listEnd}>
+                {product.reduced > 0 && <Badge tone="good">Clearance</Badge>}
                 {product.unpriced > 0 && <Badge tone="warn">{product.unpriced} unpriced</Badge>}
                 <Badge tone={product.published ? 'good' : 'neutral'}>
                   {product.published ? 'On the shop' : 'Hidden'}

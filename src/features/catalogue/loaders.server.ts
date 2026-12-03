@@ -145,6 +145,7 @@ function withCodeSettings(range: Range): Range {
         ...(range.scope.titleIncludes ?? []),
         ...(code.scope.titleIncludes ?? []),
       ]),
+      clearance: range.scope.clearance ?? code.scope.clearance,
     },
   };
 }

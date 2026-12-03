@@ -69,12 +69,18 @@ export function productFromForm(
       }),
     );
     const price = pence(form, field('price'));
+    const wasPrice = pence(form, field('wasPrice'));
     const stock = whole(form, field('stock'));
     const weight = decimal(form, field('weight'));
     const coverage = decimal(form, field('coverage'));
     const title =
       text(form, field('title')) ?? (Object.values(options).join(' / ') || fallbackTitle);
     if (Number.isNaN(price)) problems.push(`Enter the price of ${title} in pounds, like 89.99`);
+    if (Number.isNaN(wasPrice)) {
+      problems.push(`Enter the was price of ${title} in pounds, like 120.00, or leave it empty`);
+    } else if (wasPrice !== null && (price === null || Number.isNaN(price) || wasPrice <= price)) {
+      problems.push(`The was price of ${title} must be higher than its price`);
+    }
     if (Number.isNaN(stock)) problems.push(`Enter the stock of ${title} as a whole number`);
     if (Number.isNaN(weight) || Number.isNaN(coverage)) {
       problems.push(`Enter the weight and coverage of ${title} as numbers`);
@@ -84,6 +90,7 @@ export function productFromForm(
       options,
       sku: text(form, field('sku')),
       pricePence: price,
+      wasPricePence: Number.isNaN(wasPrice) ? null : wasPrice,
       stockQuantity: stock ?? 0,
       weightKg: weight,
       coverageM2: coverage,

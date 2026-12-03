@@ -8,6 +8,7 @@ export function testVariant(overrides: Partial<ProductVariant> = {}): ProductVar
     barcode: null,
     options: {},
     priceIncVat: null,
+    wasPriceIncVat: null,
     stock: { managed: false, quantity: null, backorder: false },
     coverageM2: null,
     weightKg: null,

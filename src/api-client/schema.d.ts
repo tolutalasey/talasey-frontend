@@ -2894,6 +2894,8 @@ export interface operations {
                             };
                             /** @description Including VAT; null means not for sale yet */
                             pricePence: number | null;
+                            /** @description The price before a clearance markdown; null when it is not reduced */
+                            wasPricePence: number | null;
                             stock: {
                                 /** @description False means made to order: always available */
                                 managed: boolean;
@@ -3001,6 +3003,8 @@ export interface operations {
                             };
                             /** @description Including VAT; null means not for sale yet */
                             pricePence: number | null;
+                            /** @description The price before a clearance markdown; null when it is not reduced */
+                            wasPricePence: number | null;
                             stock: {
                                 /** @description False means made to order: always available */
                                 managed: boolean;
@@ -3142,6 +3146,8 @@ export interface operations {
                         variantCount: number;
                         priceFromPence: number | null;
                         unpriced: number;
+                        /** @description Options with a was price, shown as clearance */
+                        reduced: number;
                         thumbnail: string | null;
                         /** Format: date-time */
                         updatedAt: string;
@@ -3230,6 +3236,8 @@ export interface operations {
                                 [key: string]: string;
                             };
                             pricePence: number | null;
+                            /** @default null */
+                            wasPricePence: number | null;
                             weightKg: number | null;
                             coverageM2: number | null;
                             /** @default 0 */
@@ -3360,6 +3368,8 @@ export interface operations {
                                 [key: string]: string;
                             };
                             pricePence: number | null;
+                            /** @default null */
+                            wasPricePence: number | null;
                             weightKg: number | null;
                             coverageM2: number | null;
                             /** @default 0 */
@@ -3488,6 +3498,8 @@ export interface operations {
                             [key: string]: string;
                         };
                         pricePence: number | null;
+                        /** @default null */
+                        wasPricePence?: number | null;
                         weightKg: number | null;
                         coverageM2: number | null;
                         /** @default 0 */
@@ -3575,6 +3587,8 @@ export interface operations {
                                 [key: string]: string;
                             };
                             pricePence: number | null;
+                            /** @default null */
+                            wasPricePence: number | null;
                             weightKg: number | null;
                             coverageM2: number | null;
                             /** @default 0 */

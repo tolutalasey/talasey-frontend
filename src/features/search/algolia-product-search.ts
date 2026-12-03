@@ -29,6 +29,8 @@ interface AlgoliaHit {
   options: Record<string, string[]>;
   skus: string[];
   priceFrom: number | null;
+  wasFrom?: number | null;
+  clearance?: boolean;
   hasOptions: boolean;
   availability: Availability[];
   thumbnail: string | null;
@@ -67,6 +69,8 @@ const toRecord = (hit: AlgoliaHit): SearchRecord => ({
   options: hit.options,
   skus: hit.skus,
   priceFrom: hit.priceFrom,
+  wasFrom: hit.wasFrom ?? null,
+  clearance: hit.clearance ?? false,
   hasOptions: hit.hasOptions,
   availability: hit.availability,
   thumbnail: hit.thumbnail,
@@ -150,6 +154,7 @@ export class AlgoliaProductSearch implements ProductSearch {
         (await this.query({ query: '', hitsPerPage: 0, facets: facetAttributes })).facets ?? {};
     }
     const scopeFilters = [
+      ...(scope?.clearance ? [['clearance:true']] : []),
       ...(scope?.categories?.length
         ? [scope.categories.map((handle) => `categoryHandles:${handle}`)]
         : []),

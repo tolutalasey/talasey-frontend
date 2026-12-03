@@ -16,6 +16,11 @@ export function PriceSummary({
     <div className={styles.priceSummary}>
       {pricing ? (
         <p className={styles.price} data-testid="product-price">
+          {pricing.wasPerPack && (
+            <>
+              <s className={styles.was}>{formatPrice(pricing.wasPerPack)}</s>{' '}
+            </>
+          )}
           {formatPrice(pricing.perPack)}
           {pricing.coverageM2 && <span className={styles.unit}> per {unit}</span>}{' '}
           <span className={styles.vat}>inc. VAT</span>

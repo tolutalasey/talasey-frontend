@@ -71,6 +71,7 @@ function wordMatch(entry: IndexedRecord, queryWord: string, isLast: boolean): Wo
 
 function inScope({ record, title }: IndexedRecord, scope: SearchScope | undefined): boolean {
   if (!scope) return true;
+  if (scope.clearance) return record.clearance;
   const byCategory = scope.categories?.some((handle) => record.categories.includes(handle));
   const byTitle = scope.titleIncludes?.some((text) => title.includes(normalise(text)));
   const byHandle = scope.handles?.includes(record.handle);

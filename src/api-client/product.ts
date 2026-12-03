@@ -17,6 +17,8 @@ export interface ProductVariant {
   barcode: string | null;
   options: Record<string, string>;
   priceIncVat: Price | null;
+  // The price before a clearance markdown; null when the option isn't reduced.
+  wasPriceIncVat: Price | null;
   stock: VariantStock;
   coverageM2: number | null;
   weightKg: number | null;
@@ -105,6 +107,9 @@ export function lowestPrice(product: Product): Price | null {
     return !lowest || price.amount < lowest.amount ? price : lowest;
   }, null);
 }
+
+export const onClearance = (product: Pick<Product, 'variants'>) =>
+  product.variants.some((variant) => variant.wasPriceIncVat !== null);
 
 export const isAvailable = ({ stock }: ProductVariant) =>
   !stock.managed || stock.backorder || (stock.quantity ?? 0) > 0;

@@ -12,6 +12,8 @@ export interface SearchScope {
   categories?: string[];
   titleIncludes?: string[];
   handles?: string[];
+  // Only products with a reduced option.
+  clearance?: boolean;
 }
 
 export interface SearchRequest {

@@ -8,6 +8,9 @@ type StoreProduct =
 const price = (pence: number | null): Price | null =>
   pence === null ? null : { amount: pence / 100, currencyCode: 'GBP' };
 
+const wasPrice = (pence: number | null, was: number | null): Price | null =>
+  pence !== null && was !== null && was > pence ? price(was) : null;
+
 // A product that isn't sold online shows no price, so placeholder prices never reach shoppers.
 export function toProduct(product: StoreProduct): Product {
   return {
@@ -37,6 +40,9 @@ export function toProduct(product: StoreProduct): Product {
       barcode: variant.barcode,
       options: variant.options,
       priceIncVat: product.sellOnline ? price(variant.pricePence) : null,
+      wasPriceIncVat: product.sellOnline
+        ? wasPrice(variant.pricePence, variant.wasPricePence)
+        : null,
       stock: variant.stock,
       coverageM2: variant.coverageM2,
       weightKg: variant.weightKg,

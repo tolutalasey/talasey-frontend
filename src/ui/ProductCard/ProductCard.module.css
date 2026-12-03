@@ -241,3 +241,8 @@
   font-size: var(--font-size-small);
   color: var(--color-ink-muted);
 }
+
+.was {
+  color: var(--color-ink-muted);
+  font-weight: 400;
+}

@@ -53,6 +53,7 @@ export {
   isAvailable,
   isInStock,
   lowestPrice,
+  onClearance,
   type Colour,
   type ColourChoice,
   type ColourOffer,

@@ -1,4 +1,4 @@
-import { isAvailable, isInStock, lowestPrice, type Product } from '@/api-client';
+import { isAvailable, isInStock, lowestPrice, onClearance, type Product } from '@/api-client';
 import { brandOf } from '@/lib/brands';
 import { COLOUR_OPTION, pageColours } from '@/lib/product-colours';
 
@@ -15,6 +15,9 @@ export interface SearchRecord {
   options: Record<string, string[]>;
   skus: string[];
   priceFrom: number | null;
+  // The was price of the cheapest option when that option is reduced.
+  wasFrom: number | null;
+  clearance: boolean;
   hasOptions: boolean;
   availability: Availability[];
   thumbnail: string | null;
@@ -63,6 +66,14 @@ function coloursOf(product: Product): ColourRecord[] {
   });
 }
 
+function cheapestWas(product: Product): number | null {
+  const lowest = lowestPrice(product);
+  const cheapest = product.variants.find(
+    (variant) => variant.priceIncVat?.amount === lowest?.amount && variant.wasPriceIncVat,
+  );
+  return cheapest?.wasPriceIncVat?.amount ?? null;
+}
+
 export function toSearchRecord(product: Product): SearchRecord {
   return {
     id: product.id,
@@ -75,6 +86,8 @@ export function toSearchRecord(product: Product): SearchRecord {
     options: Object.fromEntries(product.options.map((option) => [option.title, option.values])),
     skus: product.variants.flatMap((variant) => (variant.sku ? [variant.sku] : [])),
     priceFrom: lowestPrice(product)?.amount ?? null,
+    wasFrom: cheapestWas(product),
+    clearance: onClearance(product),
     hasOptions: product.variants.length > 1,
     availability: availabilityOf(product),
     thumbnail: product.thumbnail,

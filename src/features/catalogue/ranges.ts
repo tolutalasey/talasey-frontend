@@ -66,6 +66,7 @@ export const rangeSchema = z.object({
   scope: z.object({
     categories: z.array(z.string()).optional(),
     titleIncludes: z.array(z.string()).optional(),
+    clearance: z.boolean().optional(),
   }),
   buyingGuide: z.array(z.string()).default([]),
   faqs: z.array(faq).default([]),
@@ -236,6 +237,31 @@ export const fallbackRanges: Range[] = [
       title: 'Composite fencing, posts and trellis | Talasey',
       description:
         'Composite fence boards, aluminium posts, trellis, trims and post lights for a fence that needs no painting or staining.',
+    },
+  },
+  {
+    slug: 'clearance',
+    kind: 'range',
+    name: 'Clearance',
+    h1: 'Clearance',
+    intro:
+      'End-of-line and overstocked products at reduced prices, while stock lasts. Once they are gone, they are gone.',
+    gallery: [],
+    scope: { clearance: true },
+    buyingGuide: [],
+    faqs: [
+      {
+        question: 'Are clearance products covered by the usual guarantee?',
+        answer:
+          'Yes. Clearance stock is new and covered by the same guarantee as the rest of our range.',
+      },
+      samplesFaq,
+    ],
+    curated: [],
+    seo: {
+      title: 'Clearance: paving, decking and more, reduced | Talasey',
+      description:
+        'End-of-line and overstocked landscaping products at reduced prices, while stock lasts, delivered across the UK.',
     },
   },
   {

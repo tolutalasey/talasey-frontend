@@ -25,8 +25,10 @@ export function productCard(record: SearchRecord): ProductCardProps {
     name: record.title,
     image: cardImage(record.thumbnail, record.title),
     price: price && (record.hasOptions ? `From ${price}` : price),
+    wasPrice: gbp(record.wasFrom),
     priceNote: 'inc. VAT',
     stock: stockOf(record),
+    ...(record.clearance && { badge: 'Clearance' }),
     swatches: record.colours.map(({ name, image }) => ({ name, image })),
   };
 }

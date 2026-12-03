@@ -132,7 +132,10 @@ function sectionsOf({ product, variant, brand, content, colour }: ProductFactsPr
                 <th scope="row">{sizeOf(option)}</th>
                 {hasCoverage && <td>{option.coverageM2 ?? '—'}</td>}
                 {hasWeight && <td>{option.weightKg ?? '—'}</td>}
-                <td>{option.priceIncVat ? formatPrice(option.priceIncVat) : 'Price on request'}</td>
+                <td>
+                  {option.wasPriceIncVat && <s>{formatPrice(option.wasPriceIncVat)}</s>}{' '}
+                  {option.priceIncVat ? formatPrice(option.priceIncVat) : 'Price on request'}
+                </td>
               </tr>
             ))}
           </tbody>

@@ -2,6 +2,7 @@ import type { Price, ProductVariant } from '@/api-client';
 
 export interface PackPricing {
   perPack: Price;
+  wasPerPack: Price | null;
   coverageM2: number | null;
   perM2: Price | null;
 }
@@ -13,6 +14,7 @@ export function packPricing(variant: ProductVariant): PackPricing | null {
   const coverage = variant.coverageM2;
   return {
     perPack: price,
+    wasPerPack: variant.wasPriceIncVat,
     coverageM2: coverage,
     perM2: coverage
       ? {

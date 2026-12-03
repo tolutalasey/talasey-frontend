@@ -21,6 +21,8 @@ export interface ProductCardProps {
   name: string;
   image: ProductCardImage;
   price: string | null;
+  // The price before a markdown, shown struck through beside the price.
+  wasPrice?: string | null;
   priceNote?: string;
   stock?: StockStatusProps;
   badge?: string;
@@ -41,6 +43,7 @@ export function ProductCard({
   name,
   image,
   price,
+  wasPrice,
   priceNote,
   stock,
   badge,
@@ -71,6 +74,11 @@ export function ProductCard({
         </h3>
         {swatches.length > 1 && <Swatches swatches={swatches} />}
         <p className={styles.price}>
+          {price && wasPrice && (
+            <>
+              <s className={styles.was}>{wasPrice}</s>{' '}
+            </>
+          )}
           {price ?? 'Price on request'}
           {price && priceNote && <span className={styles.priceNote}> {priceNote}</span>}
         </p>

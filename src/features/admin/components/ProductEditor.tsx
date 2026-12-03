@@ -126,6 +126,7 @@ export function ProductEditor({ product, categories, colourSets }: Props) {
                 ))}
                 <th scope="col">SKU</th>
                 <th scope="col">Price (£)</th>
+                <th scope="col">Was (£), for clearance</th>
                 <th scope="col">In stock</th>
                 <th scope="col">Weight (kg)</th>
                 <th scope="col">m² each (pack, board, tub)</th>
@@ -442,6 +443,12 @@ function OptionRow({ prefix, optionNames, variant }: OptionRowProps) {
         'price',
         `Price for ${name} in pounds`,
         variant ? poundsText(variant.pricePence) : '',
+        'decimal',
+      )}
+      {cell(
+        'wasPrice',
+        `Price before clearance for ${name} in pounds`,
+        variant ? poundsText(variant.wasPricePence) : '',
         'decimal',
       )}
       {cell('stock', `Stock for ${name}`, variant ? String(variant.stockQuantity) : '', 'numeric')}

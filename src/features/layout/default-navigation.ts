@@ -132,6 +132,7 @@ export const defaultNavigation: Navigation = {
     },
   ],
   header: [
+    at('Clearance', '/clearance/'),
     at('Free samples', '/samples/'),
     at('Our brochures', '/brochures/'),
     at('News', '/news/'),
@@ -154,6 +155,7 @@ export const defaultNavigation: Navigation = {
       links: [
         at('About us', '/about-talasey/'),
         at('Free samples', '/samples/'),
+        at('Clearance', '/clearance/'),
         at('Product finder', '/product-finder/'),
         at('Contact us', '/contact/'),
         at('Terms & conditions', '/terms-and-conditions/'),
