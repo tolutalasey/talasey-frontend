@@ -68,7 +68,6 @@ const MENU: { label: string; entries: Entry[] }[] = [
         text: 'Every product, by category: photos, text, options, prices and selling.',
         icon: <ProductsIcon />,
       },
-      { type: 'product-extras' },
     ],
   },
   {

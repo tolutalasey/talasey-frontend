@@ -18,5 +18,7 @@ export {
 } from './content-menu';
 export { ContentTypeView } from './components/ContentTypeView';
 export type { ContentDocument, ContentRelease, ContentSummary, ContentTypeInfo } from './types';
-export { unsavedEntries, withPhotoDefaults, type LiveEntry } from './live-content';
+export { liveEntries, unsavedEntries, withPhotoDefaults, type LiveEntry } from './live-content';
+export { ContentFields } from './components/ContentFields';
+export { dataFromForm, type Data, type Field } from './fields';
 export { PageFinder } from './components/PageFinder';

@@ -2,7 +2,7 @@
 
 import NextLink from 'next/link';
 import { useState } from 'react';
-import { ChevronRightIcon, SearchIcon, staffStyles as styles } from '@/features/staff';
+import { ChevronRightIcon, SearchIcon, staffStyles as styles } from '@/features/staff/client';
 import { editLiveContent } from '../actions';
 
 export interface FoundPage {

@@ -3,9 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { done, failed, lines, pence, staffApi, text, whole } from '@/features/staff';
-import { productFromForm } from './product-form';
+import { savedText, storeProduct } from './product-store.server';
 import { promotionFromForm } from './promotion-form';
-import { uploadPhoto } from './upload.server';
 
 const messageOf = (error: unknown) =>
   (error as { message?: unknown } | undefined)?.message instanceof Array
@@ -28,31 +27,8 @@ export async function createProduct(form: FormData) {
 }
 
 export async function saveProduct(form: FormData) {
-  const productId = id(form);
-  const page = `/admin/products/${productId}/`;
-  const api = await staffApi();
-  const { data: current } = await api.GET('/admin/products/{id}', {
-    params: { path: { id: productId } },
-  });
-  if (!current) failed('/admin/products/', 'That product no longer exists');
-
-  const upload = await uploadPhoto(form, 'newPhoto');
-  if (!upload.ok) failed(page, upload.problem);
-  const { input, problems } = productFromForm(current, form, upload.photo);
-  if (problems.length > 0) failed(page, problems.join('\n'));
-
-  const { error } = await api.PUT('/admin/products/{id}', {
-    params: { path: { id: productId } },
-    body: input,
-  });
-  if (error) failed(page, messageOf(error));
-  revalidatePath('/admin/products/');
-  done(
-    page,
-    input.published
-      ? 'Saved. The shop shows the change now.'
-      : 'Saved. The product is not published yet.',
-  );
+  const { page, input } = await storeProduct(form);
+  done(page, savedText(input));
 }
 
 export async function deleteProduct(form: FormData) {

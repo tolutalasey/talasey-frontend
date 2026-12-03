@@ -1,6 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ProductEditor } from '@/features/admin';
+import {
+  getProductPageExtras,
+  ProductPageAside,
+  ProductPageSections,
+  ProductSellingFields,
+  saveProductPage,
+} from '@/features/product-page-admin';
 import { Badge, NotAllowed, Notice, PageHeader, requireStaff, staffApi } from '@/features/staff';
 
 export const metadata: Metadata = { title: 'Edit product' };
@@ -21,6 +28,8 @@ export default async function EditProduct({ params, searchParams }: Props) {
       api.GET('/admin/colour-sets'),
     ]);
   if (!product) notFound();
+  const page = await getProductPageExtras(product);
+  const description = typeof page.words.description === 'string' ? page.words.description : null;
   return (
     <>
       <PageHeader
@@ -41,7 +50,15 @@ export default async function EditProduct({ params, searchParams }: Props) {
         }
       />
       <Notice message={message} error={error} />
-      <ProductEditor product={product} categories={categories} colourSets={colourSets} />
+      <ProductEditor
+        product={{ ...product, description }}
+        categories={categories}
+        colourSets={colourSets}
+        action={saveProductPage}
+        sellingFields={<ProductSellingFields page={page} />}
+        pageSections={<ProductPageSections page={page} />}
+        asideSections={<ProductPageAside page={page} form="product-form" />}
+      />
     </>
   );
 }

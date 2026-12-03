@@ -4,7 +4,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { cacheTags } from '@/lib/cache-tags';
 import { getCatalog, orEmpty } from '@/lib/commerce';
 import { publishedContent } from '@/lib/content';
-import { extrasFor, type ProductContent } from './content';
+import { extrasFor, type ProductContent, type ProductExtras } from './content';
 import { pageColours } from '@/lib/product-colours';
 import { oldWordingFor, type OldProductPage } from './old-wording';
 import oldPages from './old-product-wording.json';
@@ -88,3 +88,10 @@ export async function getCompanions(content: ProductContent): Promise<Companion[
   );
   return found.flat();
 }
+
+// The words copied from the current site for a product, before anyone saves its own.
+export const builtInProductWords = (
+  handle: string,
+  options: { title: string; values: string[] }[],
+): ProductExtras | null =>
+  oldWordingFor(handle, pageColours(options), oldPages as OldProductPage[]);

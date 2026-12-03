@@ -27,18 +27,32 @@ import {
   type Category,
   type ColourSet,
 } from '../types';
+import type { ReactNode } from 'react';
 import { VisibilitySwitch } from './VisibilitySwitch';
 
 interface Props {
   product: AdminProduct;
   categories: Category[];
   colourSets: ColourSet[];
+  // The product page's own words and links, drawn inside the same form and saved with it.
+  action?: (form: FormData) => Promise<void>;
+  pageSections?: ReactNode;
+  sellingFields?: ReactNode;
+  asideSections?: ReactNode;
 }
 
 const FORM = 'product-form';
 
 // Everything staff change day to day on one page. Fields left blank mean "not set".
-export function ProductEditor({ product, categories, colourSets }: Props) {
+export function ProductEditor({
+  product,
+  categories,
+  colourSets,
+  action = saveProduct,
+  pageSections,
+  sellingFields,
+  asideSections,
+}: Props) {
   const optionNames = product.options.map((option) => option.title);
   const showsChoices = photoShowsChoices(product.options);
   const prices = product.variants
@@ -48,12 +62,7 @@ export function ProductEditor({ product, categories, colourSets }: Props) {
 
   return (
     <div className={styles.editor}>
-      <form
-        id={FORM}
-        action={saveProduct}
-        encType="multipart/form-data"
-        className={styles.editorMain}
-      >
+      <form id={FORM} action={action} encType="multipart/form-data" className={styles.editorMain}>
         <input type="hidden" name="id" value={product.id} />
 
         {product.problems.length > 0 && (
@@ -303,7 +312,10 @@ export function ProductEditor({ product, categories, colourSets }: Props) {
               </Checkbox>
             </div>
           </div>
+          {sellingFields}
         </section>
+
+        {pageSections}
 
         <SaveBar>
           <NextLink
@@ -355,6 +367,8 @@ export function ProductEditor({ product, categories, colourSets }: Props) {
             </div>
           </dl>
         </section>
+
+        {asideSections}
 
         <section className={styles.panel}>
           <h2 className={styles.asideTitle}>More</h2>

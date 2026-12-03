@@ -1,6 +1,6 @@
 'use client';
 
-import { staffStyles as styles } from '@/features/staff';
+import { staffStyles as styles } from '@/features/staff/client';
 
 interface Props {
   categories: { id: string; name: string }[];
