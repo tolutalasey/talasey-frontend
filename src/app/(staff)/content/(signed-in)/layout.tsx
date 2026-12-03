@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CONTENT_GROUPS, typeMeta } from '@/features/content-editor';
+import { contentMenu } from '@/features/content-editor';
 import {
   HomeIcon,
   NotAllowed,
@@ -25,15 +25,9 @@ export default async function ContentLayout({ children }: { children: ReactNode 
         },
       ],
     },
-    ...CONTENT_GROUPS.map((label) => ({
+    ...contentMenu(types).map(({ label, items }) => ({
       label,
-      links: types
-        .filter((type) => typeMeta(type.type).group === label)
-        .map((type) => ({
-          href: `/content/${type.type}/`,
-          label: type.label,
-          icon: typeMeta(type.type).icon,
-        })),
+      links: items.map(({ href, label: name, icon }) => ({ href, label: name, icon })),
     })),
   ];
   return (

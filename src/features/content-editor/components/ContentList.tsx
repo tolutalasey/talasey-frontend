@@ -64,6 +64,9 @@ export function NewContentForm({ type }: { type: ContentTypeInfo }) {
 
 interface Props {
   type: ContentTypeInfo;
+  // The list's own address and name, when it shows part of a type, like Category pages.
+  basePath?: string;
+  label?: string;
   documents: ContentSummary[];
   // Pages the site shows that have not been saved here yet.
   unsaved: LiveEntry[];
@@ -94,7 +97,9 @@ function UnsavedRow({ type, entry, icon }: { type: string; entry: LiveEntry; ico
   );
 }
 
-export function ContentList({ type, documents, unsaved, view }: Props) {
+export function ContentList({ type, basePath, label, documents, unsaved, view }: Props) {
+  const path = basePath ?? `/content/${type.type}/`;
+  const name = label ?? type.label;
   const shown = documents.filter((document) => view === 'all' || document.status === view);
   const meta = typeMeta(type.type);
   const showUnsaved = view === 'all' || view === 'published';
@@ -104,9 +109,7 @@ export function ContentList({ type, documents, unsaved, view }: Props) {
       <section className={styles.panel}>
         <EmptyState
           icon={meta.icon}
-          title={
-            type.singleton ? `${type.label} has no draft yet` : `No ${type.label.toLowerCase()} yet`
-          }
+          title={type.singleton ? `${name} has no draft yet` : `No ${name.toLowerCase()} yet`}
           action={<NewContentForm type={type} />}
         >
           Start a draft. Nothing reaches the site until it is published.
@@ -116,14 +119,14 @@ export function ContentList({ type, documents, unsaved, view }: Props) {
   }
 
   return (
-    <section className={`${styles.panel} ${styles.flush}`} aria-label={type.label}>
+    <section className={`${styles.panel} ${styles.flush}`} aria-label={name}>
       {!type.singleton && (
         <div className={styles.toolbar}>
           <nav aria-label="Show" className={styles.tabs}>
             {(Object.keys(VIEWS) as ContentView[]).map((key) => (
               <NextLink
                 key={key}
-                href={`/content/${type.type}/${key === 'all' ? '' : `?show=${key}`}`}
+                href={`${path}${key === 'all' ? '' : `?show=${key}`}`}
                 aria-current={key === view ? 'page' : undefined}
               >
                 {VIEWS[key]}

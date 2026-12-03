@@ -16,6 +16,7 @@ export const metadata: Metadata = { title: 'Products' };
 interface Props {
   searchParams: Promise<{
     search?: string;
+    category?: string;
     show?: string;
     page?: string;
     message?: string;
@@ -24,14 +25,14 @@ interface Props {
 }
 
 export default async function Products({ searchParams }: Props) {
-  const { search, show, page, message, error } = await searchParams;
+  const { search, category, show, page, message, error } = await searchParams;
   if (!(await requireStaff('admin', 'catalogue')).allowed) return <NotAllowed />;
   const view: ProductView = show && show in PRODUCT_VIEWS ? (show as ProductView) : 'all';
-  const { data: products = [] } = await (
-    await staffApi()
-  ).GET('/admin/products', {
-    params: { query: { search } },
-  });
+  const api = await staffApi();
+  const [{ data: products = [] }, { data: categories = [] }] = await Promise.all([
+    api.GET('/admin/products', { params: { query: { search } } }),
+    api.GET('/admin/categories'),
+  ]);
   return (
     <>
       <PageHeader
@@ -47,7 +48,14 @@ export default async function Products({ searchParams }: Props) {
         }
       />
       <Notice message={message} error={error} />
-      <ProductList products={products} view={view} search={search} page={page} />
+      <ProductList
+        products={products}
+        categories={categories}
+        view={view}
+        search={search}
+        category={category}
+        page={page}
+      />
     </>
   );
 }

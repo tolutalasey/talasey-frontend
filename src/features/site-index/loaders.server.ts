@@ -6,17 +6,7 @@ import {
   rangePath,
   type Range,
 } from '@/features/catalogue';
-import {
-  brandPagePath,
-  getBrandPages,
-  getGuides,
-  getInspiration,
-  getProjectPages,
-  guidePath,
-  HELP_TOPICS,
-  helpPath,
-  projectPath,
-} from '@/features/content';
+import { getGuides, getInspiration, guidePath, HELP_TOPICS, helpPath } from '@/features/content';
 import { getVideos, videoPath } from '@/features/knowledge-hub';
 import { getNewsPosts, newsPostPath } from '@/features/news';
 import { getPlainPages, plainPagePath } from '@/features/pages';
@@ -94,17 +84,9 @@ async function inspirationEntries(): Promise<SitemapEntry[]> {
 
 // Pages with no reliable date leave lastmod out rather than claim one.
 async function pageEntries(): Promise<SitemapEntry[]> {
-  const [brands, projects, plainPages] = await Promise.all([
-    getBrandPages(),
-    getProjectPages(),
-    getPlainPages(),
-  ]);
+  const plainPages = await getPlainPages();
   return [
     entry('/'),
-    entry('/brands/'),
-    ...brands.filter((page) => !page.placeholder).map((page) => entry(brandPagePath(page))),
-    entry('/projects/'),
-    ...projects.filter((page) => !page.placeholder).map((page) => entry(projectPath(page))),
     entry('/guides/'),
     entry('/help/'),
     ...HELP_TOPICS.map((topic) => entry(helpPath(topic))),

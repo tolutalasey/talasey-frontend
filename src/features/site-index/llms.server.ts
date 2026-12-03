@@ -1,13 +1,6 @@
 import 'server-only';
 import { getRanges, rangePath } from '@/features/catalogue';
-import {
-  brandPagePath,
-  getBrandPages,
-  getGuides,
-  guidePath,
-  HELP_TOPICS,
-  helpPath,
-} from '@/features/content';
+import { getGuides, guidePath, HELP_TOPICS, helpPath } from '@/features/content';
 import { searchProducts } from '@/features/search';
 import { absoluteUrl, site } from '@/lib/site';
 
@@ -17,7 +10,7 @@ const link = (title: string, path: string, note?: string) =>
 // llms.txt (PRD section 14): a plain map of the site for AI tools. Cheap to publish; nothing is
 // expected of it. Lists only pages that are live and indexable.
 export async function llmsText(): Promise<string> {
-  const [ranges, brands, guides] = await Promise.all([getRanges(), getBrandPages(), getGuides()]);
+  const [ranges, guides] = await Promise.all([getRanges(), getGuides()]);
   const stocked = (
     await Promise.all(
       ranges.map(async (range) =>
@@ -37,12 +30,6 @@ export async function llmsText(): Promise<string> {
     ...section(
       'Products',
       stocked.map((range) => link(range.name, rangePath(range), range.intro)),
-    ),
-    ...section(
-      'Brands',
-      brands
-        .filter((brand) => !brand.placeholder)
-        .map((brand) => link(brand.name, brandPagePath(brand))),
     ),
     ...section(
       'Guides',

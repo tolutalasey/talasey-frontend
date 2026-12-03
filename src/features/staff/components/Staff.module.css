@@ -1924,3 +1924,27 @@ th > .cellInput {
   margin: 0;
   white-space: pre-line;
 }
+
+.filterSelect {
+  height: 2.5rem;
+  padding: 0 var(--space-3);
+  border: 1px solid #d9cfc8;
+  border-radius: 8px;
+  background: var(--color-stone50);
+  font: inherit;
+  font-size: var(--font-size-small);
+}
+
+.filterSelect:focus {
+  border-color: var(--color-brand600);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(108 27 120 / 0.14);
+}
+
+.filters {
+  display: flex;
+  flex: 1 1 28rem;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}

@@ -3143,6 +3143,9 @@ export interface operations {
                         published: boolean;
                         /** @enum {string|null} */
                         pageType: "2" | "3" | "4" | "1A" | "1B" | null;
+                        sellOnline: boolean;
+                        /** Format: uuid */
+                        categoryId: string | null;
                         variantCount: number;
                         priceFromPence: number | null;
                         unpriced: number;
@@ -7175,8 +7178,8 @@ export interface operations {
     };
     ContentAdminController_list: {
         parameters: {
-            query: {
-                type: string;
+            query?: {
+                type?: string;
             };
             header?: never;
             path?: never;
@@ -7197,6 +7200,8 @@ export interface operations {
                         title: string;
                         /** @enum {string} */
                         status: "draft" | "published" | "changed";
+                        /** @description The draft's own kind field, like category or range on range pages */
+                        kind: string | null;
                         updatedBy: string;
                         /** Format: date-time */
                         updatedAt: string;
@@ -7250,6 +7255,8 @@ export interface operations {
                         title: string;
                         /** @enum {string} */
                         status: "draft" | "published" | "changed";
+                        /** @description The draft's own kind field, like category or range on range pages */
+                        kind: string | null;
                         updatedBy: string;
                         /** Format: date-time */
                         updatedAt: string;
@@ -7322,6 +7329,8 @@ export interface operations {
                         title: string;
                         /** @enum {string} */
                         status: "draft" | "published" | "changed";
+                        /** @description The draft's own kind field, like category or range on range pages */
+                        kind: string | null;
                         updatedBy: string;
                         /** Format: date-time */
                         updatedAt: string;
@@ -7395,6 +7404,8 @@ export interface operations {
                         title: string;
                         /** @enum {string} */
                         status: "draft" | "published" | "changed";
+                        /** @description The draft's own kind field, like category or range on range pages */
+                        kind: string | null;
                         updatedBy: string;
                         /** Format: date-time */
                         updatedAt: string;
@@ -7585,6 +7596,8 @@ export interface operations {
                         title: string;
                         /** @enum {string} */
                         status: "draft" | "published" | "changed";
+                        /** @description The draft's own kind field, like category or range on range pages */
+                        kind: string | null;
                         updatedBy: string;
                         /** Format: date-time */
                         updatedAt: string;
@@ -7650,6 +7663,8 @@ export interface operations {
                         title: string;
                         /** @enum {string} */
                         status: "draft" | "published" | "changed";
+                        /** @description The draft's own kind field, like category or range on range pages */
+                        kind: string | null;
                         updatedBy: string;
                         /** Format: date-time */
                         updatedAt: string;

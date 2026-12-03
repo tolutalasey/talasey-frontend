@@ -12,7 +12,8 @@ import {
   staffStyles as styles,
 } from '@/features/staff';
 import { deleteProduct } from '../actions';
-import { pageTypeName, type ProductSummary } from '../types';
+import { type Category, pageTypeName, type ProductSummary } from '../types';
+import { CategoryFilter } from './CategoryFilter';
 
 export type ProductView = 'all' | 'live' | 'hidden' | 'unpriced' | 'clearance';
 
@@ -29,8 +30,10 @@ export const PRODUCT_VIEWS: Record<
 
 interface Props {
   products: ProductSummary[];
+  categories: Category[];
   view: ProductView;
   search?: string;
+  category?: string;
   page?: string;
 }
 
@@ -43,7 +46,18 @@ const updated = (iso: string) =>
     timeZone: 'Europe/London',
   }).format(new Date(iso));
 
-export function ProductList({ products, view, search, page: pageParam }: Props) {
+export function ProductList({
+  products: allProducts,
+  categories,
+  view,
+  search,
+  category,
+  page: pageParam,
+}: Props) {
+  const categoryName = new Map(categories.map((item) => [item.id, item.name]));
+  const products = category
+    ? allProducts.filter((product) => product.categoryId === category)
+    : allProducts;
   const matching = products.filter(PRODUCT_VIEWS[view].keep);
   const page = pageOf(pageParam, matching.length, PAGE_SIZE);
   const shown = matching.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -51,6 +65,7 @@ export function ProductList({ products, view, search, page: pageParam }: Props) 
     const params = new URLSearchParams({
       ...(next !== 'all' && { show: next }),
       ...(search && { search }),
+      ...(category && { category }),
       ...(nextPage > 1 && { page: String(nextPage) }),
     });
     return `/admin/products/${params.size ? `?${params}` : ''}`;
@@ -69,24 +84,27 @@ export function ProductList({ products, view, search, page: pageParam }: Props) 
             </NextLink>
           ))}
         </nav>
-        <form method="get" role="search" className={styles.search}>
+        <form method="get" role="search" className={styles.filters}>
           {view !== 'all' && <input type="hidden" name="show" value={view} />}
-          <SearchIcon />
-          <input
-            name="search"
-            defaultValue={search}
-            placeholder="Name, web address or SKU"
-            aria-label="Find a product"
-          />
+          <CategoryFilter categories={categories} value={category} />
+          <span className={styles.search}>
+            <SearchIcon />
+            <input
+              name="search"
+              defaultValue={search}
+              placeholder="Name, web address or SKU"
+              aria-label="Find a product"
+            />
+          </span>
         </form>
       </div>
 
       {shown.length === 0 ? (
         <EmptyState
           icon={search ? <SearchIcon /> : <ProductsIcon />}
-          title={search ? 'No products match' : 'Nothing here yet'}
+          title={search || category ? 'No products match' : 'Nothing here yet'}
         >
-          {search
+          {search || category
             ? 'Check the spelling, or search by SKU instead.'
             : 'Add a product with the button at the top of the page.'}
         </EmptyState>
@@ -108,10 +126,13 @@ export function ProductList({ products, view, search, page: pageParam }: Props) 
                 </NextLink>
                 <span className={styles.listSub}>
                   {product.variantCount} {product.variantCount === 1 ? 'option' : 'options'}
-                  {` · ${pageTypeName(product.pageType)}`} · Updated {updated(product.updatedAt)}
+                  {` · ${pageTypeName(product.pageType)}`}
+                  {product.categoryId && ` · ${categoryName.get(product.categoryId) ?? ''}`} ·
+                  Updated {updated(product.updatedAt)}
                 </span>
               </span>
               <span className={styles.listEnd}>
+                {!product.sellOnline && <Badge tone="neutral">Not sold online</Badge>}
                 {product.reduced > 0 && <Badge tone="good">Clearance</Badge>}
                 {product.unpriced > 0 && <Badge tone="warn">{product.unpriced} unpriced</Badge>}
                 <Badge tone={product.published ? 'good' : 'neutral'}>

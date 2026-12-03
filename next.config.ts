@@ -25,6 +25,37 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'talasey.co.uk', pathname: '/wp-content/uploads/**' },
     ],
   },
+  // Brand pages are gone and project pages are hidden for launch; each sends people to the
+  // closest product page instead.
+  async redirects() {
+    const brands: Record<string, string> = {
+      vitripiazza: '/porcelain-paving/',
+      'natural-paving': '/natural-stone-paving/',
+      piranha: '/composite-decking/',
+      pavetuf: '/paving-jointing/',
+      luxigraze: '/artificial-grass/',
+    };
+    const projects: Record<string, string> = {
+      'new-patio': '/paving/',
+      'composite-deck': '/composite-decking/',
+      'shade-and-shelter': '/pergolas/',
+      'garden-room': '/garden-rooms/',
+    };
+    return [
+      ...Object.entries(brands).map(([slug, destination]) => ({
+        source: `/brands/${slug}/`,
+        destination,
+        permanent: true,
+      })),
+      { source: '/brands/:path*', destination: '/', permanent: true },
+      ...Object.entries(projects).map(([slug, destination]) => ({
+        source: `/projects/${slug}/`,
+        destination,
+        permanent: false,
+      })),
+      { source: '/projects/:path*', destination: '/inspiration/', permanent: false },
+    ];
+  },
   // Photos uploaded in the admin are stored by the API and served through the site's own domain.
   async rewrites() {
     return [{ source: '/uploads/:name', destination: `${apiUrl}/uploads/:name` }];

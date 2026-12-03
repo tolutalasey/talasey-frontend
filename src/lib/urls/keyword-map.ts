@@ -17,7 +17,6 @@ export const keywordMap: KeywordPage[] = [
       '/porcelain-paving/wood-effect/',
       '/porcelain-paving/20mm/',
       '/porcelain-paving/large-format/',
-      '/brands/vitripiazza/',
       '/guides/porcelain-vs-natural-stone/',
       '/guides/how-to-lay-porcelain-paving/',
       '/guides/is-porcelain-paving-slippery/',
@@ -32,7 +31,6 @@ export const keywordMap: KeywordPage[] = [
       '/natural-stone-paving/limestone/',
       '/natural-stone-paving/granite/',
       '/natural-stone-paving/slate/',
-      '/brands/natural-paving/',
       '/guides/how-to-seal-sandstone/',
       '/guides/sandstone-colours/',
     ],
@@ -41,7 +39,6 @@ export const keywordMap: KeywordPage[] = [
     keyword: 'composite decking',
     path: '/composite-decking/',
     supporting: [
-      '/brands/piranha/',
       '/composite-decking/colours/',
       '/guides/composite-vs-timber-decking-cost/',
       '/guides/how-to-build-a-composite-deck/',
@@ -70,7 +67,6 @@ export const keywordMap: KeywordPage[] = [
     keyword: 'paving jointing compound',
     path: '/paving-jointing/',
     supporting: [
-      '/brands/pavetuf/',
       '/guides/best-jointing-for-porcelain/',
       '/guides/how-to-joint-a-patio/',
       '/tools/jointing-calculator/',
