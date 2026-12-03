@@ -98,9 +98,24 @@ const isEmptyList = (value: unknown) => !Array.isArray(value) || value.length ==
 
 // Photos the site draws from the brochures when an entry has none of its own, so the editor
 // shows the photo that is really on the page and it can be clicked and changed.
+const isBlank = (value: unknown) =>
+  value === undefined ||
+  value === null ||
+  value === '' ||
+  (Array.isArray(value) && value.length === 0);
+
+// Parts left empty show the built-in wording on the site. The editor starts from that wording,
+// so what is on the page can be clicked and changed like everything else.
+const withBuiltInWords = (data: Data, builtIn: object): Data => ({
+  ...data,
+  ...Object.fromEntries(
+    Object.entries(builtIn).filter(([name, value]) => isBlank(data[name]) && !isBlank(value)),
+  ),
+});
+
 const PHOTO_DEFAULTS: Record<string, (data: Data) => Data> = {
   home: (data) => ({
-    ...data,
+    ...withBuiltInWords(data, fallbackHomeContent),
     heroScenes: isEmptyList(data.heroScenes)
       ? heroScenes.map(({ photo, ...scene }) => ({ ...scene, photo: plainPhoto(photo) }))
       : data.heroScenes,
