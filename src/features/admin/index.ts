@@ -10,7 +10,7 @@ export {
 export { BespokePricing } from './components/BespokePricing';
 export { EnquiryDetail, EnquiryList } from './components/EnquiriesAdmin';
 export { CatalogueTransfer } from './components/CatalogueTransfer';
-export { ChangeLog } from './components/ChangeLog';
+export { ChangeLog, LOG_SUBJECTS } from './components/ChangeLog';
 export { ColourSetEditor } from './components/ColourSetEditor';
 export { ColourSetList } from './components/ColourSetList';
 export { ZoneEditor, ZoneList } from './components/DeliveryZones';

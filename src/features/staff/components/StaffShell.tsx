@@ -86,9 +86,9 @@ export function StaffShell({ area, groups, me, children }: Props) {
             <ul>
               {group.links.map((link) => (
                 <li key={link.href}>
-                  <StaffNavLink href={link.href}>
+                  <StaffNavLink href={link.href} title={link.label}>
                     <span className={styles.navIcon}>{link.icon}</span>
-                    {link.label}
+                    <span className={styles.navText}>{link.label}</span>
                   </StaffNavLink>
                 </li>
               ))}
@@ -123,24 +123,22 @@ export function StaffShell({ area, groups, me, children }: Props) {
   );
 
   return (
-    <div className={styles.shell} data-staff="">
-      <ShellFrame
-        sidebar={sidebar}
-        bar={
-          <>
-            <StaffBreadcrumbs links={crumbs} />
-            <NextLink href="/" className={styles.viewSite} target="_blank" rel="noreferrer">
-              <span className={styles.viewSiteText}>View the shop</span>
-              <ExternalIcon />
-            </NextLink>
-          </>
-        }
-      >
-        <main id="main" className={styles.main}>
-          {!me.twoFactor && <TwoFactorReminder area={area} />}
-          {children}
-        </main>
-      </ShellFrame>
-    </div>
+    <ShellFrame
+      sidebar={sidebar}
+      bar={
+        <>
+          <StaffBreadcrumbs links={crumbs} />
+          <NextLink href="/" className={styles.viewSite} target="_blank" rel="noreferrer">
+            <span className={styles.viewSiteText}>View the shop</span>
+            <ExternalIcon />
+          </NextLink>
+        </>
+      }
+    >
+      <main id="main" className={styles.main}>
+        {!me.twoFactor && <TwoFactorReminder area={area} />}
+        {children}
+      </main>
+    </ShellFrame>
   );
 }

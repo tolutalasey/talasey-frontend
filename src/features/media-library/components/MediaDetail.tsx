@@ -2,7 +2,13 @@ import NextLink from 'next/link';
 import { Button } from '@/ui/Button/Button';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import { TextField } from '@/ui/TextField/TextField';
-import { DocumentIcon, ExternalIcon, staffStyles as styles, TrashIcon } from '@/features/staff';
+import {
+  DocumentIcon,
+  ExternalIcon,
+  HistoryIcon,
+  staffStyles as styles,
+  TrashIcon,
+} from '@/features/staff';
 import { deleteMedia, renameMedia, replaceMedia } from '../actions';
 import { KIND_LABEL, sizeText, type MediaFile } from '../types';
 
@@ -111,6 +117,14 @@ export function MediaDetail({ file }: { file: MediaFile }) {
               <dd>{file.updatedBy}</dd>
             </div>
           </dl>
+          <ul className={styles.linkList}>
+            <li>
+              <NextLink href={`/admin/log/?subject=media_file&subjectId=${file.id}`}>
+                <HistoryIcon />
+                History of changes
+              </NextLink>
+            </li>
+          </ul>
           {file.sourceUrl && (
             <p className={`${styles.muted} ${styles.small}`}>
               Copied from{' '}

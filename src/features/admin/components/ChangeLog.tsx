@@ -11,6 +11,20 @@ const ACTIONS = {
   restore: 'Put back',
 } as const;
 
+// The kinds of change the log keeps, as the log's tabs.
+export const LOG_SUBJECTS: { subject: string; label: string }[] = [
+  { subject: 'product', label: 'Products' },
+  { subject: 'content', label: 'Pages and words' },
+  { subject: 'media_file', label: 'Files' },
+  { subject: 'promotion', label: 'Promotions' },
+  { subject: 'sample_offer', label: 'Samples' },
+  { subject: 'colour_set', label: 'Colour sets' },
+  { subject: 'enquiry', label: 'Enquiries' },
+  { subject: 'delivery_zone', label: 'Delivery' },
+  { subject: 'staff_user', label: 'Staff' },
+  { subject: 'site_assistant', label: 'Site assistant' },
+];
+
 export function ChangeLog({ entries, back }: { entries: AuditEntry[]; back: string }) {
   return (
     <Table caption={`${entries.length} most recent changes`}>

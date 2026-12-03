@@ -1,6 +1,14 @@
 import type { Metadata } from 'next';
-import { ChangeLog } from '@/features/admin';
-import { NotAllowed, Notice, PageHeader, requireStaff, staffApi } from '@/features/staff';
+import NextLink from 'next/link';
+import { ChangeLog, LOG_SUBJECTS } from '@/features/admin';
+import {
+  NotAllowed,
+  Notice,
+  PageHeader,
+  requireStaff,
+  staffApi,
+  staffStyles as styles,
+} from '@/features/staff';
 
 export const metadata: Metadata = { title: 'Change log' };
 
@@ -29,6 +37,27 @@ export default async function Log({ searchParams }: Props) {
         }
       />
       <Notice message={message} error={error} />
+      {!subjectId && (
+        <nav aria-label="Show" className={styles.tabs}>
+          <NextLink href="/admin/log/" aria-current={!subject ? 'page' : undefined}>
+            Everything
+          </NextLink>
+          {LOG_SUBJECTS.map((each) => (
+            <NextLink
+              key={each.subject}
+              href={`/admin/log/?subject=${each.subject}`}
+              aria-current={subject === each.subject ? 'page' : undefined}
+            >
+              {each.label}
+            </NextLink>
+          ))}
+        </nav>
+      )}
+      {subjectId && (
+        <p>
+          <NextLink href="/admin/log/">Show every change</NextLink>
+        </p>
+      )}
       <ChangeLog entries={entries} back={back} />
     </>
   );

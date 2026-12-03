@@ -4,12 +4,18 @@ import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-export function StaffNavLink({ href, children }: { href: string; children: ReactNode }) {
+interface Props {
+  href: string;
+  title?: string;
+  children: ReactNode;
+}
+
+export function StaffNavLink({ href, title, children }: Props) {
   const pathname = usePathname();
   const home = href.split('/').filter(Boolean).length === 1;
   const current = home ? pathname === href : pathname.startsWith(href);
   return (
-    <NextLink href={href} aria-current={current ? 'page' : undefined}>
+    <NextLink href={href} title={title} aria-current={current ? 'page' : undefined}>
       {children}
     </NextLink>
   );

@@ -11,7 +11,8 @@ const typescriptResolver = createRequire(import.meta.url).resolve(
   'eslint-import-resolver-typescript',
 );
 
-const FEATURE_ENTRY = 'Import from the feature through its index.ts, not its internals.';
+const FEATURE_ENTRY =
+  'Import from the feature through its index.ts (or client.ts for browser-only parts), not its internals.';
 const RAW_CLIENTS = 'Features read data through @/api-client or src/lib, never a raw HTTP client.';
 const UI_STAYS_PRESENTATIONAL = 'src/ui stays presentational: pass data and callbacks in as props.';
 
@@ -77,7 +78,9 @@ export default tseslint.config(
           checkAllOrigins: true,
           policies: [
             {
-              disallow: { to: { element: { type: 'feature', fileInternalPath: '!index.ts' } } },
+              disallow: {
+                to: { element: { type: 'feature', fileInternalPath: '!{index,client}.ts' } },
+              },
               message: FEATURE_ENTRY,
             },
             {

@@ -880,6 +880,12 @@ ul.grid {
   }
 }
 
+@media (min-width: 96rem) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+}
+
 .editorMain {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
