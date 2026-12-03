@@ -23,6 +23,7 @@ import {
   FenceProduct,
   getFenceCatalogue,
 } from '@/features/fencing';
+import { getPergolaPreview, PergolaProduct, pergolaContentSchema } from '@/features/pergola';
 import { getLatestNews, homeContentSchema, HomePage, seasonalBlockFor } from '@/features/home';
 import { plainPageSchema, PlainPageView } from '@/features/pages';
 import { ProductFinderPage, toFinder } from '@/features/product-finder';
@@ -94,6 +95,19 @@ export async function PreviewPage({ type, data }: Props) {
             subtitle={parsed.data.intro}
             photos={null}
             singlePath={fenceBuilderPath(parsed.data)}
+          />
+        </div>
+      );
+    }
+    case 'pergola-builder': {
+      const parsed = pergolaContentSchema.safeParse(data);
+      if (!parsed.success) return <NotReady problems={problemsOf(parsed.error)} />;
+      return (
+        <div className="container">
+          <PergolaProduct
+            {...await getPergolaPreview(parsed.data)}
+            title={`${parsed.data.range} Pergola`}
+            subtitle={parsed.data.intro}
           />
         </div>
       );

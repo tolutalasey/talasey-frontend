@@ -123,6 +123,16 @@ export async function getPergolaForProduct(skus: string[]) {
   };
 }
 
+// A draft builder from the content editor, drawn with today's prices and the other ranges.
+export async function getPergolaPreview(builder: PergolaContent) {
+  const [pages, catalogue] = await Promise.all([getPergolaPages(), getPergolaCatalogue()]);
+  return {
+    builder,
+    catalogue,
+    others: pages.filter((page) => page.builder.slug !== builder.slug).map(otherFrom),
+  };
+}
+
 // The pergola pages an add-on such as a screen or heater is chosen on.
 export async function getPergolaPagesUsing(skus: string[]): Promise<PergolaPage[]> {
   return (await getPergolaPages()).filter(({ builder }) =>

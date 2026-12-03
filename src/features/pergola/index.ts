@@ -7,10 +7,11 @@ export {
   getPergolaPages,
   getPergolaGuides,
   getPergolaPagesUsing,
+  getPergolaPreview,
   type PergolaPage,
 } from './loaders.server';
 export { startFromQuery, startFromSku } from './rules';
-export type { PergolaContent } from './content';
+export { pergolaContentSchema, type PergolaContent } from './content';
 export type { OtherBuilder } from './components/BiggerSize';
 
 export const PERGOLA_RANGE = 'pergolas';

@@ -33,7 +33,7 @@ interface Props {
   preview?: { livePath: string | null };
 }
 
-function Publishing({ document, type, releases }: Omit<Props, 'preview'>) {
+function Publishing({ document, type, releases, preview }: Props) {
   const waitingIn = releases.find((release) =>
     release.items.some((item) => item.documentId === document.id),
   );
@@ -114,12 +114,14 @@ function Publishing({ document, type, releases }: Omit<Props, 'preview'>) {
       <section className={styles.panel}>
         <h2 className={styles.asideTitle}>More</h2>
         <ul className={styles.linkList}>
-          <li>
-            <NextLink href={`/preview/${document.id}/`} target="_blank">
-              <EyeIcon />
-              Preview in a new tab
-            </NextLink>
-          </li>
+          {preview && (
+            <li>
+              <NextLink href={`/preview/${document.id}/`} target="_blank">
+                <EyeIcon />
+                Preview in a new tab
+              </NextLink>
+            </li>
+          )}
           <li>
             <NextLink href={`/admin/log/?subject=content&subjectId=${document.id}`}>
               <HistoryIcon />
@@ -217,7 +219,7 @@ export function ContentEditor({ document, type, releases, preview }: Props) {
                 </Badge>
               </summary>
               <div className={styles.publishingPanels}>
-                <Publishing document={document} type={type} releases={releases} />
+                <Publishing document={document} type={type} releases={releases} preview={preview} />
               </div>
             </details>
             <Main document={document} type={type} />
@@ -237,7 +239,7 @@ export function ContentEditor({ document, type, releases, preview }: Props) {
         <Main document={document} type={type} />
       </div>
       <aside className={styles.aside} aria-label="Publishing">
-        <Publishing document={document} type={type} releases={releases} />
+        <Publishing document={document} type={type} releases={releases} preview={preview} />
       </aside>
     </form>
   );
