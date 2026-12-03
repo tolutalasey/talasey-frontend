@@ -1932,8 +1932,11 @@ th > .cellInput {
 }
 
 .filterSelect {
+  flex: 0 1 13rem;
+  min-width: 9rem;
   height: 2.5rem;
   padding: 0 var(--space-3);
+  text-overflow: ellipsis;
   border: 1px solid #d9cfc8;
   border-radius: 4px;
   background: var(--color-stone50);
@@ -1991,4 +1994,14 @@ th > .cellInput {
 
 .editorCompact .aside {
   position: static;
+}
+
+@media (min-width: 64rem) {
+  .filters {
+    flex-wrap: nowrap;
+  }
+
+  .filters .search {
+    min-width: 12rem;
+  }
 }
