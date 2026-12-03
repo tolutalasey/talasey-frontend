@@ -35,6 +35,9 @@ interface Props {
 
 // The real page beside the form. A moment after typing stops, what is in the form is sent for
 // the preview only, and the page redraws in the same spot.
+const isElement = (node: EventTarget | null): node is Element =>
+  node !== null && 'closest' in node && typeof node.closest === 'function';
+
 // A link on the page preview as a path on the site, or nothing for links elsewhere.
 function sitePath(href: string): string | null {
   try {
@@ -151,7 +154,8 @@ export function LivePreview({ documentId, livePath }: Props) {
       setHover(page, editableAt(page, event.clientX, event.clientY));
     const click = (event: MouseEvent) => {
       const found = editableAt(page, event.clientX, event.clientY);
-      const target = event.target instanceof Element ? event.target : null;
+      // The page is in a frame with its own window, so its elements fail `instanceof Element` here.
+      const target = isElement(event.target) ? event.target : null;
       if (found) {
         event.preventDefault();
         event.stopPropagation();

@@ -12,7 +12,10 @@ export async function PageFinder({ types }: { types: ContentTypeInfo[] }) {
   ).GET('/content/documents', {
     params: { query: {} },
   });
-  const label = new Map(types.map((type) => [type.type, type.label]));
+  // Each product's words are found through its product, so they don't show here as well.
+  const label = new Map(
+    types.filter((type) => type.type !== 'product-extras').map((type) => [type.type, type.label]),
+  );
   const saved: FoundPage[] = documents
     .filter((document) => label.has(document.type))
     .map((document) => ({
@@ -21,16 +24,18 @@ export async function PageFinder({ types }: { types: ContentTypeInfo[] }) {
       href: `/content/edit/${document.id}/`,
     }));
   const savedKeys = new Set(documents.map((document) => `${document.type}/${document.key}`));
-  const live: FoundPage[] = types.flatMap((type) =>
-    type.singleton
-      ? []
-      : liveEntries(type.type)
-          .filter((entry) => !savedKeys.has(`${type.type}/${entry.key}`))
-          .map((entry) => ({
-            title: entry.title,
-            kind: type.label,
-            live: { type: type.type, key: entry.key },
-          })),
-  );
+  const live: FoundPage[] = types
+    .filter((type) => label.has(type.type))
+    .flatMap((type) =>
+      type.singleton
+        ? []
+        : liveEntries(type.type)
+            .filter((entry) => !savedKeys.has(`${type.type}/${entry.key}`))
+            .map((entry) => ({
+              title: entry.title,
+              kind: type.label,
+              live: { type: type.type, key: entry.key },
+            })),
+    );
   return <PageFinderSearch pages={[...saved, ...live]} />;
 }

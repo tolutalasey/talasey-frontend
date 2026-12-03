@@ -520,6 +520,9 @@
   }
 
   .collapse {
+    position: absolute;
+    top: var(--space-5);
+    right: var(--space-2);
     display: flex;
     gap: var(--space-3);
     align-items: center;
@@ -552,8 +555,22 @@
     display: none;
   }
 
-  .shell[data-collapsed] :is(.nav a, .collapse, .meLink) {
+  .shell[data-collapsed] :is(.nav a, .meLink) {
     justify-content: center;
+  }
+
+  .shell[data-collapsed] .collapse {
+    position: static;
+    justify-content: center;
+  }
+
+  .collapse .navText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .shell[data-collapsed] .me {

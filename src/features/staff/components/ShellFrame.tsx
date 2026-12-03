@@ -75,7 +75,6 @@ export function ShellFrame({ sidebar, bar, children }: Props) {
         >
           <CloseIcon />
         </button>
-        {sidebar}
         <button
           type="button"
           className={styles.collapse}
@@ -86,6 +85,7 @@ export function ShellFrame({ sidebar, bar, children }: Props) {
           {collapsed ? <ChevronRightIcon /> : <ChevronLeftIcon />}
           <span className={styles.navText}>Shrink menu</span>
         </button>
+        {sidebar}
       </aside>
       {open && (
         <button
