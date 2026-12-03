@@ -90,6 +90,12 @@ const MENU: { label: string; entries: Entry[] }[] = [
   {
     label: 'Site',
     entries: [
+      {
+        label: 'Media library',
+        href: '/admin/media/',
+        text: 'Every photo and PDF. Replace one and it changes on every page that uses it.',
+        icon: <ImageIcon />,
+      },
       { type: 'navigation' },
       { type: 'site-settings' },
       { type: 'redirect' },

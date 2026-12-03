@@ -4,6 +4,7 @@ import {
   DeliveryIcon,
   HistoryIcon,
   HomeIcon,
+  ImageIcon,
   MailIcon,
   OrdersIcon,
   ProductsIcon,
@@ -65,6 +66,12 @@ const GROUPS: StaffNavGroup[] = [
         label: 'SKU checks',
         icon: <ShieldIcon />,
         permission: 'catalogue',
+      },
+      {
+        href: '/admin/media/',
+        label: 'Media library',
+        icon: <ImageIcon />,
+        permission: 'uploads',
       },
       {
         href: '/admin/catalogue/',

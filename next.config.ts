@@ -18,7 +18,11 @@ const nextConfig: NextConfig = {
     /Googlebot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|PerplexityBot/i,
   images: {
     formats: ['image/avif', 'image/webp'],
-    localPatterns: [{ pathname: '/uploads/**' }, { pathname: '/images/**' }],
+    localPatterns: [
+      { pathname: '/uploads/**' },
+      { pathname: '/media/**' },
+      { pathname: '/images/**' },
+    ],
     // Video stills, and Knowledge Hub covers still on the current site until they are moved.
     remotePatterns: [
       { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' },
@@ -56,9 +60,13 @@ const nextConfig: NextConfig = {
       { source: '/projects/:path*', destination: '/inspiration/', permanent: false },
     ];
   },
-  // Photos uploaded in the admin are stored by the API and served through the site's own domain.
+  // Photos and PDFs uploaded in the admin are stored by the API and served through the site's own
+  // domain; /media/ addresses always give the latest version of a file.
   async rewrites() {
-    return [{ source: '/uploads/:name', destination: `${apiUrl}/uploads/:name` }];
+    return [
+      { source: '/uploads/:name', destination: `${apiUrl}/uploads/:name` },
+      { source: '/media/:id/:name', destination: `${apiUrl}/media/:id/:name` },
+    ];
   },
 };
 
