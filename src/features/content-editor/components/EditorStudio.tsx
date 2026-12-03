@@ -57,7 +57,7 @@ export function EditorStudio({ back, title, status, actions, preview, tabs, chil
   }, [pickedPath]);
 
   return (
-    <div className={styles.studio} data-on-page={onPage || undefined}>
+    <div className={styles.studio} data-studio="" data-on-page={onPage || undefined}>
       <div className={styles.bar}>
         <NextLink href={back.href} className={styles.back}>
           ‹ {back.label}

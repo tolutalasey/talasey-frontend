@@ -200,10 +200,14 @@ export function markSections(doc: Document, sections: FormSection[]) {
     element.removeAttribute('data-edit-section-name');
   });
   for (const section of sections) {
-    const first = [...doc.querySelectorAll<HTMLElement>(`[${EDIT}]`)].find((element) =>
+    // Only the page's own content: the shop's header and footer can share words with it.
+    const content = doc.querySelector('main') ?? doc.body;
+    const first = [...content.querySelectorAll<HTMLElement>(`[${EDIT}]`)].find((element) =>
       inSection(element.getAttribute(EDIT) ?? '', section),
     );
-    const block = first?.closest<HTMLElement>('section, header, footer, aside');
+    const block =
+      first?.closest<HTMLElement>('section, aside') ??
+      [...content.children].find((child): child is HTMLElement => !!first && child.contains(first));
     if (!block || block.hasAttribute(SECTION)) continue;
     block.setAttribute(SECTION, String(section.index));
     block.setAttribute(
