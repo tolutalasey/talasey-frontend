@@ -257,18 +257,21 @@ export function ContentEditor({ document, type, releases, preview, products }: P
               </>
             }
             preview={<LivePreview documentId={document.id} livePath={preview.livePath} />}
-            problems={<Problems document={document} />}
-            fields={
+            tabs={[
+              { id: 'sections', label: 'Sections' },
+              { id: 'publishing', label: 'Publishing and history' },
+            ]}
+          >
+            <div data-tab="sections">
+              <Problems document={document} />
               <SectionPanel>
                 <ContentFields fields={type.fields} data={document.draft} products={products} />
               </SectionPanel>
-            }
-            publishing={
-              <div className={styles.stack}>
-                <Publishing document={document} type={type} releases={releases} preview={preview} />
-              </div>
-            }
-          />
+            </div>
+            <div data-tab="publishing" className={styles.stack}>
+              <Publishing document={document} type={type} releases={releases} preview={preview} />
+            </div>
+          </EditorStudio>
         </PickProvider>
       </form>
     );

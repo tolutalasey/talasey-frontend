@@ -39,6 +39,8 @@ interface Props {
   pageSections?: ReactNode;
   sellingFields?: ReactNode;
   asideSections?: ReactNode;
+  // One column, for the narrow panel beside the product's page preview.
+  compact?: boolean;
 }
 
 const FORM = 'product-form';
@@ -52,6 +54,7 @@ export function ProductEditor({
   pageSections,
   sellingFields,
   asideSections,
+  compact = false,
 }: Props) {
   const optionNames = product.options.map((option) => option.title);
   const showsChoices = photoShowsChoices(product.options);
@@ -61,7 +64,7 @@ export function ProductEditor({
   const stock = product.variants.reduce((sum, variant) => sum + variant.stockQuantity, 0);
 
   return (
-    <div className={styles.editor}>
+    <div className={compact ? `${styles.editor} ${styles.editorCompact}` : styles.editor}>
       <form id={FORM} action={action} encType="multipart/form-data" className={styles.editorMain}>
         <input type="hidden" name="id" value={product.id} />
 
@@ -78,11 +81,13 @@ export function ProductEditor({
           </section>
         )}
 
-        <section className={styles.panel} aria-labelledby="details">
+        <section className={styles.panel} aria-labelledby="details" data-tab="details">
           <h2 id="details">Details</h2>
           <p>The name and words shoppers see on the product page.</p>
           <div className={styles.fields}>
-            <TextField label="Name" name="title" defaultValue={product.title} isRequired />
+            <div data-field="title" data-kind="text" data-label="Name">
+              <TextField label="Name" name="title" defaultValue={product.title} isRequired />
+            </div>
             <TextField label="Brand" name="brand" defaultValue={product.brand ?? ''} />
             <TextField
               label="Web address"
@@ -97,14 +102,24 @@ export function ProductEditor({
               emptyLabel="No category"
               options={categories.map((category) => ({ value: category.id, label: category.name }))}
             />
-            <div className={styles.wide}>
+            <div
+              className={styles.wide}
+              data-field="subtitle"
+              data-kind="text"
+              data-label="Short description"
+            >
               <TextField
                 label="Short description"
                 name="subtitle"
                 defaultValue={product.subtitle ?? ''}
               />
             </div>
-            <div className={styles.wide}>
+            <div
+              className={styles.wide}
+              data-field="description"
+              data-kind="textarea"
+              data-label="Description"
+            >
               <TextAreaField
                 label="Description"
                 name="description"
@@ -115,7 +130,7 @@ export function ProductEditor({
           </div>
         </section>
 
-        <section className={styles.panel} aria-labelledby="prices">
+        <section className={styles.panel} aria-labelledby="prices" data-tab="prices">
           <h2 id="prices">Prices and stock</h2>
           <p>Prices include VAT. Leave a price empty if the option isn&rsquo;t for sale yet.</p>
           <TextField
@@ -189,7 +204,7 @@ export function ProductEditor({
           </div>
         </section>
 
-        <section className={styles.panel} aria-labelledby="photos">
+        <section className={styles.panel} aria-labelledby="photos" data-tab="photos">
           <h2 id="photos">Photos</h2>
           <p>
             The first photo leads on the shop. Describe each one for people who can&rsquo;t see it.
@@ -243,7 +258,7 @@ export function ProductEditor({
           </div>
         </section>
 
-        <section className={styles.panel} aria-labelledby="page">
+        <section className={styles.panel} aria-labelledby="page" data-tab="selling">
           <h2 id="page">How it sells</h2>
           <p>
             The kind of product page, whether it's sold online, and whether shoppers pick a colour.
@@ -317,26 +332,28 @@ export function ProductEditor({
 
         {pageSections}
 
-        <SaveBar>
-          <NextLink
-            href={`/products/${product.handle}/`}
-            className={styles.secondaryLink}
-            target="_blank"
-          >
-            View on the shop
-            <ExternalIcon />
-          </NextLink>
-          <Button type="submit">Save product</Button>
-        </SaveBar>
+        {!compact && (
+          <SaveBar>
+            <NextLink
+              href={`/products/${product.handle}/`}
+              className={styles.secondaryLink}
+              target="_blank"
+            >
+              View on the shop
+              <ExternalIcon />
+            </NextLink>
+            <Button type="submit">Save product</Button>
+          </SaveBar>
+        )}
       </form>
 
       <aside className={styles.aside} aria-label="About this product">
-        <section className={styles.panel}>
+        <section className={styles.panel} data-tab="selling">
           <h2 className={styles.asideTitle}>Visibility</h2>
           <VisibilitySwitch form={FORM} defaultChecked={product.published} />
         </section>
 
-        <section className={styles.panel}>
+        <section className={styles.panel} data-tab="details">
           <h2 className={styles.asideTitle}>At a glance</h2>
           <dl className={styles.facts}>
             <div>
@@ -370,7 +387,7 @@ export function ProductEditor({
 
         {asideSections}
 
-        <section className={styles.panel}>
+        <section className={styles.panel} data-tab="details">
           <h2 className={styles.asideTitle}>More</h2>
           <ul className={styles.linkList}>
             {product.pageType === '2' && (
@@ -396,7 +413,11 @@ export function ProductEditor({
           </ul>
         </section>
 
-        <form action={deleteProduct} className={`${styles.panel} ${styles.danger}`}>
+        <form
+          action={deleteProduct}
+          className={`${styles.panel} ${styles.danger}`}
+          data-tab="details"
+        >
           <h2 className={styles.asideTitle}>Delete</h2>
           <input type="hidden" name="id" value={product.id} />
           <div className={styles.stack}>

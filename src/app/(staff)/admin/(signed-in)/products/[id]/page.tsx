@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ProductEditor } from '@/features/admin';
 import {
   getProductPageExtras,
   ProductPageAside,
   ProductPageSections,
   ProductSellingFields,
+  ProductStudio,
   saveProductPage,
 } from '@/features/product-page-admin';
-import { Badge, NotAllowed, Notice, PageHeader, requireStaff, staffApi } from '@/features/staff';
+import { NotAllowed, Notice, requireStaff, staffApi } from '@/features/staff';
 
 export const metadata: Metadata = { title: 'Edit product' };
 
@@ -32,25 +32,8 @@ export default async function EditProduct({ params, searchParams }: Props) {
   const description = typeof page.words.description === 'string' ? page.words.description : null;
   return (
     <>
-      <PageHeader
-        back={{ href: '/admin/products/', label: 'Products' }}
-        title={product.title}
-        meta={
-          <>
-            <Badge tone={product.published ? 'good' : 'neutral'}>
-              {product.published ? 'On the shop' : 'Hidden'}
-            </Badge>
-            {product.problems.length > 0 && (
-              <Badge tone="warn">
-                {product.problems.length} SKU {product.problems.length === 1 ? 'check' : 'checks'}
-              </Badge>
-            )}
-            <span>/products/{product.handle}/</span>
-          </>
-        }
-      />
       <Notice message={message} error={error} />
-      <ProductEditor
+      <ProductStudio
         product={{ ...product, description }}
         categories={categories}
         colourSets={colourSets}

@@ -41,7 +41,7 @@ export {
   type AssistantReply,
   type AssistantRequest,
 } from './assistant';
-export { createCatalog, type Catalog } from './catalog';
+export { createCatalog, toProduct, type Catalog } from './catalog';
 export { createContentClient, type ContentClient } from './content';
 export {
   createSamplesClient,

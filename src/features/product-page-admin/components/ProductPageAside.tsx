@@ -10,7 +10,7 @@ interface Props {
 export function ProductPageAside({ page, form }: Props) {
   return (
     <>
-      <section className={styles.panel}>
+      <section className={styles.panel} data-tab="selling">
         <h2 className={styles.asideTitle}>Homepage</h2>
         <label className={styles.switchRow}>
           <input
@@ -30,7 +30,7 @@ export function ProductPageAside({ page, form }: Props) {
         </label>
       </section>
 
-      <section className={styles.panel}>
+      <section className={styles.panel} data-tab="words">
         <h2 className={styles.asideTitle}>Videos</h2>
         {page.videos.length > 0 ? (
           <ul className={styles.linkList}>

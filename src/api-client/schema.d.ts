@@ -452,6 +452,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/products/{id}/as-shown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductAdminController_asShown"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/catalogue/bespoke/price": {
         parameters: {
             query?: never;
@@ -3743,6 +3759,136 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such product */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductAdminController_asShown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        handle: string;
+                        title: string;
+                        subtitle: string | null;
+                        brand: string | null;
+                        description: string | null;
+                        thumbnail: string | null;
+                        images: {
+                            url: string;
+                            alt: string;
+                            width?: number | null;
+                            height?: number | null;
+                            /** @description The option this photo shows, such as Colour: Kandla Grey; empty suits every option */
+                            shows?: {
+                                option: string;
+                                value: string;
+                            } | null;
+                        }[];
+                        /** @enum {string|null} */
+                        pageType: "2" | "3" | "4" | "1A" | "1B" | null;
+                        madeToMeasure: boolean;
+                        sellOnline: boolean;
+                        /** @description Lower first when sorted by Recommended */
+                        position: number;
+                        /** @enum {string} */
+                        offlineAction: "stockist" | "installer" | "showroom";
+                        /** @description The sizes and choices a made-to-measure product asks for; the price formula stays private */
+                        measurements: {
+                            /** @enum {string} */
+                            unit: "mm" | "cm";
+                            dimensions: {
+                                key: string;
+                                label: string;
+                                min: number;
+                                max: number;
+                                step: number;
+                            }[];
+                            choices: {
+                                name: string;
+                                label: string;
+                                answers: string[];
+                            }[];
+                        } | null;
+                        leadTime: {
+                            minDays: number;
+                            maxDays: number;
+                        } | null;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        categories: {
+                            handle: string;
+                            name: string;
+                        }[];
+                        options: {
+                            title: string;
+                            values: string[];
+                        }[];
+                        colourChoice: {
+                            label: string;
+                            option: string | null;
+                            value: string | null;
+                            required: boolean;
+                        } | null;
+                        variants: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            sku: string | null;
+                            barcode: string | null;
+                            options: {
+                                [key: string]: string;
+                            };
+                            /** @description Including VAT; null means not for sale yet */
+                            pricePence: number | null;
+                            /** @description The price before a clearance markdown; null when it is not reduced */
+                            wasPricePence: number | null;
+                            stock: {
+                                /** @description False means made to order: always available */
+                                managed: boolean;
+                                quantity: number | null;
+                                /** @description Made to order once the stock runs out */
+                                backorder: boolean;
+                            };
+                            coverageM2: number | null;
+                            weightKg: number | null;
+                        }[];
+                    };
+                };
+            };
             /** @description Not signed in */
             401: {
                 headers: {

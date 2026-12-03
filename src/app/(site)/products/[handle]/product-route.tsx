@@ -26,6 +26,7 @@ import {
   productPath,
   productStructuredData,
 } from '@/features/product';
+import type { Product } from '@/api-client';
 import { areaFrom } from '@/lib/coverage';
 import { formatPrice } from '@/lib/format';
 import { readFeedback } from '@/lib/form-feedback.server';
@@ -168,19 +169,22 @@ export async function ProductRoute({
   handle,
   query,
   colourSlug,
+  shown,
 }: {
   handle: string;
   query: Query;
   colourSlug?: string;
+  // The product as staff see it in the editor's preview, published or not.
+  shown?: Product;
 }) {
   const merged = MERGED_PRODUCTS[handle];
-  if (merged) permanentRedirect(colourPath(merged.handle, merged.colour));
-  const found = await getProduct(handle);
+  if (merged && !shown) permanentRedirect(colourPath(merged.handle, merged.colour));
+  const found = shown ?? (await getProduct(handle));
   if (!found) notFound();
   const colour = colourSlug ? colourFromSlug(found.options, colourSlug) : null;
   if (colourSlug && !colour) notFound();
   const [view, feedback, settings] = await Promise.all([
-    getProductView(handle, colour ? { ...query, colour: slugify(colour) } : query),
+    getProductView(handle, colour ? { ...query, colour: slugify(colour) } : query, shown),
     readFeedback(),
     getSiteSettings(),
   ]);

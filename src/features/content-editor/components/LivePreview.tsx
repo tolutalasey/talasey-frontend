@@ -35,8 +35,13 @@ const STATE_TEXT: Record<State, string> = {
 };
 
 interface Props {
-  documentId: string;
   livePath: string | null;
+  // A content entry whose draft is sent for the preview as it is typed.
+  documentId?: string;
+  // Or a page shown as it is, such as a product's, whose words change in place as they are typed.
+  src?: string;
+  // The form being edited, when the preview sits outside it.
+  formId?: string;
 }
 
 // The real page beside the form. A moment after typing stops, what is in the form is sent for
@@ -45,6 +50,11 @@ const isElement = (node: EventTarget | null): node is Element =>
   node !== null && 'closest' in node && typeof node.closest === 'function';
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
+
+const formOf = (from: HTMLElement | null, formId?: string): HTMLFormElement | null => {
+  const found = formId ? document.getElementById(formId) : from?.closest('form');
+  return found instanceof HTMLFormElement ? found : null;
+};
 
 const fieldIn = (form: HTMLFormElement, path: string): Field | null => {
   const element = form.elements.namedItem(path);
@@ -81,13 +91,13 @@ function sitePath(href: string): string | null {
   }
 }
 
-export function LivePreview({ documentId, livePath }: Props) {
+export function LivePreview({ documentId, livePath, src, formId }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>('draft');
   const [device, setDevice] = useState<Device>('desktop');
   const [state, setState] = useState<State>('updating');
-  const [version, setVersion] = useState(0);
+  const [version, setVersion] = useState(src ? 1 : 0);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [page, setPage] = useState<Document | null>(null);
   const newPhotos = useRef(new Map<string, string>());
@@ -110,11 +120,12 @@ export function LivePreview({ documentId, livePath }: Props) {
   }, []);
 
   useEffect(() => {
-    const form = panel.current?.closest('form');
+    const form = formOf(panel.current, formId);
     if (!form) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let latest = 0;
 
+    if (src) return;
     const stage = async () => {
       const attempt = ++latest;
       setState('updating');
@@ -143,10 +154,10 @@ export function LivePreview({ documentId, livePath }: Props) {
       form.removeEventListener('input', later);
       form.removeEventListener('change', later);
     };
-  }, []);
+  }, [src, formId]);
 
   useEffect(() => {
-    const form = panel.current?.closest('form');
+    const form = formOf(panel.current, formId);
     if (!form) return;
     const photos = newPhotos.current;
     const chosen = (event: Event) => {
@@ -169,10 +180,10 @@ export function LivePreview({ documentId, livePath }: Props) {
       form.removeEventListener('change', chosen, true);
       photos.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, []);
+  }, [formId]);
 
   useEffect(() => {
-    const form = panel.current?.closest('form');
+    const form = formOf(panel.current, formId);
     if (!page || !form || !pick) return;
     const style = page.createElement('style');
     style.textContent = PAGE_STYLE;
@@ -274,15 +285,40 @@ export function LivePreview({ documentId, livePath }: Props) {
     if (page) showOpenSection(page, openSection);
   }, [page, openSection]);
 
+  // With no draft to send, words typed in the panel replace the same words on the page.
+  useEffect(() => {
+    const form = formOf(panel.current, formId);
+    if (!src || !page || !form) return;
+    const shown = new Map(targetsIn(form).map((target) => [target.path, target.texts[0] ?? '']));
+    const patch = (event: Event) => {
+      const field = event.target;
+      if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+      if (onPageNow.current || !shown.has(field.name)) return;
+      const before = shown.get(field.name) ?? '';
+      page
+        .querySelectorAll<HTMLElement>(`[${EDIT}="${CSS.escape(field.name)}"]`)
+        .forEach((element) => {
+          if (element.tagName === 'IMG') return;
+          if ((element.textContent ?? '').replace(/\s+/g, ' ').trim().toLowerCase() === before) {
+            element.textContent = field.value;
+          }
+        });
+      shown.set(field.name, field.value.replace(/\s+/g, ' ').trim().toLowerCase());
+    };
+    form.addEventListener('input', patch);
+    return () => form.removeEventListener('input', patch);
+  }, [src, page, formId]);
+
   // Typing on the page switches the words to typeable; leaving it redraws the page from the form.
   useEffect(() => {
     const was = onPageNow.current;
     onPageNow.current = onPage;
     if (page) makeTypeable(page, onPage);
-    if (was && !onPage) panel.current?.closest('form')?.dispatchEvent(new Event('input'));
-  }, [page, onPage]);
+    if (was && !onPage) formOf(panel.current, formId)?.dispatchEvent(new Event('input'));
+  }, [page, onPage, formId]);
 
-  const showing = view === 'live' && livePath ? livePath : `/preview/${documentId}/?v=${version}`;
+  const showing =
+    view === 'live' && livePath ? livePath : (src ?? `/preview/${documentId ?? ''}/?v=${version}`);
   const pageWidth = WIDTH[device];
   const scale = size.width > 0 ? Math.min(1, size.width / pageWidth) : 1;
 

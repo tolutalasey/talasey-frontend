@@ -1,39 +1,60 @@
 'use client';
 
 import NextLink from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePick } from './PickContext';
 import styles from './EditorStudio.module.css';
 
-type Tab = 'sections' | 'publishing';
+export interface StudioTab {
+  id: string;
+  label: string;
+}
 
 interface Props {
   back: { href: string; label: string };
   title: string;
   status: string;
-  actions: ReactNode;
+  actions?: ReactNode;
   preview: ReactNode;
-  fields: ReactNode;
-  publishing: ReactNode;
-  // Shown above the fields while the draft can't be published, with what to fix.
-  problems: ReactNode;
+  // The panel's parts, each marked with data-tab="<id>" for the tab it belongs to. Parts with no
+  // data-tab show under every tab.
+  tabs: StudioTab[];
+  children: ReactNode;
 }
+
+const TAB = '[data-tab]';
 
 // The page being edited fills the left, beside the menu; the form sits on the right. "Edit on
 // the page" puts the form away so the words can be typed straight into the page.
-export function EditorStudio({
-  back,
-  title,
-  status,
-  actions,
-  preview,
-  fields,
-  publishing,
-  problems,
-}: Props) {
+export function EditorStudio({ back, title, status, actions, preview, tabs, children }: Props) {
   const pick = usePick();
   const onPage = pick?.onPage ?? false;
-  const [tab, setTab] = useState<Tab>('sections');
+  const pickedPath = pick?.picked?.path ?? null;
+  const panel = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState(tabs[0]?.id ?? '');
+
+  useEffect(() => {
+    panel.current?.querySelectorAll<HTMLElement>(TAB).forEach((part) => {
+      part.toggleAttribute('data-off', part.dataset.tab !== tab);
+    });
+  }, [tab]);
+
+  // Something clicked on the page opens the tab holding its field.
+  useEffect(() => {
+    if (!pickedPath || !panel.current) return;
+    const field = panel.current.querySelector<HTMLElement>(
+      `[data-field="${CSS.escape(pickedPath)}"], [name="${CSS.escape(pickedPath)}"]`,
+    );
+    const part = field?.closest<HTMLElement>(TAB);
+    if (part?.dataset.tab) setTab(part.dataset.tab);
+    requestAnimationFrame(() => {
+      field?.scrollIntoView({ block: 'center' });
+      const input = field?.matches('input, textarea, select')
+        ? field
+        : field?.querySelector<HTMLElement>('input:not([type=hidden]), textarea, select');
+      input?.focus({ preventScroll: true });
+    });
+  }, [pickedPath]);
 
   return (
     <div className={styles.studio} data-on-page={onPage || undefined}>
@@ -64,31 +85,22 @@ export function EditorStudio({
 
       <div className={styles.body}>
         <div className={styles.preview}>{preview}</div>
-        <aside className={styles.panel} aria-label="Edit this page">
+        <aside className={styles.panel} aria-label="Edit">
           <div role="tablist" className={styles.tabs}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'sections'}
-              onClick={() => setTab('sections')}
-            >
-              Sections
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'publishing'}
-              onClick={() => setTab('publishing')}
-            >
-              Publishing and history
-            </button>
+            {tabs.map((each) => (
+              <button
+                key={each.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === each.id}
+                onClick={() => setTab(each.id)}
+              >
+                {each.label}
+              </button>
+            ))}
           </div>
-          <div role="tabpanel" hidden={tab !== 'sections'} className={styles.tabPanel}>
-            {problems}
-            {fields}
-          </div>
-          <div role="tabpanel" hidden={tab !== 'publishing'} className={styles.tabPanel}>
-            {publishing}
+          <div ref={panel} role="tabpanel" className={styles.tabPanel}>
+            {children}
           </div>
         </aside>
       </div>

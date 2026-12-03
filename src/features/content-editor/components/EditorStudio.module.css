@@ -155,3 +155,16 @@
     border-left: 0;
   }
 }
+
+.tabPanel [data-off] {
+  display: none !important;
+}
+
+.tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs button {
+  flex: none;
+}

@@ -22,3 +22,6 @@ export { liveEntries, unsavedEntries, withPhotoDefaults, type LiveEntry } from '
 export { ContentFields } from './components/ContentFields';
 export { dataFromForm, picksProducts, type Data, type Field, type ProductChoice } from './fields';
 export { PageFinder } from './components/PageFinder';
+export { EditorStudio, type StudioTab } from './components/EditorStudio';
+export { LivePreview } from './components/LivePreview';
+export { PickProvider } from './components/PickContext';

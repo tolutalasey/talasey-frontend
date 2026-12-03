@@ -38,13 +38,13 @@ export function ProductPageSections({ page }: Props) {
   return (
     <>
       <ProductPageState page={page} />
-      <section className={styles.panel} aria-labelledby="words">
+      <section className={styles.panel} aria-labelledby="words" data-tab="words">
         <h2 id="words">Page words</h2>
         <p>Features, warranty, fitting, care and questions shown on the product page.</p>
         <ContentFields fields={pick(page.fields, WORDS)} data={page.words} prefix={WORDS_PREFIX} />
       </section>
 
-      <section className={styles.panel} aria-labelledby="also-need">
+      <section className={styles.panel} aria-labelledby="also-need" data-tab="words">
         <h2 id="also-need">You may also need</h2>
         <p>
           Products that go with this one, each with its own add button on the page. Say why it is
@@ -53,7 +53,7 @@ export function ProductPageSections({ page }: Props) {
         <CompanionRows words={page.words} products={page.products} />
       </section>
 
-      <section className={styles.panel} aria-labelledby="documents">
+      <section className={styles.panel} aria-labelledby="documents" data-tab="words">
         <h2 id="documents">Documents</h2>
         <p>Spec sheets, fitting guides and certificates shoppers can download.</p>
         <ContentFields

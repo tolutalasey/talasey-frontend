@@ -94,8 +94,13 @@ function colourView(
   };
 }
 
-export async function getProductView(handle: string, params: Params): Promise<ProductView | null> {
-  const product = await getProduct(handle);
+// `shown` is a product as staff see it in the editor's preview, before it is on the shop.
+export async function getProductView(
+  handle: string,
+  params: Params,
+  shown?: Product,
+): Promise<ProductView | null> {
+  const product = shown ?? (await getProduct(handle));
   if (!product) return null;
 
   const [content, ranges] = await Promise.all([getProductContent(handle), getRanges()]);
