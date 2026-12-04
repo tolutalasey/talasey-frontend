@@ -12,6 +12,7 @@ import {
 } from '@/features/staff';
 import { deleteMedia, moveMedia, renameMedia, replaceMedia } from '../actions';
 import type { FolderChoice } from '../folders';
+import own from './MediaLibrary.module.css';
 import { KIND_LABEL, sizeText, type MediaFile } from '../types';
 
 const ACCEPTS = { photo: 'image/jpeg,image/png,image/webp', document: 'application/pdf' } as const;
@@ -28,8 +29,13 @@ export function MediaDetail({ file, folders }: Props) {
         <section className={styles.panel} aria-labelledby="preview">
           <h2 id="preview">{KIND_LABEL[file.kind]}</h2>
           {file.kind === 'photo' ? (
-            // eslint-disable-next-line @next/next/no-img-element -- staff preview, never on the shop
-            <img src={file.url} alt="" className={styles.photoPreview} />
+            <figure className={own.whole}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- staff preview, never on the shop */}
+              <img src={file.url} alt="" />
+              <a href={file.url} target="_blank" rel="noreferrer">
+                Open full size <ExternalIcon />
+              </a>
+            </figure>
           ) : (
             <p>
               <a href={file.url} target="_blank" rel="noreferrer">
