@@ -1,4 +1,11 @@
-import { PANELS, type Fixing, type PergolaRules, type PergolaSize, type Slat } from './rules';
+import {
+  PANELS,
+  type Fixing,
+  type PergolaRules,
+  type PergolaSize,
+  type SideId,
+  type Slat,
+} from './rules';
 
 // Studio photos for the photo builder, in /public/images/pergola-builder. One whole-pergola photo
 // per range, size and fixing, and one straight-on photo per side length and side choice.
@@ -58,6 +65,72 @@ export function sidePhoto(length: number, look: SideLook): string {
     Math.abs(candidate - length) < Math.abs(best - length) ? candidate : best,
   );
   return `${FOLDER}/side-${nearest}-${look}.webp`;
+}
+
+type Point = readonly [number, number];
+
+// Photos where each side can be dressed on its own: the open pergola plus one see-through layer
+// per side and look, drawn from the same camera, and where each side sits in the picture.
+const LAYERED: Record<string, Record<SideId, Point[]>> = {
+  'prestige-3x3-free-standing': {
+    front: [
+      [300, 272],
+      [978, 163],
+      [980, 1015],
+      [295, 928],
+    ],
+    right: [
+      [935, 165],
+      [1312, 316],
+      [1312, 902],
+      [935, 1015],
+    ],
+    back: [
+      [738, 398],
+      [1300, 355],
+      [1310, 902],
+      [735, 860],
+    ],
+    left: [
+      [300, 330],
+      [770, 402],
+      [770, 860],
+      [295, 928],
+    ],
+  },
+};
+
+// Far sides first, so the near sides cover them.
+const DRAW_ORDER: SideId[] = ['back', 'left', 'right', 'front'];
+
+export interface LayeredScene {
+  base: string;
+  layers: { side: SideId; src: string }[];
+  outline: string | null;
+}
+
+// The pergola with every dressed side drawn in, and the outline of the side being chosen.
+export function layeredScene(
+  rules: Pick<PergolaRules, 'slug'>,
+  size: Pick<PergolaSize, 'width' | 'depth'> | null,
+  fixing: Fixing | null,
+  looks: Partial<Record<SideId, SideLook>>,
+  active: SideId | null,
+): LayeredScene | null {
+  if (!size) return null;
+  const key = `${model(rules)}-${size.width}x${size.depth}-${fixing ?? 'free-standing'}`;
+  const faces = LAYERED[key];
+  if (!faces) return null;
+  return {
+    base: `${FOLDER}/${key}.webp`,
+    layers: DRAW_ORDER.flatMap((side) => {
+      const look = looks[side];
+      return look && look !== 'open'
+        ? [{ side, src: `${FOLDER}/layers/${key}/${side}-${look}.webp` }]
+        : [];
+    }),
+    outline: active ? faces[active].map((point) => point.join(',')).join(' ') : null,
+  };
 }
 
 export interface PergolaPhoto {

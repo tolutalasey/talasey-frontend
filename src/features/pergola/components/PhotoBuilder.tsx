@@ -22,14 +22,17 @@ import {
 } from '../rules';
 import {
   galleryPhotos,
+  layeredScene,
   PHOTO_HEIGHT,
   PHOTO_WIDTH,
   sideLook,
   sidePhoto,
   wholePhoto,
+  type SideLook,
 } from '../photo-views';
 import { PERGOLA_PHOTOS } from '../pergola-photos';
 import { BiggerSize, type OtherBuilder } from './BiggerSize';
+import { LayeredPhoto } from './LayeredPhoto';
 import { lookOf, type SceneSide } from './PergolaScene3D';
 import { pounds, usePergolaBuild } from './usePergolaBuild';
 import styles from './PhotoBuilder.module.css';
@@ -152,6 +155,12 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
   const sideCaption = (side: Side) =>
     side.onWall ? 'On the wall' : (build.sides[side.id].option ?? 'Open');
 
+  const looks = Object.fromEntries(
+    sides
+      .filter((side) => !side.onWall)
+      .map((side) => [side.id, sideLook(optionOf(side.id), build.sides[side.id].slats)]),
+  ) as Partial<Record<SideId, SideLook>>;
+
   const sceneSides: SceneSide[] = sides.map((side) => {
     const option = optionOf(side.id);
     return {
@@ -231,10 +240,23 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
       );
     }
     const side = view === 'whole' || view === 'spin' || view === 'photo' ? null : sideById(view);
-    const src = side && !side.onWall ? sideShot(side) : wholePhoto(rules, size, build.fixing);
     const label = side
       ? `${side.name} side (${side.length} m) · ${sideCaption(side)}`
       : `${size?.label ?? ''} · ${fixingLabel}`;
+    const scene = layeredScene(rules, size, build.fixing, looks, side?.id ?? null);
+    if (scene) {
+      return (
+        <>
+          <LayeredPhoto
+            scene={scene}
+            alt={`${rules.range} Pergola, ${label}`}
+            sizes="(min-width: 64rem) 60vw, 100vw"
+          />
+          <span className={styles.chip}>{label}</span>
+        </>
+      );
+    }
+    const src = side && !side.onWall ? sideShot(side) : wholePhoto(rules, size, build.fixing);
     return (
       <>
         <Photo
