@@ -3,7 +3,16 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { apiUrl } from '@/lib/commerce';
-import { done, failed, sessionToken, staffApi, text } from '@/features/staff';
+import {
+  failed,
+  problemText,
+  refused,
+  saved,
+  sessionToken,
+  staffApi,
+  text,
+  type FormResult,
+} from '@/features/staff';
 import { LIBRARY, libraryHref } from './library-href';
 import type { OldSiteProgress } from './types';
 const OLD_SITE_BATCH = 10;
@@ -43,95 +52,85 @@ const chosen = (form: FormData) => {
   return file instanceof File && file.size > 0 ? file : null;
 };
 
-// Where to come back to: only ever a place in the library.
-const backTo = (form: FormData) => {
-  const back = text(form, 'back');
-  return back?.startsWith(LIBRARY) ? back : LIBRARY;
-};
+const fileProblem = (problem: string) => refused(problem, { file: problem });
 
-function withNote(path: string, key: 'message' | 'error', note: string): never {
-  revalidatePath(path.split('?')[0] ?? path);
-  redirect(`${path}${path.includes('?') ? '&' : '?'}${key}=${encodeURIComponent(note)}`);
-}
-
-export async function addMedia(form: FormData) {
-  const back = backTo(form);
+export async function addMedia(_: FormResult | null, form: FormData): Promise<FormResult> {
   const file = chosen(form);
-  if (!file) withNote(back, 'error', 'Choose a photo or a PDF');
+  if (!file) return fileProblem('Choose a photo or a PDF');
   const sent = await sendFile('/admin/media', file, {
     name: text(form, 'name'),
     folderId: text(form, 'folderId'),
   });
-  if (!sent.ok) withNote(back, 'error', sent.problem);
-  revalidatePath(LIBRARY);
-  done(pageOf(sent.id), 'Added to the library. Copy its address to use it on a page.');
+  if (!sent.ok) return fileProblem(sent.problem);
+  return saved(
+    'Added to the library. Copy its address to use it on a page.',
+    [LIBRARY],
+    pageOf(sent.id),
+  );
 }
 
-export async function replaceMedia(form: FormData) {
+export async function replaceMedia(_: FormResult | null, form: FormData): Promise<FormResult> {
   const id = text(form, 'id') ?? '';
   const file = chosen(form);
-  if (!file) failed(pageOf(id), 'Choose the new file');
+  if (!file) return fileProblem('Choose the new file');
   const sent = await sendFile(`/admin/media/${id}/replace`, file);
-  if (!sent.ok) failed(pageOf(id), sent.problem);
-  revalidatePath(LIBRARY);
-  done(pageOf(id), 'Replaced. Every page using it shows the new file within a few minutes.');
+  if (!sent.ok) return fileProblem(sent.problem);
+  return saved('Replaced. Every page using it shows the new file within a few minutes.', [
+    LIBRARY,
+    pageOf(id),
+  ]);
 }
 
-export async function moveMedia(form: FormData) {
-  const back = backTo(form);
+export async function moveMedia(_: FormResult | null, form: FormData): Promise<FormResult> {
   const ids = form.getAll('ids').filter((id): id is string => typeof id === 'string');
-  if (ids.length === 0) withNote(back, 'error', 'Tick the files to move first');
+  if (ids.length === 0) return refused('Tick the files to move first');
   const folderId = text(form, 'folderId');
   const { data, error } = await (
     await staffApi()
   ).POST('/admin/media/move', { body: { ids, folderId } });
-  if (!data) withNote(back, 'error', problemOf(error, 'The files could not be moved'));
-  revalidatePath(LIBRARY);
-  withNote(back, 'message', data.moved === 1 ? 'File moved.' : `${data.moved} files moved.`);
+  if (!data) return refused(problemText(error, 'The files could not be moved'));
+  const pages = ids.length === 1 ? [LIBRARY, pageOf(ids[0] ?? '')] : [LIBRARY];
+  return saved(data.moved === 1 ? 'File moved.' : `${data.moved} files moved.`, pages);
 }
 
-export async function createFolder(form: FormData) {
+export async function createFolder(_: FormResult | null, form: FormData): Promise<FormResult> {
   const parentId = text(form, 'parentId');
-  const here = libraryHref({ folder: parentId ?? undefined });
   const { data, error } = await (
     await staffApi()
   ).POST('/admin/media-folders', { body: { name: text(form, 'name') ?? '', parentId } });
-  if (!data) withNote(here, 'error', problemOf(error, 'The folder could not be made'));
-  revalidatePath(LIBRARY);
-  withNote(libraryHref({ folder: data.id }), 'message', `Folder "${data.name}" made.`);
+  if (!data) {
+    const problem = problemText(error, 'The folder could not be made');
+    return refused(problem, { name: problem });
+  }
+  return saved(`Folder "${data.name}" made.`, [LIBRARY], libraryHref({ folder: data.id }));
 }
 
-export async function renameFolder(form: FormData) {
+export async function renameFolder(_: FormResult | null, form: FormData): Promise<FormResult> {
   const id = text(form, 'id') ?? '';
-  const here = libraryHref({ folder: id });
   const { error } = await (
     await staffApi()
   ).PATCH('/admin/media-folders/{id}', {
     params: { path: { id } },
     body: { name: text(form, 'name') ?? '' },
   });
-  if (error) withNote(here, 'error', problemOf(error, 'The name could not be saved'));
-  revalidatePath(LIBRARY);
-  withNote(here, 'message', 'Folder renamed.');
+  if (error) {
+    const problem = problemText(error, 'The name could not be saved');
+    return refused(problem, { name: problem });
+  }
+  return saved('Folder renamed.', [LIBRARY]);
 }
 
-export async function deleteFolder(form: FormData) {
+export async function deleteFolder(_: FormResult | null, form: FormData): Promise<FormResult> {
   const id = text(form, 'id') ?? '';
   const parentId = text(form, 'parentId');
   const { error } = await (
     await staffApi()
   ).DELETE('/admin/media-folders/{id}', { params: { path: { id } } });
-  if (error)
-    withNote(
-      libraryHref({ folder: id }),
-      'error',
-      problemOf(error, 'The folder could not be deleted'),
-    );
-  revalidatePath(LIBRARY);
-  withNote(libraryHref({ folder: parentId ?? undefined }), 'message', 'Folder deleted.');
+  if (error) return refused(problemText(error, 'The folder could not be deleted'));
+  return saved('Folder deleted.', [LIBRARY], libraryHref({ folder: parentId ?? undefined }));
 }
 
-export async function renameMedia(form: FormData) {
+export async function renameMedia(_: FormResult | null, form: FormData): Promise<FormResult> {
   const id = text(form, 'id') ?? '';
   const { error } = await (
     await staffApi()
@@ -139,21 +138,23 @@ export async function renameMedia(form: FormData) {
     params: { path: { id } },
     body: { name: text(form, 'name') ?? '' },
   });
-  if (error) failed(pageOf(id), problemOf(error, 'The name could not be saved'));
-  done(pageOf(id), 'Name saved.');
+  if (error) {
+    const problem = problemText(error, 'The name could not be saved');
+    return refused(problem, { name: problem });
+  }
+  return saved('Name saved.', [LIBRARY, pageOf(id)]);
 }
 
-export async function deleteMedia(form: FormData) {
+export async function deleteMedia(_: FormResult | null, form: FormData): Promise<FormResult> {
   const id = text(form, 'id') ?? '';
-  if (form.get('confirm') !== 'on') failed(pageOf(id), 'Tick the box to confirm the delete');
+  if (form.get('confirm') !== 'on') return refused('Confirm the delete first');
   const { error } = await (
     await staffApi()
   ).DELETE('/admin/media/{id}', {
     params: { path: { id } },
   });
-  if (error) failed(pageOf(id), problemOf(error, 'The file could not be deleted'));
-  revalidatePath(LIBRARY);
-  done(LIBRARY, 'Deleted from the library.');
+  if (error) return refused(problemText(error, 'The file could not be deleted'));
+  return saved('Deleted from the library.', [LIBRARY], LIBRARY);
 }
 
 // Copies the current site's files across in small batches until the time runs short; clicking

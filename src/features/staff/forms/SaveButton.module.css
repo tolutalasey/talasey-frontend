@@ -1,0 +1,134 @@
+.button {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  padding: 0 var(--space-5, 1.25rem);
+  border: 0;
+  border-radius: 4px;
+  background: var(--color-brand950);
+  color: var(--color-white);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    0 1px 2px rgb(43 3 55 / 0.25),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+  transition:
+    background-color var(--motion-fast),
+    transform var(--motion-fast),
+    opacity var(--motion-fast);
+}
+
+.button:hover {
+  background: var(--color-brand600);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.button[data-variant='secondary'] {
+  border: 1px solid #d9cfc8;
+  background: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px rgb(42 40 44 / 0.05);
+}
+
+.button[data-variant='secondary']:hover {
+  border-color: var(--color-ink-muted);
+}
+
+.button[data-variant='secondary'] .spinner {
+  border-color: rgb(42 40 44 / 0.2);
+  border-top-color: var(--color-ink);
+}
+
+.button[data-state='saved'] {
+  background: #e9e3e7;
+  color: var(--color-ink-muted);
+  box-shadow: none;
+  cursor: default;
+}
+
+.button[data-state='busy'] {
+  cursor: progress;
+}
+
+.button[data-state='done'] {
+  background: var(--color-success);
+}
+
+.text,
+.sizer {
+  grid-area: 1 / 2;
+}
+
+.sizer {
+  visibility: hidden;
+}
+
+.spinner,
+.tick {
+  grid-area: 1 / 1;
+  width: 1rem;
+  height: 1rem;
+}
+
+.spinner {
+  display: none;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-top-color: var(--color-white);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+.tick {
+  display: none;
+}
+
+.button[data-state='busy'] .spinner,
+.button[data-state='done'] .tick {
+  display: block;
+}
+
+.button[data-state='ready'],
+.button[data-state='saved'] {
+  grid-template-columns: auto;
+}
+
+.button[data-state='ready'] .spinner,
+.button[data-state='ready'] .tick,
+.button[data-state='saved'] .spinner,
+.button[data-state='saved'] .tick {
+  display: none;
+}
+
+.button[data-state='ready'] .text,
+.button[data-state='ready'] .sizer,
+.button[data-state='saved'] .text,
+.button[data-state='saved'] .sizer {
+  grid-area: 1 / 1;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
+  }
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { StaffToasts } from '../forms/toasts';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { CloseIcon } from '@/ui/icons';
 import { ChevronLeftIcon, ChevronRightIcon, MenuIcon } from './icons';
@@ -111,6 +112,7 @@ export function ShellFrame({ sidebar, bar, children }: Props) {
         </header>
         {children}
       </div>
+      <StaffToasts />
     </div>
   );
 }

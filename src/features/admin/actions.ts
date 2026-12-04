@@ -1,8 +1,18 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
-import { done, failed, lines, pence, staffApi, text, whole } from '@/features/staff';
+import {
+  done,
+  failed,
+  lines,
+  pence,
+  refused,
+  saved,
+  staffApi,
+  text,
+  whole,
+  type FormResult,
+} from '@/features/staff';
 import { savedText, storeProduct } from './product-store.server';
 import { promotionFromForm } from './promotion-form';
 
@@ -15,32 +25,44 @@ const messageOf = (error: unknown) =>
 
 const id = (form: FormData) => text(form, 'id') ?? '';
 
-export async function createProduct(form: FormData) {
+export async function createProduct(_: FormResult | null, form: FormData): Promise<FormResult> {
   const api = await staffApi();
   const { data, error } = await api.POST('/admin/products', {
     body: { title: text(form, 'title') ?? '' },
   });
-  if (!data) failed('/admin/products/', messageOf(error));
-  redirect(
-    `/admin/products/${data.id}/?message=${encodeURIComponent('Product created. Add its details, then publish it.')}`,
+  if (!data) return refused(messageOf(error), { title: messageOf(error) });
+  return saved(
+    'Product created. Add its details, then publish it.',
+    ['/admin/products/'],
+    `/admin/products/${data.id}/`,
   );
 }
 
-export async function saveProduct(form: FormData) {
-  const { page, input } = await storeProduct(form);
-  done(page, savedText(input));
+export async function saveProduct(_: FormResult | null, form: FormData): Promise<FormResult> {
+  const stored = await storeProduct(form);
+  return stored.ok ? saved(savedText(stored.input)) : refused(stored.problems, stored.fields);
 }
 
-export async function deleteProduct(form: FormData) {
+export async function deleteProduct(_: FormResult | null, form: FormData): Promise<FormResult> {
   const productId = id(form);
-  if (form.get('confirm') !== 'on')
-    failed(`/admin/products/${productId}/`, 'Tick the box to confirm the delete');
+  if (form.get('confirm') !== 'on') return refused('Confirm the delete first');
   const api = await staffApi();
   const { error } = await api.DELETE('/admin/products/{id}', {
     params: { path: { id: productId } },
   });
-  if (error) failed(`/admin/products/${productId}/`, messageOf(error));
-  done('/admin/products/', 'Product deleted. You can bring it back from the change log.');
+  if (error) return refused(messageOf(error));
+  return saved(
+    'Product deleted. You can bring it back from the change log.',
+    ['/admin/products/'],
+    '/admin/products/',
+  );
+}
+
+// The products list's delete, which goes back to the list with what happened.
+export async function deleteProductRow(form: FormData) {
+  const result = await deleteProduct(null, form);
+  if (result.ok) done('/admin/products/', result.message);
+  failed('/admin/products/', result.problems.join('\n'));
 }
 
 const coloursFrom = (form: FormData) =>

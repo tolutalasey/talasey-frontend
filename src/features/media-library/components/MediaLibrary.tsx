@@ -12,7 +12,9 @@ import {
   ListIcon,
   Pager,
   pageOf,
+  SaveButton,
   SearchIcon,
+  StaffForm,
   staffStyles,
 } from '@/features/staff';
 import { addMedia, moveOldSiteFiles } from '../actions';
@@ -46,7 +48,7 @@ const VIEWS = [
 export function AddMediaMenu({ folder, back }: { folder?: MediaFolder; back: string }) {
   return (
     <CreateMenu label="Add a file">
-      <form action={addMedia} encType="multipart/form-data" className={staffStyles.stack}>
+      <StaffForm id="add-media" action={addMedia} className={staffStyles.stack}>
         <input type="hidden" name="back" value={back} />
         {folder && <input type="hidden" name="folderId" value={folder.id} />}
         <FilePicker
@@ -59,8 +61,12 @@ export function AddMediaMenu({ folder, back }: { folder?: MediaFolder; back: str
           required
         />
         <TextField label="Name" name="name" description="Leave empty to use the file's own name" />
-        <Button type="submit">{folder ? `Add to ${folder.name}` : 'Add to the library'}</Button>
-      </form>
+        <SaveButton
+          form="add-media"
+          label={folder ? `Add to ${folder.name}` : 'Add to the library'}
+          busyLabel="Adding…"
+        />
+      </StaffForm>
     </CreateMenu>
   );
 }
@@ -185,7 +191,6 @@ export function MediaLibrary({ files, folders, place, oldSite }: Props) {
         )}
       </section>
       <SelectionBar
-        back={libraryHref(here)}
         folders={folderChoices(folders)}
         currentFolder={searching ? undefined : folderId}
       />

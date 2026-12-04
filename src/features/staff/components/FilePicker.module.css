@@ -152,3 +152,8 @@
   font-size: 0.8125rem;
   font-weight: var(--font-weight-semibold);
 }
+
+.picker[data-invalid] .zone {
+  border-color: var(--color-error);
+  background: #fdf3f2;
+}

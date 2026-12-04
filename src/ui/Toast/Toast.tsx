@@ -13,6 +13,7 @@ import styles from './Toast.module.css';
 
 export interface ToastMessage {
   title: string;
+  tone?: 'success' | 'error';
   description?: string;
   action?: { label: string; onAction: () => void };
 }
@@ -29,7 +30,7 @@ export function ToastRegion({ queue }: { queue: ToastQueue }) {
   return (
     <AriaToastRegion queue={queue} className={styles.region}>
       {({ toast }) => (
-        <AriaToast toast={toast} className={styles.toast}>
+        <AriaToast toast={toast} className={styles.toast} data-tone={toast.content.tone}>
           <AriaToastContent className={styles.content}>
             <Text slot="title" className={styles.title}>
               {toast.content.title}

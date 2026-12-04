@@ -12,7 +12,7 @@ import {
   SearchIcon,
   staffStyles as styles,
 } from '@/features/staff';
-import { deleteProduct } from '../actions';
+import { deleteProductRow } from '../actions';
 import { type Category, pageTypeName, type ProductSummary } from '../types';
 import { categoryAndBelow, categoryTree } from '../categories';
 import { CategoryFilter } from './CategoryFilter';
@@ -158,7 +158,7 @@ export function ProductList({
                 <RowActions
                   name={product.title}
                   editHref={`/admin/products/${product.id}/`}
-                  remove={deleteProduct}
+                  remove={deleteProductRow}
                   fields={{ id: product.id, confirm: 'on' }}
                 />
               </span>

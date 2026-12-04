@@ -1,6 +1,4 @@
 import NextLink from 'next/link';
-import { Button } from '@/ui/Button/Button';
-import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextField } from '@/ui/TextField/TextField';
 import {
@@ -8,8 +6,10 @@ import {
   FilePicker,
   ExternalIcon,
   HistoryIcon,
+  ConfirmButton,
+  SaveButton,
+  StaffForm,
   staffStyles as styles,
-  TrashIcon,
 } from '@/features/staff';
 import { deleteMedia, moveMedia, renameMedia, replaceMedia } from '../actions';
 import type { FolderChoice } from '../folders';
@@ -50,9 +50,9 @@ export function MediaDetail({ file, folders }: Props) {
           />
         </section>
 
-        <form
+        <StaffForm
+          id="replace-media"
           action={replaceMedia}
-          encType="multipart/form-data"
           className={`${styles.panel} ${styles.stack}`}
         >
           <h2>Replace the file</h2>
@@ -70,11 +70,15 @@ export function MediaDetail({ file, folders }: Props) {
             required
           />
           <div>
-            <Button type="submit">Replace everywhere</Button>
+            <SaveButton form="replace-media" label="Replace everywhere" busyLabel="Replacing…" />
           </div>
-        </form>
+        </StaffForm>
 
-        <form action={renameMedia} className={`${styles.panel} ${styles.stack}`}>
+        <StaffForm
+          id="rename-media"
+          action={renameMedia}
+          className={`${styles.panel} ${styles.stack}`}
+        >
           <h2>Name</h2>
           <input type="hidden" name="id" value={file.id} />
           <TextField
@@ -85,11 +89,9 @@ export function MediaDetail({ file, folders }: Props) {
             description="How it is found in the library"
           />
           <div>
-            <Button type="submit" variant="secondary">
-              Save name
-            </Button>
+            <SaveButton form="rename-media" label="Save name" variant="secondary" />
           </div>
-        </form>
+        </StaffForm>
       </div>
 
       <aside className={styles.aside} aria-label="About this file">
@@ -110,10 +112,13 @@ export function MediaDetail({ file, folders }: Props) {
           )}
         </section>
 
-        <form action={moveMedia} className={`${styles.panel} ${styles.stack}`}>
+        <StaffForm
+          id="file-folder"
+          action={moveMedia}
+          className={`${styles.panel} ${styles.stack}`}
+        >
           <h2 className={styles.asideTitle}>Folder</h2>
           <input type="hidden" name="ids" value={file.id} />
-          <input type="hidden" name="back" value={`/admin/media/${file.id}/`} />
           <SelectField
             label="Keep it in"
             name="folderId"
@@ -122,11 +127,9 @@ export function MediaDetail({ file, folders }: Props) {
             emptyLabel="No folder (top of the library)"
           />
           <div>
-            <Button type="submit" variant="secondary">
-              Move
-            </Button>
+            <SaveButton form="file-folder" label="Move" busyLabel="Moving…" variant="secondary" />
           </div>
-        </form>
+        </StaffForm>
 
         <section className={styles.panel}>
           <h2 className={styles.asideTitle}>Details</h2>
@@ -167,17 +170,19 @@ export function MediaDetail({ file, folders }: Props) {
         </section>
 
         {file.usedOn.length === 0 && (
-          <form action={deleteMedia} className={`${styles.panel} ${styles.danger}`}>
-            <h2 className={styles.asideTitle}>Delete</h2>
-            <input type="hidden" name="id" value={file.id} />
-            <div className={styles.stack}>
-              <Checkbox name="confirm">Yes, delete this file</Checkbox>
-              <button type="submit" className={styles.dangerButton}>
-                <TrashIcon />
-                Delete file
-              </button>
-            </div>
-          </form>
+          <div className={`${styles.panel} ${styles.danger}`}>
+            <StaffForm id="delete-media" action={deleteMedia}>
+              <h2 className={styles.asideTitle}>Delete</h2>
+              <input type="hidden" name="id" value={file.id} />
+              <ConfirmButton
+                label="Delete file"
+                title={`Delete ${file.name}?`}
+                confirm="Delete this file"
+              >
+                <p>It isn&apos;t used on any page or product, so nothing on the shop changes.</p>
+              </ConfirmButton>
+            </StaffForm>
+          </div>
         )}
       </aside>
     </div>

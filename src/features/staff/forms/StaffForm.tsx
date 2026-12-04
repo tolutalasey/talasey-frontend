@@ -1,0 +1,223 @@
+'use client';
+
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FocusEvent,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
+import { useRouter } from 'next/navigation';
+import { FormValidationContext } from 'react-aria-components';
+import { check, fieldsOf, type FieldProblems, type FormRules } from './checks';
+import { setFormState } from './form-state';
+import type { FormAction, FormResult } from './result';
+import { toast } from './toasts';
+import styles from './StaffForm.module.css';
+
+interface Props {
+  id: string;
+  action: FormAction;
+  rules?: FormRules;
+  children: ReactNode;
+  className?: string;
+  onSaved?: () => void;
+}
+
+interface Shown {
+  fields: FieldProblems;
+  general: string[];
+}
+
+const NONE: Shown = { fields: {}, general: [] };
+
+const fieldNamed = (form: HTMLFormElement | null, name: string) =>
+  form ? (fieldsOf(form).find((each) => each.name === name) ?? null) : null;
+
+const nameOf = (target: EventTarget) =>
+  target instanceof HTMLInputElement ||
+  target instanceof HTMLSelectElement ||
+  target instanceof HTMLTextAreaElement
+    ? target.name
+    : '';
+
+const withProblem = (fields: FieldProblems, name: string, problem?: string): FieldProblems => {
+  const rest = Object.fromEntries(Object.entries(fields).filter(([key]) => key !== name));
+  return problem ? { ...rest, [name]: problem } : rest;
+};
+
+const goTo = (field: HTMLElement | null) => {
+  field?.focus({ preventScroll: true });
+  field?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+};
+
+// A staff form: checks every field before sending, sends without leaving the page, keeps what
+// was typed and chosen when something is wrong, and shows the result as a toast.
+export function StaffForm({ id, action, rules, children, className, onSaved }: Props) {
+  const form = useRef<HTMLFormElement>(null);
+  const summary = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [shown, setShown] = useState<Shown>(NONE);
+  const touched = useRef(new Set<string>());
+  // Bumped after a save, so every field starts again from the saved values.
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => setFormState(id, { pending }), [id, pending]);
+
+  const show = useCallback((next: Shown, focus: boolean) => {
+    setShown(next);
+    if (focus) requestAnimationFrame(() => summary.current?.focus());
+  }, []);
+
+  const finish = (result: FormResult) => {
+    if (result.ok) {
+      show(NONE, false);
+      touched.current.clear();
+      setVersion((current) => current + 1);
+      form.current?.closest('details')?.removeAttribute('open');
+      setFormState(id, { dirty: false, justSaved: true });
+      window.setTimeout(() => setFormState(id, { justSaved: false }), 1500);
+      toast.success(result.message);
+      onSaved?.();
+      if (result.go) router.push(result.go);
+      return;
+    }
+    const onFields = new Set(Object.values(result.fields ?? {}));
+    show(
+      {
+        fields: result.fields ?? {},
+        general: result.problems.filter((problem) => !onFields.has(problem)),
+      },
+      true,
+    );
+    toast.failure("Couldn't save", 'Your changes are still here. See what to fix at the top.');
+  };
+
+  const send = (data: FormData) =>
+    startTransition(async () => {
+      try {
+        finish(await action(null, data));
+      } catch {
+        toast.failure("Couldn't reach the server", 'Your changes are still here.', () =>
+          send(data),
+        );
+      }
+    });
+
+  // Plain inputs, such as the cells of the options table, show a problem with a red border.
+  useEffect(() => {
+    const element = form.current;
+    if (!element) return;
+    for (const field of fieldsOf(element)) {
+      if (shown.fields[field.name]) field.setAttribute('aria-invalid', 'true');
+      else if (field.getAttribute('aria-invalid') === 'true') field.removeAttribute('aria-invalid');
+    }
+  }, [shown.fields]);
+
+  // Through React's own events, so they run after the field has taken the new value.
+  const changed = (event: FormEvent<HTMLFormElement>) => {
+    const name = nameOf(event.target);
+    setFormState(id, { dirty: true, justSaved: false });
+    if (!name) return;
+    touched.current.add(name);
+    const element = event.currentTarget;
+    setShown((current) =>
+      name in current.fields
+        ? {
+            ...current,
+            fields: withProblem(current.fields, name, check(element, rules, name)[name]),
+          }
+        : current,
+    );
+  };
+
+  const left = (event: FocusEvent<HTMLFormElement>) => {
+    const name = nameOf(event.target);
+    if (!name || !touched.current.has(name)) return;
+    const problem = check(event.currentTarget, rules, name)[name];
+    setShown((current) => ({ ...current, fields: withProblem(current.fields, name, problem) }));
+  };
+
+  useEffect(() => {
+    const element = form.current;
+    if (!element) return;
+    const save = (event: KeyboardEvent) => {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.key === 's' &&
+        element.contains(document.activeElement)
+      ) {
+        event.preventDefault();
+        element.requestSubmit();
+      }
+    };
+    document.addEventListener('keydown', save);
+    return () => document.removeEventListener('keydown', save);
+  }, []);
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (pending) return;
+    const element = event.currentTarget;
+    const problems = check(element, rules);
+    if (Object.keys(problems).length > 0) {
+      show({ fields: problems, general: [] }, true);
+      return;
+    }
+    show(NONE, false);
+    const data = new FormData(element, (event.nativeEvent as SubmitEvent).submitter);
+    send(data);
+  };
+
+  const entries = Object.entries(shown.fields);
+  const count = entries.length + shown.general.length;
+
+  return (
+    <FormValidationContext.Provider value={shown.fields}>
+      <form
+        ref={form}
+        id={id}
+        noValidate
+        onSubmit={submit}
+        onChange={changed}
+        onBlur={left}
+        className={className}
+        aria-busy={pending || undefined}
+      >
+        {count > 0 && (
+          <div ref={summary} className={styles.summary} tabIndex={-1} role="alert">
+            <strong>
+              {count === 1
+                ? '1 thing to fix before saving'
+                : `${count} things to fix before saving`}
+            </strong>
+            <ul>
+              {entries.map(([name, problem]) => (
+                <li key={name}>
+                  <a
+                    href={`#${name}`}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      goTo(fieldNamed(form.current, name));
+                    }}
+                  >
+                    {problem}
+                  </a>
+                </li>
+              ))}
+              {shown.general.map((problem) => (
+                <li key={problem}>{problem}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <Fragment key={version}>{children}</Fragment>
+      </form>
+    </FormValidationContext.Provider>
+  );
+}

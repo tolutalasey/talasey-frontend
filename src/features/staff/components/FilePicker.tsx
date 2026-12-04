@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
+import { useContext, useEffect, useId, useRef, useState, type DragEvent } from 'react';
+import { FormValidationContext } from 'react-aria-components';
 import { DocumentIcon, ImageIcon } from './icons';
 import styles from './FilePicker.module.css';
 
@@ -67,6 +68,8 @@ export function FilePicker({
   const [problem, setProblem] = useState<string | null>(null);
   const [over, setOver] = useState(false);
   const accept = ACCEPTS[kind];
+  const formProblem = [useContext(FormValidationContext)[name] ?? []].flat()[0];
+  const shownProblem = problem ?? formProblem;
 
   useEffect(() => () => void (chosen?.preview && URL.revokeObjectURL(chosen.preview)), [chosen]);
 
@@ -118,6 +121,7 @@ export function FilePicker({
       data-tile={tile || undefined}
       data-chosen={chosen ? '' : undefined}
       data-over={over || undefined}
+      data-invalid={shownProblem ? '' : undefined}
       onDragOver={(event) => {
         event.preventDefault();
         setOver(true);
@@ -172,9 +176,9 @@ export function FilePicker({
           </button>
         </div>
       )}
-      {problem && (
+      {shownProblem && (
         <p className={styles.problem} role="alert">
-          {problem}
+          {shownProblem}
         </p>
       )}
     </div>

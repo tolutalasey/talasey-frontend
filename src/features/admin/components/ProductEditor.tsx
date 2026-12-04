@@ -1,4 +1,3 @@
-import { Button } from '@/ui/Button/Button';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import { SelectField } from '@/ui/SelectField/SelectField';
 import { Table } from '@/ui/Table/Table';
@@ -7,14 +6,18 @@ import { TextField } from '@/ui/TextField/TextField';
 import NextLink from 'next/link';
 import { RulerIcon } from '@/ui/icons';
 import {
+  ConfirmButton,
   ExternalIcon,
   HistoryIcon,
   money,
   poundsText,
   SaveBar,
+  SaveButton,
+  StaffForm,
   staffStyles as styles,
-  TrashIcon,
+  type FormAction,
 } from '@/features/staff';
+import { productRules } from '../product-rules';
 import { deleteProduct, saveProduct } from '../actions';
 import { NEW_OPTION_ROWS, photoShowsChoices, photoShowsValue } from '../product-form';
 import {
@@ -35,7 +38,7 @@ interface Props {
   categories: Category[];
   colourSets: ColourSet[];
   // The product page's own words and links, drawn inside the same form and saved with it.
-  action?: (form: FormData) => Promise<void>;
+  action?: FormAction;
   pageSections?: ReactNode;
   sellingFields?: ReactNode;
   asideSections?: ReactNode;
@@ -65,7 +68,7 @@ export function ProductEditor({
 
   return (
     <div className={styles.editor}>
-      <form id={FORM} action={action} encType="multipart/form-data" className={styles.editorMain}>
+      <StaffForm id={FORM} action={action} rules={productRules} className={styles.editorMain}>
         <input type="hidden" name="id" value={product.id} />
 
         {product.problems.length > 0 && (
@@ -294,10 +297,10 @@ export function ProductEditor({
               View on the shop
               <ExternalIcon />
             </NextLink>
-            <Button type="submit">Save product</Button>
+            <SaveButton form={FORM} label="Save product" editsExisting />
           </SaveBar>
         )}
-      </form>
+      </StaffForm>
 
       <aside className={styles.aside} aria-label="About this product">
         <section className={styles.panel} data-tab="selling">
@@ -365,24 +368,27 @@ export function ProductEditor({
           </ul>
         </section>
 
-        <form
-          action={deleteProduct}
-          className={`${styles.panel} ${styles.danger}`}
-          data-tab="details"
-        >
-          <h2 className={styles.asideTitle}>Delete</h2>
-          <input type="hidden" name="id" value={product.id} />
-          <div className={styles.stack}>
-            <p className={`${styles.muted} ${styles.small}`}>
-              Removes it from the shop and from this list.
-            </p>
-            <Checkbox name="confirm">Yes, delete this product</Checkbox>
-            <button type="submit" className={styles.dangerButton}>
-              <TrashIcon />
-              Delete product
-            </button>
-          </div>
-        </form>
+        <div className={`${styles.panel} ${styles.danger}`} data-tab="details">
+          <StaffForm id="delete-product" action={deleteProduct}>
+            <h2 className={styles.asideTitle}>Delete</h2>
+            <input type="hidden" name="id" value={product.id} />
+            <div className={styles.stack}>
+              <p className={`${styles.muted} ${styles.small}`}>
+                Removes it from the shop and from this list.
+              </p>
+              <ConfirmButton
+                label="Delete product"
+                title={`Delete ${product.title}?`}
+                confirm="Delete this product"
+              >
+                <p>
+                  It comes off the shop and out of the products list straight away. You can bring it
+                  back from the change log.
+                </p>
+              </ConfirmButton>
+            </div>
+          </StaffForm>
+        </div>
       </aside>
     </div>
   );

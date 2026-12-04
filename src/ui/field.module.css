@@ -87,3 +87,30 @@
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: 0;
 }
+
+:global([data-staff]) .field[data-required] > .label::after {
+  content: ' (required)';
+  color: var(--color-ink-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+:global([data-staff]) .input[data-invalid] {
+  border-color: var(--color-error);
+}
+
+.error {
+  animation: error-in var(--motion-fast) var(--motion-ease) both;
+}
+
+@keyframes error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error {
+    animation: none;
+  }
+}

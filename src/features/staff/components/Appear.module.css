@@ -1,0 +1,16 @@
+.appear[data-fresh] {
+  animation: appear var(--motion-medium) var(--motion-ease) both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appear[data-fresh] {
+    animation: none;
+  }
+}

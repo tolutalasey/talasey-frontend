@@ -1,6 +1,6 @@
 import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextField } from '@/ui/TextField/TextField';
-import { FilePicker, staffStyles as styles, TrashIcon } from '@/features/staff';
+import { Appear, FilePicker, staffStyles as styles, TrashIcon } from '@/features/staff';
 import type { AdminProduct } from '../types';
 import gallery from './ProductPhotos.module.css';
 
@@ -28,7 +28,7 @@ function PhotoCard({
 }) {
   const tags = tagsOf(photo);
   return (
-    <div className={gallery.card} data-lead={index === 0 || undefined}>
+    <Appear id={photo.url} className={`${gallery.card} ${index === 0 ? gallery.lead : ''}`}>
       <div className={gallery.frame}>
         {/* eslint-disable-next-line @next/next/no-img-element -- staff thumbnails, never on the shop */}
         <img src={photo.url} alt="" loading={index < SHOWN_AT_FIRST ? 'eager' : 'lazy'} />
@@ -56,7 +56,7 @@ function PhotoCard({
           />
         )}
       </div>
-    </div>
+    </Appear>
   );
 }
 

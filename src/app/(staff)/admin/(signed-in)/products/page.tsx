@@ -6,9 +6,10 @@ import {
   Notice,
   PageHeader,
   requireStaff,
+  SaveButton,
+  StaffForm,
   staffApi,
 } from '@/features/staff';
-import { Button } from '@/ui/Button/Button';
 import { TextField } from '@/ui/TextField/TextField';
 
 export const metadata: Metadata = { title: 'Products' };
@@ -40,10 +41,10 @@ export default async function Products({ searchParams }: Props) {
         description="Everything on the shop. Hidden products stay off the shop until you show them."
         actions={
           <CreateMenu label="Add product">
-            <form action={createProduct}>
+            <StaffForm id="new-product" action={createProduct}>
               <TextField label="Product name" name="title" isRequired autoFocus />
-              <Button type="submit">Create and edit</Button>
-            </form>
+              <SaveButton form="new-product" label="Create and edit" busyLabel="Creating…" />
+            </StaffForm>
           </CreateMenu>
         }
       />

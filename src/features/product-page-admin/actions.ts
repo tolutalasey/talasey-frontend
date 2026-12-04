@@ -3,7 +3,7 @@
 import { problemOf, savedText, storeProduct } from '@/features/admin';
 import { dataFromForm, liveEntries, type Field } from '@/features/content-editor';
 import { redirect } from 'next/navigation';
-import { done, failed, staffApi, text } from '@/features/staff';
+import { failed, refused, saved, staffApi, text, type FormResult } from '@/features/staff';
 import { builtInProductWords } from '@/features/product';
 import { EXTRAS, HOME, savedDocument } from './loaders.server';
 import { WORDS_PREFIX } from './types';
@@ -78,12 +78,14 @@ async function saveFeatured(api: Api, form: FormData, handle: string): Promise<s
       : ' It is no longer featured on the homepage.';
 }
 
-export async function saveProductPage(form: FormData) {
-  const { page, input } = await storeProduct(form);
+export async function saveProductPage(_: FormResult | null, form: FormData): Promise<FormResult> {
+  const stored = await storeProduct(form);
+  if (!stored.ok) return refused(stored.problems, stored.fields);
+  const { page, input } = stored;
   const api = await staffApi();
   const problem = await saveWords(api, form, input.handle);
-  if (problem) failed(page, problem);
-  done(page, `${savedText(input)}${await saveFeatured(api, form, input.handle)}`);
+  if (problem) return refused(problem);
+  return saved(`${savedText(input)}${await saveFeatured(api, form, input.handle)}`, [page]);
 }
 
 const OLD_WORDS_PAGE = '/admin/catalogue/';

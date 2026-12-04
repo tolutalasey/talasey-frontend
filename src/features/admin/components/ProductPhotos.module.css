@@ -47,7 +47,7 @@
   box-shadow: 0 6px 18px rgb(43 18 40 / 8%);
 }
 
-.card[data-lead] {
+.lead {
   grid-row: span 2;
   grid-column: span 2;
 }
@@ -176,7 +176,7 @@
 }
 
 @media (max-width: 40rem) {
-  .card[data-lead] {
+  .lead {
     grid-column: auto;
     grid-row: auto;
   }
