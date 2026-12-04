@@ -1,7 +1,7 @@
 import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextAreaField } from '@/ui/TextAreaField/TextAreaField';
 import { TextField } from '@/ui/TextField/TextField';
-import { staffStyles as styles } from '@/features/staff';
+import { staffStyles as styles } from '@/features/staff/client';
 import { FormCheckbox } from './FormCheckbox';
 import { ItemsOutline } from './ItemsOutline';
 import {
