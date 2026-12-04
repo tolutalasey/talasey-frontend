@@ -56,6 +56,24 @@ describe('dataFromForm', () => {
     });
   });
 
+  it('puts rows in the order the editor set and drops removed ones', () => {
+    const posted = form([
+      ['data.faqs.0.__row', ''],
+      ['data.faqs.0.__order', '1'],
+      ['data.faqs.0.question', 'First written'],
+      ['data.faqs.1.__row', ''],
+      ['data.faqs.1.__order', '0'],
+      ['data.faqs.1.question', 'Moved to the top'],
+      ['data.faqs.2.__row', ''],
+      ['data.faqs.2.__remove', 'on'],
+      ['data.faqs.2.question', 'Removed'],
+    ]);
+    expect(dataFromForm(fields, posted).faqs).toEqual([
+      { question: 'Moved to the top' },
+      { question: 'First written' },
+    ]);
+  });
+
   it('leaves out what was left blank, so publishing can say what is missing', () => {
     expect(dataFromForm(fields, form([['data.title', ' ']]))).toEqual({ placeholder: false });
   });

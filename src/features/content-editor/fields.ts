@@ -59,7 +59,8 @@ const isEmpty = (value: unknown): boolean =>
   (typeof value === 'object' && value !== null && Object.values(value).every(isEmpty));
 
 // Turns the posted form back into the document's data. Empty fields are left out, so the
-// publishing checks can say what is missing; empty item rows are dropped.
+// publishing checks can say what is missing; empty and removed item rows are dropped, and rows
+// come back in the order the editor put them.
 export function dataFromForm(
   fields: Field[],
   form: FormData,
@@ -99,12 +100,15 @@ function valueOf(field: Field, form: FormData, uploaded: Uploaded, path: string)
     case 'group':
       return dataFromForm(field.fields, form, uploaded, path);
     case 'items': {
-      const rows: Data[] = [];
+      const rows: { at: number; row: Data }[] = [];
       for (let index = 0; form.has(`${path}.${index}.__row`); index++) {
-        const row = dataFromForm(field.fields, form, uploaded, `${path}.${index}`);
-        if (!isEmpty(row)) rows.push(row);
+        const at = `${path}.${index}`;
+        if (form.get(`${at}.__remove`) === 'on') continue;
+        const row = dataFromForm(field.fields, form, uploaded, at);
+        const order = Number(textOf(form, `${at}.__order`) || index);
+        if (!isEmpty(row)) rows.push({ at: Number.isFinite(order) ? order : index, row });
       }
-      return rows;
+      return rows.sort((a, b) => a.at - b.at).map(({ row }) => row);
     }
     case 'image': {
       if (form.get(`${path}.remove`) === 'on') return undefined;

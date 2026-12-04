@@ -202,7 +202,10 @@ export function LivePreview({ documentId, livePath, src, formId }: Props) {
       const row = field?.closest<HTMLElement>('[data-row]');
       const list = row?.parentElement?.closest<HTMLElement>('[data-field]');
       if (!row || !list) return label;
-      const number = [...list.querySelectorAll(':scope > fieldset > [data-row]')].indexOf(row) + 1;
+      const rows = [...list.querySelectorAll('[data-row]')].filter(
+        (each) => each.parentElement?.closest('[data-field]') === list,
+      );
+      const number = rows.indexOf(row) + 1;
       return `${list.dataset.label} ${number} · ${label}`;
     };
     const move = (event: MouseEvent) =>

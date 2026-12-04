@@ -3,6 +3,7 @@ import { TextAreaField } from '@/ui/TextAreaField/TextAreaField';
 import { TextField } from '@/ui/TextField/TextField';
 import { staffStyles as styles } from '@/features/staff';
 import { FormCheckbox } from './FormCheckbox';
+import { ItemsOutline } from './ItemsOutline';
 import {
   EXTRA_PICKS,
   EXTRA_ROWS,
@@ -185,6 +186,9 @@ function FieldInput({ field, value, path, products }: FieldInputProps) {
         </fieldset>
       );
     case 'items': {
+      if (field.fields.some((child) => child.kind === 'items')) {
+        return <ItemsOutline field={field} value={value} path={path} products={products} />;
+      }
       const rows = Array.isArray(value) ? (value as Data[]) : [];
       return (
         <fieldset className={styles.fieldSet}>
