@@ -3,6 +3,7 @@ import { Assistant } from '@/features/assistant';
 import { CurrentBag } from '@/features/checkout';
 import { BagLink, SiteChrome } from '@/features/layout';
 import { EditThisPage } from '@/features/live-preview';
+import { AppToasts } from '@/ui/Toast/app-toasts';
 
 // The shop's header and footer, with the bag count streamed in from the visitor's basket.
 export function ShopChrome({ children }: { children: ReactNode }) {
@@ -17,6 +18,7 @@ export function ShopChrome({ children }: { children: ReactNode }) {
       {children}
       <EditThisPage />
       <Assistant />
+      <AppToasts />
     </SiteChrome>
   );
 }

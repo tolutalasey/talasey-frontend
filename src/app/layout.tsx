@@ -2,8 +2,9 @@ import '@/tokens/tokens.css';
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { site } from '@/lib/site';
+import { NavigationMemory } from '@/ui/PageRecovery/PageRecovery';
 
 // Self-hosted from src/tokens, Latin subset: Gilda Display for headings until the brand's
 // The Seasons is licensed for the web, Hanken Grotesk for text.
@@ -40,7 +41,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${gilda.variable} ${hanken.variable}`}
       suppressHydrationWarning
     >
-      <body>{children}</body>
+      <body>
+        <Suspense fallback={null}>
+          <NavigationMemory />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }

@@ -17,7 +17,6 @@ import {
   staffStyles as styles,
   type FormAction,
 } from '@/features/staff';
-import { productRules } from '../product-rules';
 import { deleteProduct, saveProduct } from '../actions';
 import { NEW_OPTION_ROWS, photoShowsChoices, photoShowsValue } from '../product-form';
 import {
@@ -30,6 +29,7 @@ import {
   type ColourSet,
 } from '../types';
 import type { ReactNode } from 'react';
+import { ProductForm } from './ProductForm';
 import { ProductPhotos } from './ProductPhotos';
 import { ProductReadiness, type ActivityLine } from './ProductReadiness';
 import { VisibilitySwitch } from './VisibilitySwitch';
@@ -71,14 +71,7 @@ export function ProductEditor({
 
   return (
     <div className={styles.editor}>
-      <StaffForm
-        id={FORM}
-        action={action}
-        rules={productRules}
-        className={styles.editorMain}
-        summary={false}
-        quiet
-      >
+      <ProductForm id={FORM} action={action} className={styles.editorMain}>
         <input type="hidden" name="id" value={product.id} />
 
         {product.problems.length > 0 && (
@@ -310,7 +303,7 @@ export function ProductEditor({
             <SaveButton form={FORM} label="Save product" editsExisting />
           </SaveBar>
         )}
-      </StaffForm>
+      </ProductForm>
 
       <aside className={styles.aside} aria-label="About this product">
         <ProductReadiness
