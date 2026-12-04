@@ -31,17 +31,15 @@ export default async function EditProduct({ params, searchParams }: Props) {
   const page = await getProductPageExtras(product);
   const description = typeof page.words.description === 'string' ? page.words.description : null;
   return (
-    <>
-      <Notice message={message} error={error} />
-      <ProductStudio
-        product={{ ...product, description }}
-        categories={categories}
-        colourSets={colourSets}
-        action={saveProductPage}
-        sellingFields={<ProductSellingFields page={page} />}
-        pageSections={<ProductPageSections page={page} />}
-        asideSections={<ProductPageAside page={page} form="product-form" />}
-      />
-    </>
+    <ProductStudio
+      notice={<Notice message={message} error={error} />}
+      product={{ ...product, description }}
+      categories={categories}
+      colourSets={colourSets}
+      action={saveProductPage}
+      sellingFields={<ProductSellingFields page={page} />}
+      pageSections={<ProductPageSections page={page} />}
+      asideSections={<ProductPageAside page={page} form="product-form" />}
+    />
   );
 }

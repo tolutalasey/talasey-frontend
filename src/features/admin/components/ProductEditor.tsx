@@ -9,7 +9,6 @@ import { RulerIcon } from '@/ui/icons';
 import {
   ExternalIcon,
   HistoryIcon,
-  ImageIcon,
   money,
   poundsText,
   SaveBar,
@@ -28,6 +27,7 @@ import {
   type ColourSet,
 } from '../types';
 import type { ReactNode } from 'react';
+import { ProductPhotos } from './ProductPhotos';
 import { VisibilitySwitch } from './VisibilitySwitch';
 
 interface Props {
@@ -39,8 +39,8 @@ interface Props {
   pageSections?: ReactNode;
   sellingFields?: ReactNode;
   asideSections?: ReactNode;
-  // One column, for the narrow panel beside the product's page preview.
-  compact?: boolean;
+  // Off when the page's own header carries the save button.
+  saveBar?: boolean;
 }
 
 const FORM = 'product-form';
@@ -54,7 +54,7 @@ export function ProductEditor({
   pageSections,
   sellingFields,
   asideSections,
-  compact = false,
+  saveBar = true,
 }: Props) {
   const optionNames = product.options.map((option) => option.title);
   const showsChoices = photoShowsChoices(product.options);
@@ -64,7 +64,7 @@ export function ProductEditor({
   const stock = product.variants.reduce((sum, variant) => sum + variant.stockQuantity, 0);
 
   return (
-    <div className={compact ? `${styles.editor} ${styles.editorCompact}` : styles.editor}>
+    <div className={styles.editor}>
       <form id={FORM} action={action} encType="multipart/form-data" className={styles.editorMain}>
         <input type="hidden" name="id" value={product.id} />
 
@@ -80,6 +80,12 @@ export function ProductEditor({
             </div>
           </section>
         )}
+
+        <ProductPhotos
+          images={product.images}
+          showsChoices={showsChoices}
+          showsValue={photoShowsValue}
+        />
 
         <section className={styles.panel} aria-labelledby="details" data-tab="details">
           <h2 id="details">Details</h2>
@@ -204,65 +210,6 @@ export function ProductEditor({
           </div>
         </section>
 
-        <section className={styles.panel} aria-labelledby="photos" data-tab="photos">
-          <h2 id="photos">Photos</h2>
-          <p>
-            The first photo leads on the shop. Describe each one for people who can&rsquo;t see it.
-            Set what a photo shows, such as a colour, and the shop swaps to it when a customer picks
-            that option.
-          </p>
-          <div className={styles.photos}>
-            {product.images.map((image, index) => (
-              <div key={image.url} className={styles.photo}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- staff thumbnails, never on the shop */}
-                <img src={image.url} alt="" />
-                {(image.size || image.finish || image.colour) && (
-                  <small>
-                    {[image.size, image.colour ?? image.finish].filter(Boolean).join(' · ')}
-                  </small>
-                )}
-                <TextField
-                  label={
-                    index === 0 ? 'Main photo: what it shows' : `Photo ${index + 1}: what it shows`
-                  }
-                  name={`image.${index}.alt`}
-                  defaultValue={image.alt}
-                />
-                {showsChoices.length > 0 && (
-                  <SelectField
-                    label="Shows"
-                    name={`image.${index}.shows`}
-                    options={showsChoices}
-                    defaultValue={photoShowsValue(image.shows)}
-                    emptyLabel="Every option"
-                  />
-                )}
-                <Checkbox name={`image.${index}.remove`}>Remove when I save</Checkbox>
-              </div>
-            ))}
-            <div className={styles.drop}>
-              <ImageIcon />
-              <label htmlFor="newPhoto">Add a photo</label>
-              <span>JPEG, PNG or WebP, up to 10 MB</span>
-              <input
-                id="newPhoto"
-                name="newPhoto"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-              />
-              <TextField label="What it shows" name="newPhotoAlt" />
-              {showsChoices.length > 0 && (
-                <SelectField
-                  label="Shows"
-                  name="newPhotoShows"
-                  options={showsChoices}
-                  emptyLabel="Every option"
-                />
-              )}
-            </div>
-          </div>
-        </section>
-
         <section className={styles.panel} aria-labelledby="page" data-tab="selling">
           <h2 id="page">How it sells</h2>
           <p>
@@ -337,7 +284,7 @@ export function ProductEditor({
 
         {pageSections}
 
-        {!compact && (
+        {saveBar && (
           <SaveBar>
             <NextLink
               href={`/products/${product.handle}/`}

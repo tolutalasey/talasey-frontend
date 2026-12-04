@@ -1,5 +1,5 @@
-import { StudioSkeleton } from '@/features/staff';
+import { EditorFormSkeleton } from '@/features/staff';
 
 export default function Loading() {
-  return <StudioSkeleton />;
+  return <EditorFormSkeleton />;
 }

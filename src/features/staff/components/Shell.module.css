@@ -708,7 +708,7 @@
 
 /* A page editor has its own header, so it takes the top bar's place and fills the screen */
 @media (min-width: 64rem) {
-  .body:has([data-studio]) > .bar {
+  .body:has([data-studio], [data-own-header]) > .bar {
     display: none;
   }
 
