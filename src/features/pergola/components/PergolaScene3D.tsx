@@ -1,15 +1,24 @@
 'use client';
 
-import { OrbitControls } from '@react-three/drei';
-import { Canvas, useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
+import { ContactShadows, Environment, Lightformer, Line, OrbitControls } from '@react-three/drei';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import {
+  AdditiveBlending,
+  CanvasTexture,
+  DoubleSide,
+  RepeatWrapping,
+  SRGBColorSpace,
+  type LineBasicMaterial,
+  type MeshBasicMaterial,
+} from 'three';
 import { PANELS, type Slat } from '../rules';
 
 export type CameraView = 'corner' | 'front' | 'top';
+type SideId = 'back' | 'left' | 'right' | 'front';
 
 export interface SceneSide {
-  id: 'back' | 'left' | 'right' | 'front';
+  id: SideId;
   look: 'screen' | 'panels' | 'solid' | 'glass' | 'doors' | null;
   slats: Slat[];
 }
@@ -27,13 +36,17 @@ export interface SceneProps {
   viewKey: number;
   photoMode: boolean;
   onCanvas: (canvas: HTMLCanvasElement) => void;
+  studio?: boolean;
+  highlight?: SideId | null;
 }
 
-const FRAME = '#33373A';
-const POST = 0.12;
-const HEIGHT = 2.5;
-const BEAM = 0.2;
-const LIGHT = '#FFD58A';
+const ALUMINIUM = '#6A6D73';
+const POST = 0.14;
+const HEIGHT = 2.42;
+const BEAM = 0.24;
+const LIGHT = '#FFCB85';
+const PURPLE = '#7C3AED';
+const RAIL = 0.06;
 
 export const lookOf = (name: string, kind: string): SceneSide['look'] => {
   if (kind === PANELS) return 'panels';
@@ -44,32 +57,61 @@ export const lookOf = (name: string, kind: string): SceneSide['look'] => {
   return 'solid';
 };
 
-function Box({
+type Vec = [number, number, number];
+
+function Metal({
+  size,
+  position,
+  rotation,
+  colour = ALUMINIUM,
+}: {
+  size: Vec;
+  position: Vec;
+  rotation?: Vec;
+  colour?: string;
+}) {
+  return (
+    <mesh position={position} rotation={rotation} castShadow receiveShadow>
+      <boxGeometry args={size} />
+      <meshStandardMaterial color={colour} roughness={0.5} metalness={0.15} envMapIntensity={1} />
+    </mesh>
+  );
+}
+
+function Sheet({
   size,
   position,
   colour,
-  opacity = 1,
-  rough = 0.6,
+  opacity,
 }: {
-  size: [number, number, number];
-  position: [number, number, number];
+  size: Vec;
+  position: Vec;
   colour: string;
-  opacity?: number;
-  rough?: number;
+  opacity: number;
 }) {
   return (
-    <mesh position={position} castShadow receiveShadow>
+    <mesh position={position} receiveShadow castShadow={opacity > 0.6}>
       <boxGeometry args={size} />
       <meshStandardMaterial
         color={colour}
-        roughness={rough}
-        metalness={0.2}
+        roughness={0.9}
         transparent={opacity < 1}
         opacity={opacity}
+        side={DoubleSide}
+        depthWrite={opacity >= 1}
       />
     </mesh>
   );
 }
+
+const postSpots = (width: number, depth: number, wallMounted: boolean) => {
+  const xs =
+    width > 4.5
+      ? [-width / 2 + POST / 2, 0, width / 2 - POST / 2]
+      : [-width / 2 + POST / 2, width / 2 - POST / 2];
+  const zs = wallMounted ? [depth / 2 - POST / 2] : [-depth / 2 + POST / 2, depth / 2 - POST / 2];
+  return xs.flatMap((x) => zs.map((z) => [x, z] as const));
+};
 
 function Frame({
   width,
@@ -80,38 +122,27 @@ function Frame({
   depth: number;
   wallMounted: boolean;
 }) {
-  const xs =
-    width > 4.5
-      ? [-width / 2 + POST / 2, 0, width / 2 - POST / 2]
-      : [-width / 2 + POST / 2, width / 2 - POST / 2];
-  const zs = wallMounted ? [depth / 2 - POST / 2] : [-depth / 2 + POST / 2, depth / 2 - POST / 2];
   const top = HEIGHT + BEAM / 2;
   return (
     <group>
-      {xs.flatMap((x) =>
-        zs.map((z) => (
-          <Box
-            key={`${x}:${z}`}
-            size={[POST, HEIGHT, POST]}
-            position={[x, HEIGHT / 2, z]}
-            colour={FRAME}
-          />
-        )),
-      )}
+      {postSpots(width, depth, wallMounted).map(([x, z]) => (
+        <group key={`${x}:${z}`}>
+          <Metal size={[POST, HEIGHT + BEAM, POST]} position={[x, (HEIGHT + BEAM) / 2, z]} />
+          <Metal size={[POST + 0.1, 0.025, POST + 0.1]} position={[x, 0.0125, z]} />
+        </group>
+      ))}
       {[-1, 1].map((s) => (
-        <Box
+        <Metal
           key={`x${s}`}
           size={[width, BEAM, POST]}
           position={[0, top, s * (depth / 2 - POST / 2)]}
-          colour={FRAME}
         />
       ))}
       {[-1, 1].map((s) => (
-        <Box
+        <Metal
           key={`z${s}`}
           size={[POST, BEAM, depth]}
           position={[s * (width / 2 - POST / 2), top, 0]}
-          colour={FRAME}
         />
       ))}
     </group>
@@ -119,119 +150,211 @@ function Frame({
 }
 
 function Roof({ width, depth, angle }: { width: number; depth: number; angle: number }) {
-  const gap = 0.2;
-  const count = Math.floor((width - POST * 2) / gap);
+  const gap = 0.16;
+  const span = width - POST * 2;
+  const count = Math.floor(span / gap);
   return (
     <group>
       {Array.from({ length: count }, (_, i) => (
-        <mesh
+        <Metal
           key={i}
-          position={[-width / 2 + POST + gap / 2 + i * gap, HEIGHT + BEAM / 2, 0]}
+          size={[0.15, 0.025, depth - POST * 2]}
+          position={[-span / 2 + gap / 2 + i * gap, HEIGHT + BEAM * 0.55, 0]}
           rotation={[0, 0, (angle * Math.PI) / 180]}
-          castShadow
-          receiveShadow
-        >
-          <boxGeometry args={[0.19, 0.02, depth - POST * 2]} />
-          <meshStandardMaterial color={FRAME} roughness={0.5} metalness={0.2} />
-        </mesh>
+          colour="#5F6268"
+        />
       ))}
+    </group>
+  );
+}
+
+// Where a side sits: its length, which way it runs and how far out from the middle it is.
+const sidePlace = (id: SideId, width: number, depth: number) => {
+  const across = id === 'back' || id === 'front';
+  const sign = id === 'back' || id === 'left' ? -1 : 1;
+  const length = (across ? width : depth) - POST * 2;
+  const out = across ? depth / 2 - POST / 2 : width / 2 - POST / 2;
+  const at = (t: number, y: number, push = 0): Vec =>
+    across ? [t, y, sign * (out + push)] : [sign * (out + push), y, t];
+  const box = (l: number, h: number, thick: number): Vec =>
+    across ? [l, h, thick] : [thick, h, l];
+  return { length, at, box };
+};
+
+function Panels({ side, width, depth }: { side: SceneSide; width: number; depth: number }) {
+  const { length, at, box } = sidePlace(side.id, width, depth);
+  const count = side.slats.length || 3;
+  const bay = length / count;
+  const bottom = 0.08;
+  const top = HEIGHT - 0.02;
+  const tall = top - bottom;
+  return (
+    <group>
+      <Metal size={box(length, RAIL, 0.05)} position={at(0, top - RAIL / 2)} />
+      <Metal size={box(length, RAIL, 0.05)} position={at(0, bottom + RAIL / 2)} />
+      {Array.from({ length: count - 1 }, (_, m) => (
+        <Metal
+          key={`m${m}`}
+          size={box(RAIL, tall, 0.06)}
+          position={at(-length / 2 + bay * (m + 1), bottom + tall / 2)}
+        />
+      ))}
+      {(side.slats.length ? side.slats : Array<Slat>(count).fill('horizontal')).map((slat, m) => {
+        const centre = -length / 2 + bay * (m + 0.5);
+        const inner = bay - RAIL;
+        if (slat === 'horizontal') {
+          const rows = Math.floor((tall - RAIL * 2) / 0.1);
+          return Array.from({ length: rows }, (_, k) => (
+            <Metal
+              key={`${m}-${k}`}
+              size={box(inner, 0.075, 0.025)}
+              position={at(centre, bottom + RAIL + 0.05 + k * 0.1)}
+            />
+          ));
+        }
+        const columns = Math.floor(inner / 0.085);
+        return Array.from({ length: columns }, (_, k) => (
+          <Metal
+            key={`${m}-${k}`}
+            size={box(0.055, tall - RAIL * 2, 0.025)}
+            position={at(centre - inner / 2 + 0.0425 + k * 0.085, bottom + tall / 2)}
+          />
+        ));
+      })}
+    </group>
+  );
+}
+
+function WindScreen({ side, width, depth }: { side: SceneSide; width: number; depth: number }) {
+  const { length, at, box } = sidePlace(side.id, width, depth);
+  const drop = HEIGHT - 0.14;
+  return (
+    <group>
+      <Metal size={box(length, 0.13, 0.13)} position={at(0, HEIGHT - 0.065)} />
+      {[-1, 1].map((s) => (
+        <Metal
+          key={s}
+          size={box(0.04, drop, 0.05)}
+          position={at((s * (length - 0.04)) / 2, drop / 2)}
+        />
+      ))}
+      <Metal size={box(length - 0.08, 0.05, 0.045)} position={at(0, 0.06)} />
+      <Sheet
+        size={box(length - 0.08, drop - 0.08, 0.004)}
+        position={at(0, 0.08 + (drop - 0.08) / 2)}
+        colour="#565A62"
+        opacity={0.5}
+      />
     </group>
   );
 }
 
 function SideFill({ side, width, depth }: { side: SceneSide; width: number; depth: number }) {
   if (!side.look) return null;
-  const along = side.id === 'back' || side.id === 'front' ? width : depth;
-  const inner = along - POST * 2;
-  const offset = side.id === 'back' || side.id === 'left' ? -1 : 1;
-  const across = side.id === 'back' || side.id === 'front';
-  const place = (
-    t: number,
-    y: number,
-    thickness = 0.03,
-  ): {
-    position: [number, number, number];
-    size: (l: number, h: number) => [number, number, number];
-  } => ({
-    position: across
-      ? [t, y, offset * (depth / 2 - POST / 2)]
-      : [offset * (width / 2 - POST / 2), y, t],
-    size: (l, h) => (across ? [l, h, thickness] : [thickness, h, l]),
-  });
-
-  if (side.look === 'panels') {
-    const n = side.slats.length || 3;
-    const panel = inner / n;
-    return (
-      <group>
-        {side.slats.map((slat, m) => {
-          const centre = -inner / 2 + panel * (m + 0.5);
-          const slats = slat === 'horizontal' ? 16 : 8;
-          return Array.from({ length: slats }, (_, k) => {
-            if (slat === 'horizontal') {
-              const spot = place(centre, 0.15 + (k * (HEIGHT - 0.3)) / slats, 0.04);
-              return (
-                <Box
-                  key={`${m}-${k}`}
-                  size={spot.size(panel - 0.04, 0.09)}
-                  position={spot.position}
-                  colour="#4B5155"
-                />
-              );
-            }
-            const spot = place(centre - panel / 2 + (panel * (k + 0.5)) / slats, HEIGHT / 2, 0.04);
-            return (
-              <Box
-                key={`${m}-${k}`}
-                size={spot.size(panel / slats - 0.03, HEIGHT - 0.1)}
-                position={spot.position}
-                colour="#4B5155"
-              />
-            );
-          });
-        })}
-      </group>
-    );
-  }
-  const spot = place(0, HEIGHT / 2);
+  if (side.look === 'panels') return <Panels side={side} width={width} depth={depth} />;
+  if (side.look === 'screen') return <WindScreen side={side} width={width} depth={depth} />;
+  const { length, at, box } = sidePlace(side.id, width, depth);
   const looks = {
-    screen: { colour: '#5E6360', opacity: 0.55 },
     glass: { colour: '#BFDDE8', opacity: 0.35 },
     doors: { colour: '#94663F', opacity: 1 },
     solid: { colour: '#4A514D', opacity: 1 },
   } as const;
   const { colour, opacity } = looks[side.look];
   return (
-    <Box
-      size={spot.size(inner, HEIGHT - 0.05)}
-      position={spot.position}
+    <Sheet
+      size={box(length, HEIGHT - 0.05, 0.03)}
+      position={at(0, HEIGHT / 2)}
       colour={colour}
       opacity={opacity}
-      rough={1}
     />
   );
 }
 
+// A purple outline round the side being chosen, fading in and out.
+function Highlight({ id, width, depth }: { id: SideId; width: number; depth: number }) {
+  const { length, at, box } = sidePlace(id, width, depth);
+  const line = useRef<{ material: LineBasicMaterial } | null>(null);
+  const fill = useRef<MeshBasicMaterial>(null);
+  const half = length / 2 + POST / 2;
+  const points = [
+    at(-half, 0.02, 0.1),
+    at(half, 0.02, 0.1),
+    at(half, HEIGHT + BEAM, 0.1),
+    at(-half, HEIGHT + BEAM, 0.1),
+    at(-half, 0.02, 0.1),
+  ];
+  useFrame(({ clock }) => {
+    const wave = (Math.cos((clock.elapsedTime * Math.PI * 2) / 1.4) + 1) / 2;
+    if (line.current) line.current.material.opacity = 0.35 + 0.65 * wave;
+    if (fill.current) fill.current.opacity = 0.03 + 0.12 * wave;
+  });
+  return (
+    <group renderOrder={10}>
+      <Line
+        ref={line as never}
+        points={points}
+        color={PURPLE}
+        lineWidth={6}
+        transparent
+        depthTest={false}
+      />
+      <mesh position={at(0, (HEIGHT + BEAM) / 2, 0.1)} renderOrder={9}>
+        <boxGeometry args={box(length + POST, HEIGHT + BEAM, 0.001)} />
+        <meshBasicMaterial
+          ref={fill}
+          color={PURPLE}
+          transparent
+          opacity={0.1}
+          depthTest={false}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+function Glow({ soft }: { soft: boolean }) {
+  return soft ? (
+    <meshBasicMaterial
+      color="#FFA94D"
+      transparent
+      opacity={0.3}
+      blending={AdditiveBlending}
+      depthWrite={false}
+      toneMapped={false}
+    />
+  ) : (
+    <meshBasicMaterial color={LIGHT} toneMapped={false} />
+  );
+}
+
 function Lights({ width, depth, evening }: { width: number; depth: number; evening: boolean }) {
-  const strip = { color: LIGHT, emissive: LIGHT, emissiveIntensity: evening ? 4 : 0.8 };
-  const y = HEIGHT - 0.02;
+  const y = HEIGHT - 0.012;
   return (
     <group>
-      {[-1, 1].map((s) => (
-        <mesh key={`x${s}`} position={[0, y, s * (depth / 2 - POST)]}>
-          <boxGeometry args={[width - POST * 2, 0.02, 0.03]} />
-          <meshStandardMaterial {...strip} />
-        </mesh>
-      ))}
-      {[-1, 1].map((s) => (
-        <mesh key={`z${s}`} position={[s * (width / 2 - POST), y, 0]}>
-          <boxGeometry args={[0.03, 0.02, depth - POST * 2]} />
-          <meshStandardMaterial {...strip} />
-        </mesh>
-      ))}
-      {evening && (
-        <pointLight position={[0, HEIGHT - 0.3, 0]} intensity={6} distance={7} color={LIGHT} />
+      {[-1, 1].flatMap((s) =>
+        [0.025, 0.09].map((thick) => (
+          <mesh key={`x${s}${thick}`} position={[0, y, s * (depth / 2 - POST - 0.01)]}>
+            <boxGeometry args={[width - POST * 2, thick * 0.7, thick]} />
+            <Glow soft={thick > 0.05} />
+          </mesh>
+        )),
       )}
+      {[-1, 1].flatMap((s) =>
+        [0.025, 0.09].map((thick) => (
+          <mesh key={`z${s}${thick}`} position={[s * (width / 2 - POST - 0.01), y, 0]}>
+            <boxGeometry args={[thick, thick * 0.7, depth - POST * 2]} />
+            <Glow soft={thick > 0.05} />
+          </mesh>
+        )),
+      )}
+      <pointLight
+        position={[0, HEIGHT - 0.15, 0]}
+        intensity={evening ? 6 : 1.2}
+        distance={evening ? 7 : 3.5}
+        decay={2}
+        color={LIGHT}
+      />
     </group>
   );
 }
@@ -255,7 +378,7 @@ function Heaters({
           key={i}
           position={[
             -width / 2 + (width * (i + 0.5)) / shown,
-            HEIGHT - 0.15,
+            HEIGHT - 0.12,
             -depth / 2 + POST + 0.06,
           ]}
         >
@@ -301,17 +424,7 @@ function paving() {
   return texture;
 }
 
-function Ground({
-  width,
-  depth,
-  evening,
-  garden,
-}: {
-  width: number;
-  depth: number;
-  evening: boolean;
-  garden: boolean;
-}) {
+function Garden({ width, depth, evening }: { width: number; depth: number; evening: boolean }) {
   const w = width + 1.6;
   const d = depth + 1.6;
   const texture = useMemo(() => {
@@ -325,53 +438,104 @@ function Ground({
         <planeGeometry args={[w, d]} />
         <meshStandardMaterial map={texture} roughness={0.85} />
       </mesh>
-      {garden && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <circleGeometry args={[14, 64]} />
-          <meshStandardMaterial color={evening ? '#4E5C44' : '#A7BF8C'} roughness={1} />
-        </mesh>
-      )}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[14, 64]} />
+        <meshStandardMaterial color={evening ? '#4E5C44' : '#A7BF8C'} roughness={1} />
+      </mesh>
     </group>
+  );
+}
+
+// The studio floor: only shadows are drawn, over the backdrop behind the canvas.
+function StudioFloor({ width, depth }: { width: number; depth: number }) {
+  return (
+    <group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[40, 40]} />
+        <shadowMaterial opacity={0.035} />
+      </mesh>
+      <ContactShadows
+        position={[0, 0.002, 0]}
+        scale={Math.max(width, depth) * 2.2}
+        far={HEIGHT}
+        blur={2.6}
+        opacity={0.5}
+        resolution={512}
+        color="#2B3340"
+      />
+    </group>
+  );
+}
+
+function StudioLight() {
+  return (
+    <Environment resolution={256} frames={1}>
+      <Lightformer
+        intensity={1.6}
+        position={[0, 7, 0]}
+        rotation-x={Math.PI / 2}
+        scale={[12, 12, 1]}
+      />
+      <Lightformer
+        intensity={1.1}
+        color="#E4EBF4"
+        position={[-7, 2.5, 3]}
+        rotation-y={Math.PI / 2}
+        scale={[10, 4, 1]}
+      />
+      <Lightformer
+        intensity={0.7}
+        position={[7, 2.5, -2]}
+        rotation-y={-Math.PI / 2}
+        scale={[10, 4, 1]}
+      />
+      <Lightformer intensity={0.9} color="#C8D2DE" position={[0, 1.5, 9]} scale={[14, 5, 1]} />
+    </Environment>
   );
 }
 
 function HouseWall({ width, depth }: { width: number; depth: number }) {
   return (
-    <Box
+    <Sheet
       size={[width + 4, 3.4, 0.3]}
       position={[0, 1.7, -depth / 2 - 0.15]}
       colour="#B8846A"
-      rough={1}
+      opacity={1}
     />
   );
 }
+
+const cameraFor = (view: CameraView, width: number, depth: number, studio: boolean): Vec => {
+  if (view === 'front') return [0, 2.1, depth / 2 + 6.2];
+  if (view === 'top') return [0, width + depth + 4, 0.001];
+  return studio
+    ? [width * 0.62 + 2.9, 1.6, depth * 0.8 + 5.3]
+    : [width * 0.95 + 3.4, 4.2, depth * 0.95 + 4.6];
+};
 
 function CameraRig({
   view,
   viewKey,
   width,
   depth,
+  studio,
 }: {
   view: CameraView;
   viewKey: number;
   width: number;
   depth: number;
+  studio: boolean;
 }) {
   const { camera, controls } = useThree();
   useEffect(() => {
-    const positions: Record<CameraView, [number, number, number]> = {
-      corner: [width * 0.95 + 3.4, 4.2, depth * 0.95 + 4.6],
-      front: [0, 2.1, depth / 2 + 6.2],
-      top: [0, width + depth + 4, 0.001],
-    };
-    camera.position.set(...positions[view]);
+    camera.position.set(...cameraFor(view, width, depth, studio));
     const orbit = controls as unknown as {
       target: { set: (x: number, y: number, z: number) => void };
       update: () => void;
     } | null;
-    orbit?.target.set(0, view === 'top' ? 0 : 1, 0);
+    orbit?.target.set(0, view === 'top' ? 0 : studio ? 1.25 : 1, 0);
     orbit?.update();
-  }, [view, viewKey, width, depth, camera, controls]);
+  }, [view, viewKey, width, depth, studio, camera, controls]);
   return null;
 }
 
@@ -381,7 +545,8 @@ function CanvasHandle({ onCanvas }: { onCanvas: (canvas: HTMLCanvasElement) => v
   return null;
 }
 
-// Tolu's design: the pergola in 3D, turned and zoomed with a finger or mouse.
+// Tolu's design: the pergola in 3D, turned and zoomed with a finger or mouse. In the studio it
+// is lit and shown like the studio photos, on a plain backdrop.
 export default function PergolaScene3D(props: SceneProps) {
   const {
     width,
@@ -396,54 +561,85 @@ export default function PergolaScene3D(props: SceneProps) {
     viewKey,
     photoMode,
     onCanvas,
+    studio = false,
+    highlight = null,
   } = props;
   const sky = evening ? '#2B2F4A' : '#EEF1F2';
+  const plain = studio || photoMode;
   return (
     <Canvas
-      shadows
+      shadows="soft"
       dpr={[1, 2]}
-      camera={{ position: [width * 0.95 + 3.4, 4.2, depth * 0.95 + 4.6], fov: 40 }}
+      camera={{ position: cameraFor(view, width, depth, studio), fov: studio ? 34 : 40 }}
       gl={{ alpha: true, preserveDrawingBuffer: true, antialias: true }}
     >
-      {!photoMode && <color attach="background" args={[sky]} />}
-      {!photoMode && <fog attach="fog" args={[sky, 14, 30]} />}
-      <hemisphereLight
-        args={[
-          evening ? '#56608F' : '#FFFFFF',
-          evening ? '#1B2018' : '#B9C7A6',
-          evening ? 0.7 : 1.1,
-        ]}
-      />
-      <directionalLight
-        position={[5, 9, 6]}
-        intensity={evening ? 0.45 : 2.2}
-        color={evening ? '#9AA6D8' : '#FFF6E8'}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-9}
-        shadow-camera-right={9}
-        shadow-camera-top={9}
-        shadow-camera-bottom={-9}
-        shadow-bias={-0.0004}
-      />
-      <Ground width={width} depth={depth} evening={evening} garden={!photoMode} />
+      {!plain && <color attach="background" args={[sky]} />}
+      {!plain && <fog attach="fog" args={[sky, 14, 30]} />}
+      {studio ? (
+        <>
+          <StudioLight />
+          <hemisphereLight args={['#F2F5FA', '#B9C0C9', 1.4]} />
+          <directionalLight
+            position={[-1.5, 12, 3]}
+            intensity={1.1}
+            color="#FFFFFF"
+            castShadow
+            shadow-mapSize={[2048, 2048]}
+            shadow-camera-left={-8}
+            shadow-camera-right={8}
+            shadow-camera-top={8}
+            shadow-camera-bottom={-8}
+            shadow-bias={-0.0004}
+            shadow-radius={8}
+          />
+          <StudioFloor width={width} depth={depth} />
+        </>
+      ) : (
+        <>
+          <hemisphereLight
+            args={[
+              evening ? '#56608F' : '#FFFFFF',
+              evening ? '#1B2018' : '#B9C7A6',
+              evening ? 0.7 : 1.1,
+            ]}
+          />
+          <directionalLight
+            position={[5, 9, 6]}
+            intensity={evening ? 0.45 : 2.2}
+            color={evening ? '#9AA6D8' : '#FFF6E8'}
+            castShadow
+            shadow-mapSize={[2048, 2048]}
+            shadow-camera-left={-9}
+            shadow-camera-right={9}
+            shadow-camera-top={9}
+            shadow-camera-bottom={-9}
+            shadow-bias={-0.0004}
+          />
+          {photoMode ? (
+            <StudioFloor width={width} depth={depth} />
+          ) : (
+            <Garden width={width} depth={depth} evening={evening} />
+          )}
+        </>
+      )}
       {wallMounted && <HouseWall width={width} depth={depth} />}
       <Frame width={width} depth={depth} wallMounted={wallMounted} />
       {view !== 'top' && <Roof width={width} depth={depth} angle={louvreAngle} />}
       {sides.map((side) => (
         <SideFill key={side.id} side={side} width={width} depth={depth} />
       ))}
+      {highlight && <Highlight id={highlight} width={width} depth={depth} />}
       {led && <Lights width={width} depth={depth} evening={evening} />}
       {heaters > 0 && <Heaters count={heaters} width={width} depth={depth} evening={evening} />}
       <OrbitControls
         makeDefault
         enableDamping
-        target={[0, 1, 0]}
+        target={[0, studio ? 1.25 : 1, 0]}
         minDistance={3}
         maxDistance={22}
-        maxPolarAngle={Math.PI / 2 - 0.08}
+        maxPolarAngle={Math.PI / 2 - 0.05}
       />
-      <CameraRig view={view} viewKey={viewKey} width={width} depth={depth} />
+      <CameraRig view={view} viewKey={viewKey} width={width} depth={depth} studio={studio} />
       <CanvasHandle onCanvas={onCanvas} />
     </Canvas>
   );

@@ -37,6 +37,14 @@
 .scene {
   position: absolute;
   inset: 0;
+  background: linear-gradient(
+    180deg,
+    #9eacbe 0%,
+    #b4bfcc 45%,
+    #c9d0d9 62%,
+    #dcdfe4 82%,
+    #e4e6ea 100%
+  );
 }
 
 .sceneLoading {

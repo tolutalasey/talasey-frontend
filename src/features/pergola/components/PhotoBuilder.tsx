@@ -201,11 +201,13 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
               led={lightingIncluded(rules) || build.lighting}
               heaters={build.heaters}
               evening={false}
-              louvreAngle={35}
+              louvreAngle={6}
               view="corner"
               viewKey={0}
               photoMode={false}
               onCanvas={ignoreCanvas}
+              studio
+              highlight={step === 'styling' && !sideById(activeSide)?.onWall ? activeSide : null}
             />
           </div>
           <span className={styles.chip}>Drag to spin it round</span>
