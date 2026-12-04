@@ -92,7 +92,7 @@ export function ProductPhotos({ images, showsChoices, showsValue }: Props) {
         <label className={gallery.add} htmlFor="newPhoto">
           <ImageIcon />
           <strong>Add a photo</strong>
-          <span>JPEG, PNG or WebP, up to 10 MB</span>
+          <span>JPEG, PNG or WebP, up to 10 MB. Made smaller for the web when you save.</span>
           <input
             id="newPhoto"
             name="newPhoto"

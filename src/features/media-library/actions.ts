@@ -50,6 +50,7 @@ const backTo = (form: FormData) => {
 };
 
 function withNote(path: string, key: 'message' | 'error', note: string): never {
+  revalidatePath(path.split('?')[0] ?? path);
   redirect(`${path}${path.includes('?') ? '&' : '?'}${key}=${encodeURIComponent(note)}`);
 }
 

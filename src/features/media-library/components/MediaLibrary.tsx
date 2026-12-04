@@ -48,7 +48,9 @@ export function AddMediaMenu({ folder, back }: { folder?: MediaFolder; back: str
       <form action={addMedia} encType="multipart/form-data" className={staffStyles.stack}>
         <input type="hidden" name="back" value={back} />
         {folder && <input type="hidden" name="folderId" value={folder.id} />}
-        <label htmlFor="media-file">Photo (JPEG, PNG, WebP) or PDF, up to 25 MB</label>
+        <label htmlFor="media-file">
+          Photo (JPEG, PNG, WebP) or PDF, up to 25 MB. Photos are made smaller for the web.
+        </label>
         <input
           id="media-file"
           type="file"
