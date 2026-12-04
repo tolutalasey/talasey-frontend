@@ -131,14 +131,16 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
   const fixingLabel = FIXINGS.find((fixing) => fixing.id === build.fixing)?.label ?? '';
   const dressed = sides.filter((side) => build.sides[side.id].option).length;
 
+  const spinning = view === 'spin';
   const goTo = (next: Step) => {
     setStep(next);
+    if (spinning) return;
     if (next === 'styling') setView(activeSide);
     else setView(next === 'overview' ? 'all' : 'whole');
   };
-  const pickSide = (id: SideId) => {
+  const pickSide = (id: SideId, keepSpinning = spinning) => {
     setActiveSide(id);
-    setView(id);
+    if (!keepSpinning) setView(id);
   };
   const setSlats = (id: SideId, length: number, option: SideOption, slat: Slat) =>
     change({
@@ -155,7 +157,6 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
   const sideCaption = (side: Side) =>
     side.onWall ? 'On the wall' : (build.sides[side.id].option ?? 'Open');
 
-  const marking = step !== 'overview';
   const looks = Object.fromEntries(
     sides
       .filter((side) => !side.onWall)
@@ -208,7 +209,7 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
               photoMode={false}
               onCanvas={ignoreCanvas}
               studio
-              highlight={marking && !sideById(activeSide)?.onWall ? activeSide : null}
+              highlight={step === 'styling' && !sideById(activeSide)?.onWall ? activeSide : null}
             />
           </div>
           <span className={styles.chip}>Drag to spin it round</span>
@@ -246,13 +247,7 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
     const label = side
       ? `${side.name} side (${side.length} m) · ${sideCaption(side)}`
       : `${size?.label ?? ''} · ${fixingLabel}`;
-    const scene = layeredScene(
-      rules,
-      size,
-      build.fixing,
-      looks,
-      marking ? (side?.id ?? null) : null,
-    );
+    const scene = layeredScene(rules, size, build.fixing, looks, side?.id ?? null);
     if (scene) {
       return (
         <>
@@ -540,7 +535,7 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
                 onClick={() =>
                   option === 'whole' || option === 'all' || option === 'spin'
                     ? setView(option)
-                    : pickSide(option)
+                    : pickSide(option, false)
                 }
               >
                 {option === 'whole'
