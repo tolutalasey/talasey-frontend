@@ -712,12 +712,15 @@
     display: none;
   }
 
+  /* Fills the screen exactly: only its own panes scroll, never the window */
   .main:has([data-studio]) {
+    position: relative;
     display: flex;
     flex-direction: column;
     max-width: none;
     height: 100dvh;
     padding: 0;
+    overflow: clip;
   }
 
   .main:has([data-studio]) > :not([data-studio], :has([data-studio])) {
