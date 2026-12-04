@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { MediaDetail } from '@/features/media-library';
+import { folderChoices, libraryHref, MediaDetail, pathOf } from '@/features/media-library';
 import { NotAllowed, Notice, PageHeader, requireStaff, staffApi } from '@/features/staff';
 
 export const metadata: Metadata = { title: 'File' };
@@ -13,17 +13,24 @@ interface Props {
 export default async function MediaFilePage({ params, searchParams }: Props) {
   const [{ id }, { message, error }] = await Promise.all([params, searchParams]);
   if (!(await requireStaff('admin', 'uploads')).allowed) return <NotAllowed />;
-  const { data: file } = await (
-    await staffApi()
-  ).GET('/admin/media/{id}', {
-    params: { path: { id } },
-  });
+  const api = await staffApi();
+  const [{ data: file }, { data: folders = [] }] = await Promise.all([
+    api.GET('/admin/media/{id}', { params: { path: { id } } }),
+    api.GET('/admin/media-folders'),
+  ]);
   if (!file) notFound();
+  const folder = folders.find((each) => each.id === file.folderId);
   return (
     <>
-      <PageHeader back={{ href: '/admin/media/', label: 'Media library' }} title={file.name} />
+      <PageHeader
+        back={{
+          href: libraryHref({ folder: folder?.id }),
+          label: folder ? pathOf(folders, folder.id) : 'Media library',
+        }}
+        title={file.name}
+      />
       <Notice message={message} error={error} />
-      <MediaDetail file={file} />
+      <MediaDetail file={file} folders={folderChoices(folders)} />
     </>
   );
 }

@@ -2,43 +2,52 @@ import Form from 'next/form';
 import NextLink from 'next/link';
 import { Button } from '@/ui/Button/Button';
 import { TextField } from '@/ui/TextField/TextField';
+import { VisuallyHidden } from '@/ui/VisuallyHidden/VisuallyHidden';
 import {
-  Badge,
   CreateMenu,
-  DocumentIcon,
   EmptyState,
-  ImageIcon,
+  FolderIcon,
+  GridIcon,
+  ListIcon,
+  Pager,
+  pageOf,
   SearchIcon,
-  staffStyles as styles,
+  staffStyles,
 } from '@/features/staff';
 import { addMedia, moveOldSiteFiles } from '../actions';
-import {
-  KIND_LABEL,
-  sizeText,
-  type MediaKind,
-  type MediaSummary,
-  type OldSiteProgress,
-} from '../types';
+import { childrenOf, folderChoices, pathOf } from '../folders';
+import { LIBRARY, libraryHref, type LibraryPlace } from '../library-href';
+import type { MediaFolder, MediaKind, MediaSummary, OldSiteProgress } from '../types';
+import styles from './MediaLibrary.module.css';
+import { MediaFiles } from './MediaFiles';
+import { SelectionBar } from './SelectionBar';
 
 interface Props {
   files: MediaSummary[];
-  kind?: MediaKind;
-  search?: string;
+  folders: MediaFolder[];
+  place: LibraryPlace;
   oldSite: OldSiteProgress | null;
 }
 
-const updated = (iso: string) =>
-  new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'Europe/London',
-  }).format(new Date(iso));
+const PAGE_SIZE = 60;
 
-export function AddMediaMenu() {
+const KINDS: { value?: MediaKind; label: string }[] = [
+  { label: 'All' },
+  { value: 'photo', label: 'Photos' },
+  { value: 'document', label: 'PDFs' },
+];
+
+const VIEWS = [
+  { value: 'boxes', label: 'Show as boxes', Icon: GridIcon },
+  { value: 'list', label: 'Show as a list', Icon: ListIcon },
+] as const;
+
+export function AddMediaMenu({ folder, back }: { folder?: MediaFolder; back: string }) {
   return (
     <CreateMenu label="Add a file">
-      <form action={addMedia} encType="multipart/form-data" className={styles.stack}>
+      <form action={addMedia} encType="multipart/form-data" className={staffStyles.stack}>
+        <input type="hidden" name="back" value={back} />
+        {folder && <input type="hidden" name="folderId" value={folder.id} />}
         <label htmlFor="media-file">Photo (JPEG, PNG, WebP) or PDF, up to 25 MB</label>
         <input
           id="media-file"
@@ -48,95 +57,151 @@ export function AddMediaMenu() {
           required
         />
         <TextField label="Name" name="name" description="Leave empty to use the file's own name" />
-        <Button type="submit">Add to the library</Button>
+        <Button type="submit">{folder ? `Add to ${folder.name}` : 'Add to the library'}</Button>
       </form>
     </CreateMenu>
   );
 }
 
-export function MediaLibrary({ files, kind, search, oldSite }: Props) {
-  const href = (next?: MediaKind) => {
-    const params = new URLSearchParams({ ...(next && { kind: next }), ...(search && { search }) });
-    return `/admin/media/${params.size ? `?${params}` : ''}`;
-  };
+export function MediaLibrary({ files, folders, place, oldSite }: Props) {
+  const { folder: folderId, kind, search, view = 'boxes' } = place;
+  const searching = Boolean(search);
+  const subfolders = searching ? [] : childrenOf(folders, folderId ?? null);
+  const page = pageOf(place.page ? String(place.page) : undefined, files.length, PAGE_SIZE);
+  const shown = files.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const here = { ...place, page };
+  const paths = new Map(folders.map((folder) => [folder.id, pathOf(folders, folder.id)]));
+  const folderOf = searching
+    ? (id: string | null) => (id ? (paths.get(id) ?? 'Folder') : 'Top of the library')
+    : undefined;
+  const nothing = files.length === 0 && subfolders.length === 0;
+
   return (
     <>
-      {oldSite && (oldSite.left > 0 || oldSite.failed.length > 0) && (
+      {oldSite && !folderId && (oldSite.left > 0 || oldSite.failed.length > 0) && (
         <OldSitePanel progress={oldSite} />
       )}
-      <section className={`${styles.panel} ${styles.flush}`} aria-label="Files">
-        <div className={styles.toolbar}>
-          <nav aria-label="Show" className={styles.tabs}>
-            <NextLink href={href()} aria-current={!kind ? 'page' : undefined}>
-              All
-            </NextLink>
-            {(Object.keys(KIND_LABEL) as MediaKind[]).map((each) => (
+      <section className={`${staffStyles.panel} ${staffStyles.flush}`} aria-label="Files">
+        <div className={staffStyles.toolbar}>
+          <nav aria-label="Show" className={staffStyles.tabs}>
+            {KINDS.map(({ value, label }) => (
               <NextLink
-                key={each}
-                href={href(each)}
-                aria-current={kind === each ? 'page' : undefined}
+                key={label}
+                href={libraryHref({ ...place, page: 1, kind: value })}
+                aria-current={kind === value ? 'page' : undefined}
               >
-                {each === 'photo' ? 'Photos' : 'PDFs'}
+                {label}
               </NextLink>
             ))}
           </nav>
-          <Form action="/admin/media/" role="search" className={styles.search}>
-            {kind && <input type="hidden" name="kind" value={kind} />}
-            <SearchIcon />
-            <input
-              name="search"
-              defaultValue={search}
-              placeholder="File name"
-              aria-label="Find a file"
-            />
-          </Form>
+          <div className={styles.toolEnd}>
+            <Form action={LIBRARY} role="search" className={staffStyles.search}>
+              {kind && <input type="hidden" name="kind" value={kind} />}
+              {view === 'list' && <input type="hidden" name="view" value="list" />}
+              <SearchIcon />
+              <input
+                name="search"
+                defaultValue={search}
+                placeholder="Search every folder"
+                aria-label="Find a file"
+              />
+            </Form>
+            <nav aria-label="Show as" className={styles.views}>
+              {VIEWS.map(({ value, label, Icon }) => (
+                <NextLink
+                  key={value}
+                  href={libraryHref({ ...here, view: value })}
+                  aria-current={view === value ? 'page' : undefined}
+                  title={label}
+                >
+                  <Icon />
+                  <VisuallyHidden>{label}</VisuallyHidden>
+                </NextLink>
+              ))}
+            </nav>
+          </div>
         </div>
-        {files.length === 0 ? (
-          <EmptyState
-            icon={search ? <SearchIcon /> : <ImageIcon />}
-            title={search ? 'No files match' : 'No files yet'}
-          >
-            {search
-              ? 'Check the spelling, or search for part of the name.'
-              : 'Add one with the button at the top. Photos and PDFs uploaded on any page also land here.'}
-          </EmptyState>
+
+        {nothing ? (
+          <div className={styles.empty}>
+            <EmptyState
+              icon={searching ? <SearchIcon /> : <FolderIcon />}
+              title={searching ? 'No files match' : 'This folder is empty'}
+            >
+              {searching
+                ? 'Check the spelling, or search for part of the name.'
+                : 'Add a file with the button at the top, or tick files elsewhere and move them here.'}
+            </EmptyState>
+          </div>
         ) : (
-          <ul className={styles.list}>
-            {files.map((file) => (
-              <li key={file.id} className={styles.listRow}>
-                {file.kind === 'photo' ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- staff thumbnails, never on the shop
-                  <img src={file.url} alt="" className={styles.thumb} loading="lazy" />
-                ) : (
-                  <span className={styles.thumb}>
-                    <DocumentIcon />
+          <>
+            {subfolders.length > 0 && (
+              <div className={styles.section}>
+                <div className={styles.sectionHead}>
+                  <h2>Folders</h2>
+                  <span>{subfolders.length}</span>
+                </div>
+                <ul className={styles.folders}>
+                  {subfolders.map((each) => (
+                    <li key={each.id} className={styles.folder}>
+                      <span className={styles.folderIcon}>
+                        <FolderIcon />
+                      </span>
+                      <span className={styles.folderText}>
+                        <NextLink
+                          href={libraryHref({ folder: each.id, view })}
+                          className={styles.folderName}
+                          title={each.name}
+                        >
+                          {each.name}
+                        </NextLink>
+                        <span className={styles.folderCount}>{countText(each)}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {files.length > 0 && (
+              <div className={styles.section}>
+                <div className={styles.sectionHead}>
+                  <h2>{searching ? `Matching "${search}"` : 'Files'}</h2>
+                  <span>
+                    {files.length} {files.length === 1 ? 'file' : 'files'}
                   </span>
-                )}
-                <span className={styles.listMain}>
-                  <NextLink href={`/admin/media/${file.id}/`} className={styles.listTitle}>
-                    {file.name}
-                  </NextLink>
-                  <span className={styles.listSub}>
-                    {KIND_LABEL[file.kind]} · {sizeText(file.bytes)}
-                    {file.width && file.height ? ` · ${file.width} × ${file.height}` : ''} · Updated{' '}
-                    {updated(file.updatedAt)} by {file.updatedBy}
-                  </span>
-                </span>
-                <span className={styles.listEnd}>
-                  {file.sourceUrl && <Badge tone="neutral">From the current site</Badge>}
-                </span>
-              </li>
-            ))}
-          </ul>
+                </div>
+                <MediaFiles files={shown} view={view} folderOf={folderOf} />
+                <Pager
+                  page={page}
+                  pageSize={PAGE_SIZE}
+                  total={files.length}
+                  href={(next) => libraryHref({ ...place, page: next })}
+                />
+              </div>
+            )}
+          </>
         )}
       </section>
+      <SelectionBar
+        back={libraryHref(here)}
+        folders={folderChoices(folders)}
+        currentFolder={searching ? undefined : folderId}
+      />
     </>
   );
 }
 
+const countText = (folder: MediaFolder) =>
+  [
+    `${folder.files} ${folder.files === 1 ? 'file' : 'files'}`,
+    folder.folders > 0 && `${folder.folders} ${folder.folders === 1 ? 'folder' : 'folders'}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
 function OldSitePanel({ progress }: { progress: OldSiteProgress }) {
   return (
-    <form action={moveOldSiteFiles} className={`${styles.panel} ${styles.stack}`}>
+    <form action={moveOldSiteFiles} className={`${staffStyles.panel} ${staffStyles.stack}`}>
       <h2>Files still on the current site</h2>
       <p>
         {progress.left > 0
@@ -146,7 +211,7 @@ function OldSitePanel({ progress }: { progress: OldSiteProgress }) {
       {progress.failed.length > 0 && (
         <details>
           <summary>{progress.failed.length} could not be copied</summary>
-          <ul className={styles.small}>
+          <ul className={staffStyles.small}>
             {progress.failed.map((failure) => (
               <li key={failure.url}>
                 {failure.url}: {failure.problem}

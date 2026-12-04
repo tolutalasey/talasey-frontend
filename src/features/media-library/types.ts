@@ -6,6 +6,11 @@ export type MediaFile = Json<paths['/admin/media/{id}']['get']['responses'][200]
 export type MediaSummary = Omit<MediaFile, 'usedOn'>;
 export type MediaKind = MediaSummary['kind'];
 export type OldSiteProgress = Json<paths['/admin/media/old-site']['get']['responses'][200]>;
+export type MediaFolder = Json<paths['/admin/media-folders']['get']['responses'][200]>[number];
+export type MediaView = 'boxes' | 'list';
+
+// The form that moves ticked files; their tick boxes sit across the page.
+export const SELECTION_FORM = 'media-move';
 
 export const KIND_LABEL: Record<MediaKind, string> = { photo: 'Photo', document: 'PDF' };
 

@@ -932,6 +932,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/media-folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MediaFoldersController_list"];
+        put?: never;
+        post: operations["MediaFoldersController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/media-folders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["MediaFoldersController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["MediaFoldersController_update"];
+        trace?: never;
+    };
+    "/admin/media/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MediaFoldersController_move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/store/baskets": {
         parameters: {
             query?: never;
@@ -5756,6 +5804,7 @@ export interface operations {
             query?: {
                 search?: string;
                 kind?: "photo" | "document";
+                folder?: string | "none";
             };
             header?: never;
             path?: never;
@@ -5781,6 +5830,8 @@ export interface operations {
                         height: number | null;
                         /** @description Where it was copied from on the current site */
                         sourceUrl: string | null;
+                        /** Format: uuid */
+                        folderId: string | null;
                         /** Format: date-time */
                         updatedAt: string;
                         updatedBy: string;
@@ -5816,6 +5867,8 @@ export interface operations {
                     /** Format: binary */
                     file?: string;
                     name?: string;
+                    /** Format: uuid */
+                    folderId?: string;
                 };
             };
         };
@@ -5838,6 +5891,8 @@ export interface operations {
                         height: number | null;
                         /** @description Where it was copied from on the current site */
                         sourceUrl: string | null;
+                        /** Format: uuid */
+                        folderId: string | null;
                         /** Format: date-time */
                         updatedAt: string;
                         updatedBy: string;
@@ -5994,6 +6049,8 @@ export interface operations {
                         height: number | null;
                         /** @description Where it was copied from on the current site */
                         sourceUrl: string | null;
+                        /** Format: uuid */
+                        folderId: string | null;
                         /** Format: date-time */
                         updatedAt: string;
                         updatedBy: string;
@@ -6103,6 +6160,8 @@ export interface operations {
                         height: number | null;
                         /** @description Where it was copied from on the current site */
                         sourceUrl: string | null;
+                        /** Format: uuid */
+                        folderId: string | null;
                         /** Format: date-time */
                         updatedAt: string;
                         updatedBy: string;
@@ -6147,6 +6206,8 @@ export interface operations {
                     /** Format: binary */
                     file?: string;
                     name?: string;
+                    /** Format: uuid */
+                    folderId?: string;
                 };
             };
         };
@@ -6169,6 +6230,8 @@ export interface operations {
                         height: number | null;
                         /** @description Where it was copied from on the current site */
                         sourceUrl: string | null;
+                        /** Format: uuid */
+                        folderId: string | null;
                         /** Format: date-time */
                         updatedAt: string;
                         updatedBy: string;
@@ -6205,6 +6268,270 @@ export interface operations {
             };
             /** @description Not the same kind of file */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaFoldersController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** Format: uuid */
+                        parentId: string | null;
+                        /** @description Files directly inside */
+                        files: number;
+                        /** @description Folders directly inside */
+                        folders: number;
+                    }[];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaFoldersController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    parentId?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** Format: uuid */
+                        parentId: string | null;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such parent folder */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Name missing or already used here */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaFoldersController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such folder */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The folder is not empty */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaFoldersController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    /** Format: uuid */
+                    parentId?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** Format: uuid */
+                        parentId: string | null;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such folder */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Name already used, or the folder would go inside itself */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaFoldersController_move: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids: string[];
+                    /**
+                     * Format: uuid
+                     * @description null takes the files out of every folder
+                     */
+                    folderId: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        moved: number;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such folder */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

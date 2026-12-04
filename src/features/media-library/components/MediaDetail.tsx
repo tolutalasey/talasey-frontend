@@ -1,6 +1,7 @@
 import NextLink from 'next/link';
 import { Button } from '@/ui/Button/Button';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
+import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextField } from '@/ui/TextField/TextField';
 import {
   DocumentIcon,
@@ -9,12 +10,18 @@ import {
   staffStyles as styles,
   TrashIcon,
 } from '@/features/staff';
-import { deleteMedia, renameMedia, replaceMedia } from '../actions';
+import { deleteMedia, moveMedia, renameMedia, replaceMedia } from '../actions';
+import type { FolderChoice } from '../folders';
 import { KIND_LABEL, sizeText, type MediaFile } from '../types';
 
 const ACCEPTS = { photo: 'image/jpeg,image/png,image/webp', document: 'application/pdf' } as const;
 
-export function MediaDetail({ file }: { file: MediaFile }) {
+interface Props {
+  file: MediaFile;
+  folders: FolderChoice[];
+}
+
+export function MediaDetail({ file, folders }: Props) {
   return (
     <div className={styles.editor}>
       <div className={styles.editorMain}>
@@ -96,6 +103,24 @@ export function MediaDetail({ file }: { file: MediaFile }) {
             </p>
           )}
         </section>
+
+        <form action={moveMedia} className={`${styles.panel} ${styles.stack}`}>
+          <h2 className={styles.asideTitle}>Folder</h2>
+          <input type="hidden" name="ids" value={file.id} />
+          <input type="hidden" name="back" value={`/admin/media/${file.id}/`} />
+          <SelectField
+            label="Keep it in"
+            name="folderId"
+            options={folders}
+            defaultValue={file.folderId ?? ''}
+            emptyLabel="No folder (top of the library)"
+          />
+          <div>
+            <Button type="submit" variant="secondary">
+              Move
+            </Button>
+          </div>
+        </form>
 
         <section className={styles.panel}>
           <h2 className={styles.asideTitle}>Details</h2>
