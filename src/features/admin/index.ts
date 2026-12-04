@@ -27,3 +27,5 @@ export * from './types';
 export { uploadDocument, uploadPhoto } from './upload.server';
 export { problemOf, savedText, storeProduct } from './product-store.server';
 export { staffDownload } from './staff-download.server';
+export type { ActivityLine } from './components/ProductReadiness';
+export { activityLines } from './activity';

@@ -1,10 +1,8 @@
 import type { ComponentProps, ReactNode } from 'react';
 import NextLink from 'next/link';
 import { ProductEditor, type AdminProduct } from '@/features/admin';
-import { ExternalIcon, SaveButton } from '@/features/staff';
+import { ExternalIcon } from '@/features/staff';
 import styles from './ProductStudio.module.css';
-
-const FORM = 'product-form';
 
 const statusOf = (product: AdminProduct) =>
   !product.published
@@ -37,7 +35,6 @@ export function ProductStudio({
             <ExternalIcon />
           </NextLink>
         )}
-        <SaveButton form={FORM} label="Save product" editsExisting />
       </header>
       {notice}
       <div className={styles.body}>

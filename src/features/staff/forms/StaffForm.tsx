@@ -26,6 +26,10 @@ interface Props {
   children: ReactNode;
   className?: string;
   onSaved?: () => void;
+  // Off where the page shows the problems itself, as the product editor's checklist does.
+  summary?: boolean;
+  // No toasts, for pages that show the result themselves, such as the product editor's activity.
+  quiet?: boolean;
 }
 
 interface Shown {
@@ -57,7 +61,16 @@ const goTo = (field: HTMLElement | null) => {
 
 // A staff form: checks every field before sending, sends without leaving the page, keeps what
 // was typed and chosen when something is wrong, and shows the result as a toast.
-export function StaffForm({ id, action, rules, children, className, onSaved }: Props) {
+export function StaffForm({
+  id,
+  action,
+  rules,
+  children,
+  className,
+  onSaved,
+  summary: showSummary = true,
+  quiet = false,
+}: Props) {
   const form = useRef<HTMLFormElement>(null);
   const summary = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -68,11 +81,21 @@ export function StaffForm({ id, action, rules, children, className, onSaved }: P
   const [version, setVersion] = useState(0);
 
   useEffect(() => setFormState(id, { pending }), [id, pending]);
+  useEffect(() => setFormState(id, { problems: shown }), [id, shown]);
 
-  const show = useCallback((next: Shown, focus: boolean) => {
-    setShown(next);
-    if (focus) requestAnimationFrame(() => summary.current?.focus());
-  }, []);
+  const show = useCallback(
+    (next: Shown, focus: boolean) => {
+      setShown(next);
+      if (focus) {
+        requestAnimationFrame(() =>
+          (
+            summary.current ?? document.querySelector<HTMLElement>(`[data-problems-for="${id}"]`)
+          )?.focus(),
+        );
+      }
+    },
+    [id],
+  );
 
   const finish = (result: FormResult) => {
     if (result.ok) {
@@ -80,9 +103,9 @@ export function StaffForm({ id, action, rules, children, className, onSaved }: P
       touched.current.clear();
       setVersion((current) => current + 1);
       form.current?.closest('details')?.removeAttribute('open');
-      setFormState(id, { dirty: false, justSaved: true });
+      setFormState(id, { dirty: false, justSaved: true, saves: Date.now() });
       window.setTimeout(() => setFormState(id, { justSaved: false }), 1500);
-      toast.success(result.message);
+      if (!quiet) toast.success(result.message);
       onSaved?.();
       if (result.go) router.push(result.go);
       return;
@@ -95,7 +118,9 @@ export function StaffForm({ id, action, rules, children, className, onSaved }: P
       },
       true,
     );
-    toast.failure("Couldn't save", 'Your changes are still here. See what to fix at the top.');
+    if (!quiet) {
+      toast.failure("Couldn't save", 'Your changes are still here. See what to fix at the top.');
+    }
   };
 
   const send = (data: FormData) =>
@@ -189,7 +214,7 @@ export function StaffForm({ id, action, rules, children, className, onSaved }: P
         className={className}
         aria-busy={pending || undefined}
       >
-        {count > 0 && (
+        {showSummary && count > 0 && (
           <div ref={summary} className={styles.summary} tabIndex={-1} role="alert">
             <strong>
               {count === 1

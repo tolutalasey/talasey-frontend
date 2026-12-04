@@ -26,9 +26,9 @@ export function createToastQueue(): ToastQueue {
   return new AriaToastQueue<ToastMessage>({ maxVisibleToasts: 3 });
 }
 
-export function ToastRegion({ queue }: { queue: ToastQueue }) {
+export function ToastRegion({ queue, look }: { queue: ToastQueue; look?: 'quiet' }) {
   return (
-    <AriaToastRegion queue={queue} className={styles.region}>
+    <AriaToastRegion queue={queue} className={styles.region} data-look={look}>
       {({ toast }) => (
         <AriaToast toast={toast} className={styles.toast} data-tone={toast.content.tone}>
           <AriaToastContent className={styles.content}>

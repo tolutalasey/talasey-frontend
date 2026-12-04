@@ -6,7 +6,6 @@ import { TextField } from '@/ui/TextField/TextField';
 import NextLink from 'next/link';
 import { RulerIcon } from '@/ui/icons';
 import {
-  ConfirmButton,
   ExternalIcon,
   HistoryIcon,
   money,
@@ -14,6 +13,7 @@ import {
   SaveBar,
   SaveButton,
   StaffForm,
+  TypeToConfirm,
   staffStyles as styles,
   type FormAction,
 } from '@/features/staff';
@@ -31,6 +31,7 @@ import {
 } from '../types';
 import type { ReactNode } from 'react';
 import { ProductPhotos } from './ProductPhotos';
+import { ProductReadiness, type ActivityLine } from './ProductReadiness';
 import { VisibilitySwitch } from './VisibilitySwitch';
 
 interface Props {
@@ -44,6 +45,7 @@ interface Props {
   asideSections?: ReactNode;
   // Off when the page's own header carries the save button.
   saveBar?: boolean;
+  activity?: ActivityLine[];
 }
 
 const FORM = 'product-form';
@@ -58,6 +60,7 @@ export function ProductEditor({
   sellingFields,
   asideSections,
   saveBar = true,
+  activity = [],
 }: Props) {
   const optionNames = product.options.map((option) => option.title);
   const showsChoices = photoShowsChoices(product.options);
@@ -68,7 +71,14 @@ export function ProductEditor({
 
   return (
     <div className={styles.editor}>
-      <StaffForm id={FORM} action={action} rules={productRules} className={styles.editorMain}>
+      <StaffForm
+        id={FORM}
+        action={action}
+        rules={productRules}
+        className={styles.editorMain}
+        summary={false}
+        quiet
+      >
         <input type="hidden" name="id" value={product.id} />
 
         {product.problems.length > 0 && (
@@ -303,6 +313,13 @@ export function ProductEditor({
       </StaffForm>
 
       <aside className={styles.aside} aria-label="About this product">
+        <ProductReadiness
+          form={FORM}
+          photos={product.images.length}
+          activity={activity}
+          logHref={`/admin/log/?subject=product&subjectId=${product.id}`}
+        />
+
         <section className={styles.panel} data-tab="selling">
           <h2 className={styles.asideTitle}>Visibility</h2>
           <VisibilitySwitch form={FORM} defaultChecked={product.published} />
@@ -374,18 +391,10 @@ export function ProductEditor({
             <input type="hidden" name="id" value={product.id} />
             <div className={styles.stack}>
               <p className={`${styles.muted} ${styles.small}`}>
-                Removes it from the shop and from this list.
+                Removes it from the shop and from this list. You can bring it back from the change
+                log.
               </p>
-              <ConfirmButton
-                label="Delete product"
-                title={`Delete ${product.title}?`}
-                confirm="Delete this product"
-              >
-                <p>
-                  It comes off the shop and out of the products list straight away. You can bring it
-                  back from the change log.
-                </p>
-              </ConfirmButton>
+              <TypeToConfirm name={product.title} label="Delete product" />
             </div>
           </StaffForm>
         </div>

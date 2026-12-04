@@ -33,5 +33,5 @@ export const toast = {
 };
 
 export function StaffToasts() {
-  return <ToastRegion queue={queue} />;
+  return <ToastRegion queue={queue} look="quiet" />;
 }
