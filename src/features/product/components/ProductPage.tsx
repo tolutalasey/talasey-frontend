@@ -98,9 +98,12 @@ export function ProductPage({
     ? content.colours.find((entry) => entry.colour.toLowerCase() === colour.toLowerCase())
     : undefined;
   const features = colourWords?.features.length ? colourWords.features : content.features;
-  const tags = [
-    ...new Set([...(range ? [range] : []), ...product.categories.map((category) => category.name)]),
-  ];
+  // The categories under the name, leaving out the range already shown above it and repeats that
+  // differ only in capitals, such as "Garden furniture" and "Garden Furniture".
+  const seen = new Set([(range ?? brand ?? '').toLowerCase()]);
+  const tags = product.categories
+    .map((category) => category.name)
+    .filter((name) => !seen.has(name.toLowerCase()) && seen.add(name.toLowerCase()));
   const sizes = product.options.find((option) => option.title === 'Size')?.values ?? [];
   return (
     <>
