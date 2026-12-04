@@ -40,8 +40,8 @@
 
 .input[data-focused] {
   border-color: var(--color-brand600);
-  outline: none;
-  box-shadow: 0 0 0 4px rgb(108 27 120 / 0.14);
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 0;
 }
 
 .input[data-invalid] {
@@ -84,6 +84,6 @@
 :global([data-staff]) .input[data-focused],
 :global([data-staff]) .input:focus-visible {
   border-color: var(--color-brand600);
-  outline: none;
-  box-shadow: 0 0 0 4px rgb(108 27 120 / 0.14);
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 0;
 }
