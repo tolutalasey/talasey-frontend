@@ -70,6 +70,12 @@ const FIXINGS: { id: Fixing; label: string; text: string }[] = [
 
 const SIDE_ORDER: SideId[] = ['front', 'back', 'left', 'right'];
 
+const VIEW_TABS: { id: Tab; label: string }[] = [
+  { id: 'spin', label: 'Spin in 3D' },
+  { id: 'whole', label: 'Whole pergola' },
+  { id: 'all', label: 'All sides' },
+];
+
 const partsPrice = (catalogue: Catalogue, parts: { sku: string; quantity: number }[] | null) =>
   (parts ?? []).reduce(
     (sum, part) => sum + (catalogue[part.sku]?.pricePence ?? 0) * part.quantity,
@@ -113,7 +119,7 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
     { size: 0, fixing: 'free-standing', ...start },
   );
   const [step, setStep] = useState<Step>('structure');
-  const [view, setView] = useState<View>('whole');
+  const [view, setView] = useState<View>('spin');
   const [activeSide, setActiveSide] = useState<SideId>('front');
   const [shot, setShot] = useState(0);
 
@@ -131,16 +137,11 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
   const fixingLabel = FIXINGS.find((fixing) => fixing.id === build.fixing)?.label ?? '';
   const dressed = sides.filter((side) => build.sides[side.id].option).length;
 
-  const spinning = view === 'spin';
-  const goTo = (next: Step) => {
-    setStep(next);
-    if (spinning) return;
-    if (next === 'styling') setView(activeSide);
-    else setView(next === 'overview' ? 'all' : 'whole');
-  };
-  const pickSide = (id: SideId, keepSpinning = spinning) => {
+  const goTo = (next: Step) => setStep(next);
+  const pickSide = (id: SideId) => setActiveSide(id);
+  const spinTo = (id: SideId) => {
     setActiveSide(id);
-    if (!keepSpinning) setView(id);
+    setView('spin');
   };
   const setSlats = (id: SideId, length: number, option: SideOption, slat: Slat) =>
     change({
@@ -210,6 +211,7 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
               onCanvas={ignoreCanvas}
               studio
               highlight={sideById(activeSide)?.onWall ? null : activeSide}
+              names={Object.fromEntries(sides.map((side) => [side.id, side.name]))}
             />
           </div>
           <span className={styles.chip}>Drag to spin it round</span>
@@ -223,7 +225,7 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
             const side = sideById(id);
             if (!side) return null;
             return (
-              <button key={id} type="button" className={styles.cell} onClick={() => pickSide(id)}>
+              <button key={id} type="button" className={styles.cell} onClick={() => spinTo(id)}>
                 {side.onWall ? (
                   <Photo
                     src={wholePhoto(rules, size, build.fixing)}
@@ -526,25 +528,15 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
         <section className={styles.stage} aria-label="Preview">
           <div className={styles.frame}>{stage()}</div>
           <div className={styles.views} role="tablist" aria-label="Preview view">
-            {(['whole', 'spin', 'all', ...SIDE_ORDER] as Tab[]).map((option) => (
+            {VIEW_TABS.map((option) => (
               <button
-                key={option}
+                key={option.id}
                 type="button"
                 role="tab"
-                aria-selected={view === option}
-                onClick={() =>
-                  option === 'whole' || option === 'all' || option === 'spin'
-                    ? setView(option)
-                    : pickSide(option, false)
-                }
+                aria-selected={view === option.id}
+                onClick={() => setView(option.id)}
               >
-                {option === 'whole'
-                  ? 'Whole pergola'
-                  : option === 'spin'
-                    ? 'Spin in 3D'
-                    : option === 'all'
-                      ? 'All sides'
-                      : (sideById(option)?.name ?? option)}
+                {option.label}
               </button>
             ))}
           </div>

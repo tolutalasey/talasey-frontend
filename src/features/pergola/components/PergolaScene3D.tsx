@@ -11,6 +11,7 @@ import {
   SRGBColorSpace,
   type LineBasicMaterial,
   type MeshBasicMaterial,
+  type SpriteMaterial,
 } from 'three';
 import { PANELS, type Slat } from '../rules';
 
@@ -38,6 +39,7 @@ export interface SceneProps {
   onCanvas: (canvas: HTMLCanvasElement) => void;
   studio?: boolean;
   highlight?: SideId | null;
+  names?: Partial<Record<SideId, string>>;
 }
 
 const ALUMINIUM = '#6A6D73';
@@ -328,6 +330,74 @@ function Glow({ soft }: { soft: boolean }) {
   );
 }
 
+function tagTexture(text: string, active: boolean) {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  const font = '600 44px system-ui, -apple-system, "Segoe UI", sans-serif';
+  if (context) context.font = font;
+  const width = Math.ceil((context?.measureText(text).width ?? 120) + 56);
+  canvas.width = width;
+  canvas.height = 80;
+  if (context) {
+    context.font = font;
+    context.fillStyle = active ? PURPLE : 'rgba(255,255,255,0.94)';
+    context.beginPath();
+    context.roundRect(2, 2, width - 4, 76, 38);
+    context.fill();
+    context.fillStyle = active ? '#FFFFFF' : '#222222';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText(text, width / 2, 42);
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return { texture, aspect: width / 80 };
+}
+
+// A name tag on the ground just outside a side. Tags on sides turned away from the camera fade,
+// so they never read as belonging to the side in front of them.
+function SideTag({
+  id,
+  name,
+  active,
+  width,
+  depth,
+}: {
+  id: SideId;
+  name: string;
+  active: boolean;
+  width: number;
+  depth: number;
+}) {
+  const { at } = sidePlace(id, width, depth);
+  const spot = at(0, 0.05, 0.75);
+  const [outX, , outZ] = at(0, 0, 1);
+  const [baseX, , baseZ] = at(0, 0, 0);
+  const material = useRef<SpriteMaterial>(null);
+  const { texture, aspect } = useMemo(() => tagTexture(name, active), [name, active]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  useFrame(({ camera }) => {
+    if (!material.current) return;
+    const toward =
+      (camera.position.x - spot[0]) * (outX - baseX) +
+      (camera.position.z - spot[2]) * (outZ - baseZ);
+    material.current.opacity = toward > 0 || active ? 1 : 0.35;
+  });
+  const tall = 0.036;
+  return (
+    <sprite position={spot} scale={[tall * aspect, tall, 1]} renderOrder={20}>
+      <spriteMaterial
+        ref={material}
+        map={texture}
+        transparent
+        depthTest={false}
+        sizeAttenuation={false}
+        toneMapped={false}
+      />
+    </sprite>
+  );
+}
+
 function Lights({ width, depth, evening }: { width: number; depth: number; evening: boolean }) {
   const y = HEIGHT - 0.012;
   return (
@@ -563,6 +633,7 @@ export default function PergolaScene3D(props: SceneProps) {
     onCanvas,
     studio = false,
     highlight = null,
+    names,
   } = props;
   const sky = evening ? '#2B2F4A' : '#EEF1F2';
   const plain = studio || photoMode;
@@ -629,6 +700,17 @@ export default function PergolaScene3D(props: SceneProps) {
         <SideFill key={side.id} side={side} width={width} depth={depth} />
       ))}
       {highlight && <Highlight id={highlight} width={width} depth={depth} />}
+      {names &&
+        (Object.keys(names) as SideId[]).map((id) => (
+          <SideTag
+            key={id}
+            id={id}
+            name={names[id] ?? id}
+            active={id === highlight}
+            width={width}
+            depth={depth}
+          />
+        ))}
       {led && <Lights width={width} depth={depth} evening={evening} />}
       {heaters > 0 && <Heaters count={heaters} width={width} depth={depth} evening={evening} />}
       <OrbitControls
