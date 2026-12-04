@@ -1,7 +1,6 @@
-import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextField } from '@/ui/TextField/TextField';
-import { ImageIcon, staffStyles as styles } from '@/features/staff';
+import { ImageIcon, staffStyles as styles, TrashIcon } from '@/features/staff';
 import type { AdminProduct } from '../types';
 import gallery from './ProductPhotos.module.css';
 
@@ -35,6 +34,15 @@ function PhotoCard({
         <img src={photo.url} alt="" loading={index < SHOWN_AT_FIRST ? 'eager' : 'lazy'} />
         {index === 0 && <span className={gallery.leadTag}>Main photo</span>}
         {tags && <span className={gallery.tag}>{tags}</span>}
+        <span className={gallery.removing} aria-hidden="true">
+          Will be removed when you save
+        </span>
+        <label className={gallery.remove}>
+          <input type="checkbox" name={`image.${index}.remove`} />
+          <TrashIcon />
+          <span className={gallery.removeText}>Remove photo</span>
+          <span className={gallery.undoText}>Undo</span>
+        </label>
       </div>
       <div className={gallery.fields}>
         <TextField label="What it shows" name={`image.${index}.alt`} defaultValue={photo.alt} />
@@ -47,7 +55,6 @@ function PhotoCard({
             emptyLabel="Every option"
           />
         )}
-        <Checkbox name={`image.${index}.remove`}>Remove when I save</Checkbox>
       </div>
     </div>
   );
