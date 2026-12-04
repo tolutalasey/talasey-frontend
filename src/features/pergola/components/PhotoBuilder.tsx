@@ -134,7 +134,7 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
   const spinning = view === 'spin';
   const goTo = (next: Step) => {
     setStep(next);
-    if (spinning) return;
+    if (spinning && next !== 'overview') return;
     if (next === 'styling') setView(activeSide);
     else setView(next === 'overview' ? 'all' : 'whole');
   };
@@ -157,6 +157,7 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
   const sideCaption = (side: Side) =>
     side.onWall ? 'On the wall' : (build.sides[side.id].option ?? 'Open');
 
+  const marking = step !== 'overview';
   const looks = Object.fromEntries(
     sides
       .filter((side) => !side.onWall)
@@ -209,7 +210,7 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
               photoMode={false}
               onCanvas={ignoreCanvas}
               studio
-              highlight={step === 'styling' && !sideById(activeSide)?.onWall ? activeSide : null}
+              highlight={marking && !sideById(activeSide)?.onWall ? activeSide : null}
             />
           </div>
           <span className={styles.chip}>Drag to spin it round</span>
@@ -247,7 +248,13 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
     const label = side
       ? `${side.name} side (${side.length} m) · ${sideCaption(side)}`
       : `${size?.label ?? ''} · ${fixingLabel}`;
-    const scene = layeredScene(rules, size, build.fixing, looks, side?.id ?? null);
+    const scene = layeredScene(
+      rules,
+      size,
+      build.fixing,
+      looks,
+      marking ? (side?.id ?? null) : null,
+    );
     if (scene) {
       return (
         <>
