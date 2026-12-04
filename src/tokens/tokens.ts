@@ -9,7 +9,8 @@ export const color = {
   stoneMuted: '#C4B2BF',
   silver: '#DADADA',
   ink: '#3C3C3B',
-  inkMuted: '#5A5A58',
+  // A touch darker than the guide's #5A5A58 so secondary text keeps the PRD's 7:1 on every light surface.
+  inkMuted: '#50504E',
   stone50: '#F8F6F3',
   line: '#E4DED8',
   white: '#FFFFFF',

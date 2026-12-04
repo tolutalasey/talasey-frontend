@@ -12,6 +12,7 @@ describe('packPricing', () => {
       perPack: { amount: 59.99, currencyCode: 'GBP' },
       coverageM2: 1.44,
       perM2: { amount: 41.66, currencyCode: 'GBP' },
+      wasPerPack: null,
     });
   });
 

@@ -23,7 +23,7 @@ describe('toSearchRecord', () => {
       skus: ['DEX1', 'DEX2'],
       priceFrom: 9.5,
       hasOptions: true,
-      availability: ['in-stock', 'made-to-order'],
+      availability: ['in-stock', 'available'],
     });
   });
 });

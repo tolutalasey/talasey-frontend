@@ -56,11 +56,7 @@ function Section({ category, items }: { category: GalleryCategory; items: Galler
     <section className={styles.gallerySection} aria-labelledby={`gallery-${category.slug}`}>
       <h2 id={`gallery-${category.slug}`}>{category.name}</h2>
       <p className={styles.intro}>{category.intro}</p>
-      {items.length > 0 ? (
-        <InspirationGrid items={items} />
-      ) : (
-        <PhotosComing />
-      )}
+      {items.length > 0 ? <InspirationGrid items={items} /> : <PhotosComing />}
     </section>
   );
 }

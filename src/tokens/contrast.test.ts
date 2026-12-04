@@ -29,10 +29,10 @@ describe('Talasey palette', () => {
   );
 
   it('keeps the ratios the design system quotes for the brand colours', () => {
-    expect(contrastRatio(color.brand600, color.white)).toBeCloseTo(10.2, 0);
-    expect(contrastRatio(color.brand800, color.white)).toBeCloseTo(14.1, 0);
+    expect(contrastRatio(color.brand600, color.white)).toBeCloseTo(10.6, 0);
+    expect(contrastRatio(color.brand800, color.white)).toBeCloseTo(13.7, 0);
     expect(contrastRatio(color.stone, color.brand950)).toBeCloseTo(14.4, 0);
-    expect(contrastRatio(color.ink, color.white)).toBeCloseTo(14.6, 0);
+    expect(contrastRatio(color.ink, color.white)).toBeCloseTo(11, 0);
     expect(contrastRatio(color.success, color.white)).toBeCloseTo(6.5, 0);
   });
 

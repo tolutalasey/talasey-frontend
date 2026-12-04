@@ -12,6 +12,7 @@ const paving = {
 describe('product extras', () => {
   it('uses what is published for that product', () => {
     expect(extrasFor('silver-grey-porcelain-paving', [{ product: 'other' }, paving])).toEqual({
+      ...emptyProductContent,
       completeTheJob: paving.completeTheJob,
       documents: paving.documents,
       features: paving.features,

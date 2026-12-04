@@ -12,7 +12,7 @@ describe('toCssVariables', () => {
 
   it('names variables group-name in kebab case', () => {
     expect(css).toContain('--color-brand600: #6A1F62;');
-    expect(css).toContain('--color-ink-muted: #5A5A58;');
+    expect(css).toContain('--color-ink-muted: #50504E;');
     expect(css).toContain('--focus-ring-width: 3px;');
   });
 

@@ -783,7 +783,7 @@ export const fallbackRanges: Range[] = [
         'Composite cladding',
         'Composite shadow gap cladding for garden rooms, fences and walls.',
         {
-          title: 'Composite cladding boards and trims | Talasey',
+          title: 'Composite shadow gap cladding | Talasey',
           description:
             'Composite shadow gap cladding boards and trims for garden rooms, fences and walls, in colours that last.',
         },

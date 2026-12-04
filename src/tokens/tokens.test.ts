@@ -24,17 +24,17 @@ describe('type scale', () => {
 });
 
 describe('colour tokens', () => {
-  it('match the logo and the 2026 brochures', () => {
+  it('match the Extended Range brand styling guide', () => {
     expect(color).toMatchObject({
-      brand600: '#6C1B78',
-      brand800: '#4A0F55',
-      brand950: '#2B0337',
-      brand50: '#F4ECF5',
-      stone: '#EFE4DC',
-      ink: '#2A282C',
-      inkMuted: '#504A56',
-      stone50: '#F6F2EF',
-      line: '#E8E1DC',
+      brand600: '#6A1F62',
+      brand800: '#52104B',
+      brand950: '#3F033A',
+      brand50: '#F3EEF1',
+      stone: '#F3F0EC',
+      ink: '#3C3C3B',
+      inkMuted: '#50504E',
+      stone50: '#F8F6F3',
+      line: '#E4DED8',
       success: '#1F6B45',
     });
   });

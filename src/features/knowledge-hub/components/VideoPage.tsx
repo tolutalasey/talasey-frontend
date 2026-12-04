@@ -1,5 +1,5 @@
 import { PageBreadcrumbs } from '@/features/layout';
-import { videoEmbed, videoPath } from '../paths';
+import { videoPath } from '../paths';
 import type { HubDocument, Video } from '../schemas';
 import { VideoPlayer } from '@/ui/VideoPlayer/VideoPlayer';
 import { DocumentCard } from './DocumentCard';

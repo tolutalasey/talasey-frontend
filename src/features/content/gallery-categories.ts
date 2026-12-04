@@ -41,4 +41,7 @@ export const GALLERY_CATEGORIES = [
 
 export type GalleryCategory = (typeof GALLERY_CATEGORIES)[number];
 
-export const [FIRST_GALLERY_CATEGORY] = GALLERY_CATEGORIES as [GalleryCategory, ...GalleryCategory[]];
+export const [FIRST_GALLERY_CATEGORY] = GALLERY_CATEGORIES as [
+  GalleryCategory,
+  ...GalleryCategory[],
+];
