@@ -6,6 +6,7 @@ import { VisuallyHidden } from '@/ui/VisuallyHidden/VisuallyHidden';
 import {
   CreateMenu,
   EmptyState,
+  FilePicker,
   FolderIcon,
   GridIcon,
   ListIcon,
@@ -48,14 +49,13 @@ export function AddMediaMenu({ folder, back }: { folder?: MediaFolder; back: str
       <form action={addMedia} encType="multipart/form-data" className={staffStyles.stack}>
         <input type="hidden" name="back" value={back} />
         {folder && <input type="hidden" name="folderId" value={folder.id} />}
-        <label htmlFor="media-file">
-          Photo (JPEG, PNG, WebP) or PDF, up to 25 MB. Photos are made smaller for the web.
-        </label>
-        <input
-          id="media-file"
-          type="file"
+        <FilePicker
           name="file"
-          accept="image/jpeg,image/png,image/webp,application/pdf"
+          kind="photo-or-pdf"
+          label="Add a photo or PDF"
+          maxMegabytes={25}
+          hint="Photos are made smaller for the web."
+          pending="Added when you click Add"
           required
         />
         <TextField label="Name" name="name" description="Leave empty to use the file's own name" />

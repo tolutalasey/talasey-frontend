@@ -1,6 +1,6 @@
 import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextField } from '@/ui/TextField/TextField';
-import { ImageIcon, staffStyles as styles, TrashIcon } from '@/features/staff';
+import { FilePicker, staffStyles as styles, TrashIcon } from '@/features/staff';
 import type { AdminProduct } from '../types';
 import gallery from './ProductPhotos.module.css';
 
@@ -89,17 +89,14 @@ export function ProductPhotos({ images, showsChoices, showsValue }: Props) {
       </div>
       <div className={gallery.grid}>
         {first.map(card)}
-        <label className={gallery.add} htmlFor="newPhoto">
-          <ImageIcon />
-          <strong>Add a photo</strong>
-          <span>JPEG, PNG or WebP, up to 10 MB. Made smaller for the web when you save.</span>
-          <input
-            id="newPhoto"
-            name="newPhoto"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-          />
-        </label>
+        <FilePicker
+          name="newPhoto"
+          kind="photo"
+          label="Add a photo"
+          maxMegabytes={10}
+          hint="Made smaller for the web when you save."
+          tile
+        />
       </div>
       {rest.length > 0 && (
         <details className={gallery.more}>
@@ -110,7 +107,11 @@ export function ProductPhotos({ images, showsChoices, showsValue }: Props) {
         </details>
       )}
       <div className={gallery.newFields}>
-        <TextField label="New photo: what it shows" name="newPhotoAlt" />
+        <TextField
+          label="New photo: what it shows"
+          name="newPhotoAlt"
+          description="Left empty, the product's name is used"
+        />
         {showsChoices.length > 0 && (
           <SelectField
             label="New photo shows"

@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { Button } from '@/ui/Button/Button';
+import { FilePicker } from '@/features/staff/client';
 import { importSheet, type SheetImportState } from '../catalogue-actions';
 import styles from './StaffForm.module.css';
 
@@ -43,12 +44,11 @@ export function CatalogueTransfer() {
           updated, and rows that can&apos;t be imported yet are listed with the reason. Check first:
           nothing changes until you click <strong>Import</strong>.
         </p>
-        <label htmlFor="sheet">Product master sheet (.xlsx)</label>
-        <input
-          id="sheet"
-          type="file"
+        <FilePicker
           name="file"
-          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          kind="sheet"
+          label="Product master sheet"
+          pending="Ready to check"
           required
         />
         <div className={styles.actions}>

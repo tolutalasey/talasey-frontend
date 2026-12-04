@@ -5,6 +5,7 @@ import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextField } from '@/ui/TextField/TextField';
 import {
   DocumentIcon,
+  FilePicker,
   ExternalIcon,
   HistoryIcon,
   staffStyles as styles,
@@ -14,8 +15,6 @@ import { deleteMedia, moveMedia, renameMedia, replaceMedia } from '../actions';
 import type { FolderChoice } from '../folders';
 import own from './MediaLibrary.module.css';
 import { KIND_LABEL, sizeText, type MediaFile } from '../types';
-
-const ACCEPTS = { photo: 'image/jpeg,image/png,image/webp', document: 'application/pdf' } as const;
 
 interface Props {
   file: MediaFile;
@@ -62,12 +61,13 @@ export function MediaDetail({ file, folders }: Props) {
             page below, at the same address, within a few minutes.
           </p>
           <input type="hidden" name="id" value={file.id} />
-          <input
-            type="file"
+          <FilePicker
             name="file"
-            accept={ACCEPTS[file.kind]}
+            kind={file.kind === 'photo' ? 'photo' : 'pdf'}
+            label={file.kind === 'photo' ? 'Choose the new photo' : 'Choose the new PDF'}
+            maxMegabytes={25}
+            pending="Replaces it when you click Replace everywhere"
             required
-            aria-label="New file"
           />
           <div>
             <Button type="submit">Replace everywhere</Button>

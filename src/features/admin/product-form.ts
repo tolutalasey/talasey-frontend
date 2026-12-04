@@ -112,10 +112,12 @@ export function productFromForm(
   const variants = [...kept, ...added];
   if (variants.length === 0) problems.push('Keep at least one option, so the product can be sold');
 
+  // A photo left without a description is described by the product's name, so it never blocks a save.
+  const photoAlt = text(form, 'title') ?? current.title;
   const images = current.images
     .map((image, index) => ({
       ...image,
-      alt: text(form, `image.${index}.alt`) ?? '',
+      alt: text(form, `image.${index}.alt`) ?? photoAlt,
       shows: photoShowsFrom(form, `image.${index}.shows`),
     }))
     .filter((_, index) => form.get(`image.${index}.remove`) !== 'on');
@@ -124,7 +126,7 @@ export function productFromForm(
       url: uploaded.url,
       width: uploaded.width,
       height: uploaded.height,
-      alt: text(form, 'newPhotoAlt') ?? '',
+      alt: text(form, 'newPhotoAlt') ?? photoAlt,
       shows: photoShowsFrom(form, 'newPhotoShows'),
     });
   }

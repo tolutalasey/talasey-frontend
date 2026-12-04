@@ -1,7 +1,7 @@
 import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextAreaField } from '@/ui/TextAreaField/TextAreaField';
 import { TextField } from '@/ui/TextField/TextField';
-import { staffStyles as styles } from '@/features/staff/client';
+import { FilePicker, staffStyles as styles } from '@/features/staff/client';
 import { FormCheckbox } from './FormCheckbox';
 import { ItemsOutline } from './ItemsOutline';
 import {
@@ -230,8 +230,11 @@ function FieldInput({ field, value, path, products }: FieldInputProps) {
             </p>
           )}
           <input type="hidden" name={path} value={address} />
-          <label htmlFor={`${path}.file`}>{address ? 'Replace the PDF' : 'Choose a PDF'}</label>
-          <input id={`${path}.file`} name={`${path}.file`} type="file" accept="application/pdf" />
+          <FilePicker
+            name={`${path}.file`}
+            kind="pdf"
+            label={address ? 'Replace the PDF' : 'Choose a PDF'}
+          />
           {field.help && <p className={styles.muted}>{field.help}</p>}
         </fieldset>
       );
@@ -250,14 +253,11 @@ function FieldInput({ field, value, path, products }: FieldInputProps) {
               <input type="hidden" name={`${path}.height`} value={asText(photo.height)} />
             </>
           )}
-          <label htmlFor={`${path}.file`}>
-            {photo.src ? 'Replace the photo' : 'Choose a photo'}
-          </label>
-          <input
-            id={`${path}.file`}
+          <FilePicker
             name={`${path}.file`}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
+            kind="photo"
+            label={photo.src ? 'Replace the photo' : 'Choose a photo'}
+            hint="Made smaller for the web when you save."
           />
           <TextField
             label="Description"

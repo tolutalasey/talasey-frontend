@@ -3,6 +3,7 @@ export { Badge, type BadgeTone } from './components/Badge';
 export { CreateMenu } from './components/CreateMenu';
 export { EmptyState } from './components/EmptyState';
 export * from './components/icons';
+export { FilePicker, type FileKind } from './components/FilePicker';
 export { NotAllowed } from './components/NotAllowed';
 export { Notice } from './components/Notice';
 export { PageHeader } from './components/PageHeader';
