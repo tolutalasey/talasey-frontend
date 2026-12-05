@@ -28,6 +28,8 @@ import {
 } from '@/features/product';
 import type { Product } from '@/api-client';
 import { areaFrom } from '@/lib/coverage';
+import { optional } from '@/lib/problems/optional.server';
+import { Section } from '@/lib/problems/Section';
 import { formatPrice } from '@/lib/format';
 import { readFeedback } from '@/lib/form-feedback.server';
 import { JsonLd } from '@/lib/JsonLd';
@@ -192,11 +194,14 @@ export async function ProductRoute({
   const { variant, colours, extras, pricing, stock } = view;
   const skus = view.product.variants.flatMap((option) => option.sku ?? []);
   const [related, resources, pergola, fence, gardens] = await Promise.all([
-    relatedTo(view.product),
-    getProductResources(view.product.handle),
+    optional('Related products', relatedTo(view.product), { products: [] }),
+    optional('Guides and videos', getProductResources(view.product.handle), {
+      documents: [],
+      videos: [],
+    }),
     getPergolaForProduct(skus),
     query.buy === 'boards' ? null : getFenceForProduct(view.product.handle),
-    getInspirationFor(view.product.handle),
+    optional('Garden photos', getInspirationFor(view.product.handle), []),
   ]);
   const colourNames = pergola || fence ? [] : pageColours(view.product.options);
 
@@ -277,16 +282,20 @@ export async function ProductRoute({
             )
           )
         }
-        resources={<ProductResources {...resources} />}
+        resources={
+          <Section area="shop" label="Guides and videos" hideWhenFailed>
+            <ProductResources {...resources} />
+          </Section>
+        }
         related={
-          <>
+          <Section area="shop" label="Related products" hideWhenFailed>
             <InGardens items={gardens} />
             <RelatedProducts
               heading="You may also need"
               products={related.products}
               more={related.range}
             />
-          </>
+          </Section>
         }
       >
         {product.pageType === ENQUIRY_ONLY ? (
