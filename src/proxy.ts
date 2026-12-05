@@ -37,6 +37,7 @@ const handle = createProxy(
   securityHeaders(env.APP_ENV, {
     isDev: process.env.NODE_ENV === 'development',
     cardPayments: paymentMode(env).kind === 'card',
+    apiOrigin: env.API_URL && new URL(env.API_URL).origin,
   }),
 );
 

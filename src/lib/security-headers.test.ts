@@ -34,4 +34,11 @@ describe('securityHeaders', () => {
       "frame-src 'self' https://www.youtube-nocookie.com https://js.stripe.com https://*.js.stripe.com https://hooks",
     );
   });
+
+  it('lets staff browsers send files straight to the API', () => {
+    const policy = securityHeaders('production', {
+      apiOrigin: 'https://api.example.com',
+    })['Content-Security-Policy'];
+    expect(policy).toContain("connect-src 'self' https://api.example.com");
+  });
 });

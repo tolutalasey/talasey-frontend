@@ -3,13 +3,19 @@ import type { Env } from './env';
 export interface HeaderOptions {
   isDev?: boolean;
   cardPayments?: boolean;
+  // The API's own address: staff browsers send big photos and PDFs straight to it.
+  apiOrigin?: string;
 }
 
 const STRIPE_SCRIPTS = 'https://js.stripe.com https://*.js.stripe.com';
 // Videos play from YouTube's privacy-enhanced player.
 const VIDEO_PLAYER = 'https://www.youtube-nocookie.com';
 
-function contentSecurityPolicy({ isDev = false, cardPayments = false }: HeaderOptions): string {
+function contentSecurityPolicy({
+  isDev = false,
+  cardPayments = false,
+  apiOrigin,
+}: HeaderOptions): string {
   const stripe = (sources: string) => (cardPayments ? ` ${sources}` : '');
   return [
     "default-src 'self'",
@@ -17,7 +23,7 @@ function contentSecurityPolicy({ isDev = false, cardPayments = false }: HeaderOp
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://talasey.co.uk",
     "font-src 'self'",
-    `connect-src 'self'${stripe('https://api.stripe.com')}`,
+    `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ''}${stripe('https://api.stripe.com')}`,
     `frame-src 'self' ${VIDEO_PLAYER}${stripe(`${STRIPE_SCRIPTS} https://hooks.stripe.com`)}`,
     "object-src 'none'",
     "base-uri 'self'",

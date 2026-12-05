@@ -1,3 +1,4 @@
+import { sentence, WORDING } from '@/lib/problems/wording';
 import { uploadTicket, type Ticket } from './upload-ticket';
 
 export type SendTo = 'photo' | 'pdf' | 'media' | `replace:${string}`;
@@ -25,6 +26,7 @@ async function ticket(): Promise<Ticket | null> {
 
 const problemOf = (status: number, body: string) => {
   if (status === 413) return 'That file is too big. Choose one under 80 MB.';
+  if (status >= 500) return notSent();
   try {
     const message = (JSON.parse(body) as { message?: unknown }).message;
     if (typeof message === 'string') return message;
@@ -32,8 +34,10 @@ const problemOf = (status: number, body: string) => {
   } catch {
     // Not a message from the API.
   }
-  return 'The file could not be sent. Check your connection and try again.';
+  return notSent();
 };
+
+const notSent = () => sentence(navigator.onLine ? WORDING.ourSide : WORDING.offline);
 
 // Sends a chosen file straight to the API, reporting how far it has got. Big photos never pass
 // through the website's own server, which can't take more than a few megabytes.
@@ -59,11 +63,7 @@ export async function sendFile(
           ? { ok: true, value: request.responseText }
           : { ok: false, problem: problemOf(request.status, request.responseText) },
       );
-    request.onerror = () =>
-      resolve({
-        ok: false,
-        problem: 'The file could not be sent. Check your connection and try again.',
-      });
+    request.onerror = () => resolve({ ok: false, problem: notSent() });
     request.send(body);
   });
 }
