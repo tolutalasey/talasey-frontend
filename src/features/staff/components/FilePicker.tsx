@@ -91,8 +91,8 @@ export function FilePicker({
       }
       reportProblem({
         area: 'admin',
-        message: `Sending ${chosen.file.name} failed`,
-        detail: result.problem,
+        message: `Sending a file failed: ${result.problem}`,
+        detail: `${chosen.file.name}, ${(chosen.file.size / 1024 / 1024).toFixed(1)} MB, ${chosen.file.type || 'unknown type'}`,
       });
       return { field: name, problem: result.problem };
     });

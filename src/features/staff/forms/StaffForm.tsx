@@ -19,6 +19,7 @@ import type { FormAction, FormResult } from './result';
 import { toast } from './toasts';
 import { WORDING } from '@/lib/problems/wording';
 import { reportProblem } from '@/lib/report-problem';
+import { isOutdated, keepDraft, restoreDraft } from './draft';
 import { BeforeSaveContext, type BeforeSave } from './uploads-context';
 import styles from './StaffForm.module.css';
 
@@ -80,6 +81,17 @@ export function StaffForm({
   const form = useRef<HTMLFormElement>(null);
   const summary = useRef<HTMLDivElement>(null);
   const { dirty } = useFormState(id);
+
+  useEffect(() => {
+    const element = form.current;
+    if (!element) return;
+    const timer = window.setTimeout(() => {
+      if (restoreDraft(id, element)) {
+        toast.success('What you typed is back', 'Check it, then save again.');
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [id]);
 
   // Leaving or reloading with unsaved changes asks first, so typed work is never lost by accident.
   useEffect(() => {
@@ -166,6 +178,13 @@ export function StaffForm({
       try {
         finish(await action(null, data));
       } catch (error) {
+        if (isOutdated(error)) {
+          keepDraft(id, element);
+          setFormState(id, { dirty: false });
+          toast.success(WORDING.updated.title, 'Reloading. What you typed will be put back.');
+          window.setTimeout(() => window.location.reload(), 1200);
+          return;
+        }
         const reference = reportProblem({
           area: 'admin',
           message: `Saving ${id} failed`,
