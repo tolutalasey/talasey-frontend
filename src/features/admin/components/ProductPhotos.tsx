@@ -93,7 +93,8 @@ export function ProductPhotos({ images, showsChoices, showsValue }: Props) {
           name="newPhoto"
           kind="photo"
           label="Add a photo"
-          maxMegabytes={10}
+          maxMegabytes={80}
+          sendTo="photo"
           hint="Made smaller for the web when you save."
           tile
         />

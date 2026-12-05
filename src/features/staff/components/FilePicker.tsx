@@ -2,6 +2,9 @@
 
 import { useContext, useEffect, useId, useRef, useState, type DragEvent } from 'react';
 import { FormValidationContext } from 'react-aria-components';
+import { reportProblem } from '@/lib/report-problem';
+import { sendFile, type SendTo } from '../forms/send-file';
+import { useBeforeSave } from '../forms/uploads-context';
 import { DocumentIcon, ImageIcon } from './icons';
 import styles from './FilePicker.module.css';
 
@@ -31,6 +34,8 @@ interface Props {
   hint?: string;
   required?: boolean;
   tile?: boolean;
+  // Sends the file straight to the API as the form saves, so files of any size get through.
+  sendTo?: SendTo;
 }
 
 interface Chosen {
@@ -61,6 +66,7 @@ export function FilePicker({
   hint,
   required,
   tile,
+  sendTo,
 }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -68,6 +74,29 @@ export function FilePicker({
   const [problem, setProblem] = useState<string | null>(null);
   const [over, setOver] = useState(false);
   const accept = ACCEPTS[kind];
+  const [progress, setProgress] = useState<number | null>(null);
+  const [sent, setSent] = useState<string | null>(null);
+  const beforeSave = useBeforeSave();
+
+  useEffect(() => {
+    if (!sendTo || !beforeSave || !chosen) return;
+    return beforeSave(async () => {
+      if (sent) return { field: name, value: sent };
+      setProgress(0);
+      const result = await sendFile(chosen.file, sendTo, setProgress);
+      setProgress(null);
+      if (result.ok) {
+        setSent(result.value);
+        return { field: name, value: result.value };
+      }
+      reportProblem({
+        area: 'admin',
+        message: `Sending ${chosen.file.name} failed`,
+        detail: result.problem,
+      });
+      return { field: name, problem: result.problem };
+    });
+  }, [beforeSave, chosen, name, sendTo, sent]);
   const formProblem = [useContext(FormValidationContext)[name] ?? []].flat()[0];
   const shownProblem = problem ?? formProblem;
 
@@ -81,11 +110,13 @@ export function FilePicker({
   }, []);
 
   const clear = () => {
+    setSent(null);
     if (input.current) input.current.value = '';
     setChosen(null);
   };
 
   const take = (file: File | undefined) => {
+    setSent(null);
     setProblem(null);
     if (!file) return setChosen(null);
     if (!fits(file, accept)) {
@@ -162,6 +193,18 @@ export function FilePicker({
         )}
         {chosen && <span className={styles.badge}>{pending}</span>}
       </label>
+      {progress !== null && (
+        <div
+          className={styles.progress}
+          role="progressbar"
+          aria-valuenow={Math.round(progress * 100)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Sending the file"
+        >
+          <span style={{ width: `${Math.round(progress * 100)}%` }} />
+        </div>
+      )}
       {chosen && (
         <div className={styles.chosen}>
           <span className={styles.fileName} title={chosen.file.name}>

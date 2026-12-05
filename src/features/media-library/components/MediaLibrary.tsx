@@ -55,7 +55,8 @@ export function AddMediaMenu({ folder, back }: { folder?: MediaFolder; back: str
           name="file"
           kind="photo-or-pdf"
           label="Add a photo or PDF"
-          maxMegabytes={25}
+          maxMegabytes={80}
+          sendTo="media"
           hint="Photos are made smaller for the web."
           pending="Added when you click Add"
           required

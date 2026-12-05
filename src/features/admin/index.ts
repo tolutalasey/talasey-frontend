@@ -29,3 +29,4 @@ export { problemOf, savedText, storeProduct } from './product-store.server';
 export { staffDownload } from './staff-download.server';
 export type { ActivityLine } from './components/ProductReadiness';
 export { activityLines } from './activity';
+export { ErrorLog } from './components/ErrorLog';

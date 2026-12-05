@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ClientErrorsController_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ClientErrorsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/audit": {
         parameters: {
             query?: never;
@@ -830,6 +862,22 @@ export interface paths {
         get: operations["StoreContentController_published"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upload-ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UploadsController_uploadTicket"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1728,6 +1776,82 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    ClientErrorsController_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    area: "shop" | "admin" | "server";
+                    page: string;
+                    message: string;
+                    detail?: string;
+                    digest?: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ClientErrorsController_list: {
+        parameters: {
+            query?: {
+                area?: "shop" | "admin" | "server";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        area: "shop" | "admin" | "server";
+                        page: string;
+                        message: string;
+                        detail: string | null;
+                        digest: string | null;
+                        staffName: string | null;
+                        userAgent: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    }[];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuditController_list: {
         parameters: {
             query?: {
@@ -5682,6 +5806,43 @@ export interface operations {
             };
         };
     };
+    UploadsController_uploadTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ticket: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     UploadsController_upload: {
         parameters: {
             query?: never;
@@ -5725,7 +5886,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Bigger than 10 MB */
+            /** @description Bigger than 80 MB */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -5783,7 +5944,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Bigger than 25 MB */
+            /** @description Bigger than 50 MB */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -5913,7 +6074,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Bigger than 25 MB */
+            /** @description Bigger than 80 MB */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -6259,7 +6420,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Bigger than 25 MB */
+            /** @description Bigger than 80 MB */
             413: {
                 headers: {
                     [name: string]: unknown;

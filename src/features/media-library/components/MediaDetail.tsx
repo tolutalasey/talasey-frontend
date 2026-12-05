@@ -65,7 +65,8 @@ export function MediaDetail({ file, folders }: Props) {
             name="file"
             kind={file.kind === 'photo' ? 'photo' : 'pdf'}
             label={file.kind === 'photo' ? 'Choose the new photo' : 'Choose the new PDF'}
-            maxMegabytes={25}
+            maxMegabytes={80}
+            sendTo={`replace:${file.id}`}
             pending="Replaces it when you click Replace everywhere"
             required
           />

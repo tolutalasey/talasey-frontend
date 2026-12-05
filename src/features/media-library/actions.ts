@@ -54,7 +54,36 @@ const chosen = (form: FormData) => {
 
 const fileProblem = (problem: string) => refused(problem, { file: problem });
 
+// A file the browser already sent straight to the API: its id there.
+const sentId = (form: FormData) => {
+  const value = form.get('file');
+  if (typeof value !== 'string' || !value) return null;
+  try {
+    const { id } = JSON.parse(value) as { id?: unknown };
+    return typeof id === 'string' ? id : null;
+  } catch {
+    return null;
+  }
+};
+
+async function settleSent(id: string, form: FormData): Promise<FormResult> {
+  const api = await staffApi();
+  const name = text(form, 'name');
+  const folderId = text(form, 'folderId');
+  if (name) {
+    await api.PATCH('/admin/media/{id}', { params: { path: { id } }, body: { name } });
+  }
+  if (folderId) await api.POST('/admin/media/move', { body: { ids: [id], folderId } });
+  return saved(
+    'Added to the library. Copy its address to use it on a page.',
+    [LIBRARY],
+    pageOf(id),
+  );
+}
+
 export async function addMedia(_: FormResult | null, form: FormData): Promise<FormResult> {
+  const already = sentId(form);
+  if (already) return settleSent(already, form);
   const file = chosen(form);
   if (!file) return fileProblem('Choose a photo or a PDF');
   const sent = await sendFile('/admin/media', file, {
@@ -71,6 +100,12 @@ export async function addMedia(_: FormResult | null, form: FormData): Promise<Fo
 
 export async function replaceMedia(_: FormResult | null, form: FormData): Promise<FormResult> {
   const id = text(form, 'id') ?? '';
+  if (sentId(form) === id) {
+    return saved('Replaced. Every page using it shows the new file within a few minutes.', [
+      LIBRARY,
+      pageOf(id),
+    ]);
+  }
   const file = chosen(form);
   if (!file) return fileProblem('Choose the new file');
   const sent = await sendFile(`/admin/media/${id}/replace`, file);

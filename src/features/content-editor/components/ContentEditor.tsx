@@ -7,6 +7,8 @@ import {
   HistoryIcon,
   RocketIcon,
   SaveBar,
+  SaveButton,
+  StaffForm,
   staffStyles as styles,
   TrashIcon,
 } from '@/features/staff';
@@ -219,6 +221,7 @@ function Main({ document, type, products }: Pick<Props, 'document' | 'type' | 'p
 }
 
 export function ContentEditor({ document, type, releases, preview, products }: Props) {
+  const formId = `content-${document.id}`;
   const hidden = (
     <>
       <input type="hidden" name="id" value={document.id} />
@@ -228,7 +231,7 @@ export function ContentEditor({ document, type, releases, preview, products }: P
 
   if (preview) {
     return (
-      <form action={saveContent} encType="multipart/form-data" data-wide="">
+      <StaffForm id={formId} action={saveContent} wide>
         <PickProvider>
           {hidden}
           <EditorStudio
@@ -241,18 +244,21 @@ export function ContentEditor({ document, type, releases, preview, products }: P
             status={STUDIO_STATUS[document.status]}
             actions={
               <>
-                <Button
-                  type="submit"
+                <SaveButton
+                  form={formId}
                   name="intent"
                   value="save"
+                  label="Save draft"
                   variant={type.canPublish ? 'secondary' : 'primary'}
-                >
-                  Save draft
-                </Button>
+                />
                 {type.canPublish && (
-                  <Button type="submit" name="intent" value="publish">
-                    Publish
-                  </Button>
+                  <SaveButton
+                    form={formId}
+                    name="intent"
+                    value="publish"
+                    label="Publish"
+                    busyLabel="Publishing…"
+                  />
                 )}
               </>
             }
@@ -273,12 +279,12 @@ export function ContentEditor({ document, type, releases, preview, products }: P
             </div>
           </EditorStudio>
         </PickProvider>
-      </form>
+      </StaffForm>
     );
   }
 
   return (
-    <form action={saveContent} encType="multipart/form-data" className={styles.editor}>
+    <StaffForm id={formId} action={saveContent} className={styles.editor}>
       {hidden}
       <div className={styles.editorMain}>
         <Main document={document} type={type} products={products} />
@@ -286,6 +292,6 @@ export function ContentEditor({ document, type, releases, preview, products }: P
       <aside className={styles.aside} aria-label="Publishing">
         <Publishing document={document} type={type} releases={releases} preview={preview} />
       </aside>
-    </form>
+    </StaffForm>
   );
 }

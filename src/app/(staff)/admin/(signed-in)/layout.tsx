@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   ChatIcon,
   DeliveryIcon,
+  AlertIcon,
   HistoryIcon,
   HomeIcon,
   ImageIcon,
@@ -92,6 +93,7 @@ const GROUPS: StaffNavGroup[] = [
       },
       { href: '/admin/users/', label: 'Staff', icon: <TeamIcon />, permission: 'users' },
       { href: '/admin/log/', label: 'Change log', icon: <HistoryIcon />, permission: 'audit' },
+      { href: '/admin/errors/', label: 'Error log', icon: <AlertIcon />, permission: 'audit' },
     ],
   },
 ];

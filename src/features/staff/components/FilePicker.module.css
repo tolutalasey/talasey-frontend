@@ -157,3 +157,17 @@
   border-color: var(--color-error);
   background: #fdf3f2;
 }
+
+.progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-brand50);
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--color-brand600);
+  transition: width var(--motion-fast) linear;
+}

@@ -309,3 +309,10 @@ export const ListIcon = (props: StaffIconProps) => (
     <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
   </Icon>
 );
+
+export const AlertIcon = (props: StaffIconProps) => (
+  <Icon {...props}>
+    <path d="M12 4 2.8 19.5h18.4z" />
+    <path d="M12 10v4.5M12 17h.01" />
+  </Icon>
+);

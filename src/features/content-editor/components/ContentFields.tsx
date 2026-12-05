@@ -233,6 +233,8 @@ function FieldInput({ field, value, path, products }: FieldInputProps) {
           <FilePicker
             name={`${path}.file`}
             kind="pdf"
+            sendTo="pdf"
+            maxMegabytes={50}
             label={address ? 'Replace the PDF' : 'Choose a PDF'}
           />
           {field.help && <p className={styles.muted}>{field.help}</p>}
@@ -256,6 +258,8 @@ function FieldInput({ field, value, path, products }: FieldInputProps) {
           <FilePicker
             name={`${path}.file`}
             kind="photo"
+            sendTo="photo"
+            maxMegabytes={80}
             label={photo.src ? 'Replace the photo' : 'Choose a photo'}
             hint="Made smaller for the web when you save."
           />

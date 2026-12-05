@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { uploadDocument, uploadPhoto } from '@/features/admin';
-import { done, failed, staffApi, text } from '@/features/staff';
+import { done, failed, refused, saved, staffApi, text, type FormResult } from '@/features/staff';
 import { dataFromForm, uploadPaths, type Field, type Uploaded } from './fields';
 import { liveEntries, unsavedEntries } from './live-content';
 import { fromLondonTime } from '@/lib/london-time';
@@ -20,17 +20,22 @@ async function typeInfo(type: string): Promise<ContentTypeInfo | undefined> {
   return (data as ContentTypeInfo[]).find((entry) => entry.type === type);
 }
 
-async function formData(fields: Field[], form: FormData, page: string) {
+type Built =
+  { ok: true; data: Record<string, unknown> } | { ok: false; field: string; problem: string };
+
+// The document's data from the form, with any chosen photos and PDFs sent to the library first.
+async function formData(fields: Field[], form: FormData): Promise<Built> {
   const uploaded: Uploaded = {};
   for (const { path, kind } of uploadPaths(fields, form)) {
+    const field = `${path}.file`;
     if (kind === 'file') {
-      const result = await uploadDocument(form, `${path}.file`);
-      if (!result.ok) failed(page, result.problem);
+      const result = await uploadDocument(form, field);
+      if (!result.ok) return { ok: false, field, problem: result.problem };
       if (result.url) uploaded[path] = result.url;
       continue;
     }
-    const result = await uploadPhoto(form, `${path}.file`);
-    if (!result.ok) failed(page, result.problem);
+    const result = await uploadPhoto(form, field);
+    if (!result.ok) return { ok: false, field, problem: result.problem };
     if (result.photo) {
       uploaded[path] = {
         src: result.photo.url,
@@ -39,7 +44,7 @@ async function formData(fields: Field[], form: FormData, page: string) {
       };
     }
   }
-  return dataFromForm(fields, form, uploaded);
+  return { ok: true, data: dataFromForm(fields, form, uploaded) };
 }
 
 export async function createContent(form: FormData) {
@@ -132,51 +137,62 @@ export async function deleteContent(form: FormData) {
 }
 
 // One form, several buttons: save the draft, then publish or unpublish it if asked to.
-export async function saveContent(form: FormData) {
+export async function saveContent(_: FormResult | null, form: FormData): Promise<FormResult> {
   const id = text(form, 'id') ?? '';
   const page = `/content/edit/${id}/`;
   const intent = text(form, 'intent') ?? 'save';
   const api = await staffApi();
   const info = await typeInfo(text(form, 'type') ?? '');
-  if (!info) failed('/content/', 'Unknown content type');
+  if (!info) return refused('Unknown content type');
+  const list = `/content/${info.type}/`;
 
   if (intent === 'delete') {
     const { error } = await api.DELETE('/content/documents/{id}', { params: { path: { id } } });
-    if (error) failed(page, problemText(error));
-    done(`/content/${info.type}/`, 'Deleted. It can be brought back from the change log.');
+    if (error) return refused(problemText(error));
+    return saved('Deleted. It can be brought back from the change log.', [list], list);
   }
 
-  const saved = await api.PUT('/content/documents/{id}', {
+  const built = await formData(info.fields, form);
+  if (!built.ok) return refused(built.problem, { [built.field]: built.problem });
+  const draft = await api.PUT('/content/documents/{id}', {
     params: { path: { id } },
-    body: { data: await formData(info.fields, form, page) },
+    body: { data: built.data },
   });
-  if (!saved.data) failed(page, problemText(saved.error));
+  if (!draft.data) return refused(problemText(draft.error));
 
-  if (intent === 'publish') {
-    const { error } = await api.POST('/content/documents/{id}/publish', {
-      params: { path: { id } },
-    });
-    if (error) failed(page, problemText(error));
-    done(page, 'Published. The site shows it now.');
-  }
-  if (intent === 'release') {
-    const releaseId = text(form, 'releaseId') ?? '';
-    const { error } = await api.POST('/content/releases/{id}/items', {
-      params: { path: { id: releaseId } },
-      body: { documentId: id },
-    });
-    if (error) failed(page, problemText(error));
-    done(page, 'Draft saved and added to the release. It goes live with the release.');
-  }
-  if (intent === 'unpublish') {
-    const { error } = await api.POST('/content/documents/{id}/unpublish', {
-      params: { path: { id } },
-    });
-    if (error) failed(page, problemText(error));
-    done(page, 'Taken off the site. The draft is kept.');
-  }
-  done(page, 'Draft saved. The site still shows the published version.');
+  const step = STEPS[intent];
+  if (!step) return saved('Draft saved. The site still shows the published version.', [page, list]);
+  const { error } = await step(api, id, form);
+  if (error) return refused(`The draft is saved, but: ${problemText(error)}`);
+  return saved(step.done, [page, list]);
 }
+
+type Api = Awaited<ReturnType<typeof staffApi>>;
+type Step = ((api: Api, id: string, form: FormData) => Promise<{ error?: unknown }>) & {
+  done: string;
+};
+
+const step = (
+  done: string,
+  run: (api: Api, id: string, form: FormData) => Promise<{ error?: unknown }>,
+) => Object.assign(run, { done });
+
+const STEPS: Record<string, Step | undefined> = {
+  publish: step('Published. The site shows it now.', (api, id) =>
+    api.POST('/content/documents/{id}/publish', { params: { path: { id } } }),
+  ),
+  release: step(
+    'Draft saved and added to the release. It goes live with the release.',
+    (api, id, form) =>
+      api.POST('/content/releases/{id}/items', {
+        params: { path: { id: text(form, 'releaseId') ?? '' } },
+        body: { documentId: id },
+      }),
+  ),
+  unpublish: step('Taken off the site. The draft is kept.', (api, id) =>
+    api.POST('/content/documents/{id}/unpublish', { params: { path: { id } } }),
+  ),
+};
 
 const RELEASES = '/content/releases/';
 

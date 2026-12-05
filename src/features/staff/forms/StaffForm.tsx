@@ -17,6 +17,8 @@ import { check, fieldsOf, type FieldProblems, type FormRules } from './checks';
 import { setFormState } from './form-state';
 import type { FormAction, FormResult } from './result';
 import { toast } from './toasts';
+import { reportProblem } from '@/lib/report-problem';
+import { BeforeSaveContext, type BeforeSave } from './uploads-context';
 import styles from './StaffForm.module.css';
 
 interface Props {
@@ -30,6 +32,8 @@ interface Props {
   summary?: boolean;
   // No toasts, for pages that show the result themselves, such as the product editor's activity.
   quiet?: boolean;
+  // Fills the width of the page, as the content studio does.
+  wide?: boolean;
 }
 
 interface Shown {
@@ -70,6 +74,7 @@ export function StaffForm({
   onSaved,
   summary: showSummary = true,
   quiet = false,
+  wide = false,
 }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const summary = useRef<HTMLDivElement>(null);
@@ -123,13 +128,39 @@ export function StaffForm({
     }
   };
 
-  const send = (data: FormData) =>
+  const steps = useRef(new Set<BeforeSave>());
+  const addStep = useCallback((step: BeforeSave) => {
+    steps.current.add(step);
+    return () => void steps.current.delete(step);
+  }, []);
+
+  const send = (element: HTMLFormElement, submitter: HTMLElement | null) =>
     startTransition(async () => {
+      const sent: { field: string; value: string }[] = [];
+      for (const step of steps.current) {
+        const outcome = await step();
+        if (outcome && 'problem' in outcome) {
+          finish({
+            ok: false,
+            problems: [outcome.problem],
+            fields: { [outcome.field]: outcome.problem },
+          });
+          return;
+        }
+        if (outcome) sent.push(outcome);
+      }
+      const data = new FormData(element, submitter);
+      for (const { field, value } of sent) data.set(field, value);
       try {
         finish(await action(null, data));
-      } catch {
+      } catch (error) {
+        reportProblem({
+          area: 'admin',
+          message: `Saving ${id} failed`,
+          detail: error instanceof Error ? error.message : String(error),
+        });
         toast.failure("Couldn't reach the server", 'Your changes are still here.', () =>
-          send(data),
+          send(element, submitter),
         );
       }
     });
@@ -195,54 +226,56 @@ export function StaffForm({
       return;
     }
     show(NONE, false);
-    const data = new FormData(element, (event.nativeEvent as SubmitEvent).submitter);
-    send(data);
+    send(element, (event.nativeEvent as SubmitEvent).submitter);
   };
 
   const entries = Object.entries(shown.fields);
   const count = entries.length + shown.general.length;
 
   return (
-    <FormValidationContext.Provider value={shown.fields}>
-      <form
-        ref={form}
-        id={id}
-        noValidate
-        onSubmit={submit}
-        onChange={changed}
-        onBlur={left}
-        className={className}
-        aria-busy={pending || undefined}
-      >
-        {showSummary && count > 0 && (
-          <div ref={summary} className={styles.summary} tabIndex={-1} role="alert">
-            <strong>
-              {count === 1
-                ? '1 thing to fix before saving'
-                : `${count} things to fix before saving`}
-            </strong>
-            <ul>
-              {entries.map(([name, problem]) => (
-                <li key={name}>
-                  <a
-                    href={`#${name}`}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      goTo(fieldNamed(form.current, name));
-                    }}
-                  >
-                    {problem}
-                  </a>
-                </li>
-              ))}
-              {shown.general.map((problem) => (
-                <li key={problem}>{problem}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <Fragment key={version}>{children}</Fragment>
-      </form>
-    </FormValidationContext.Provider>
+    <BeforeSaveContext.Provider value={addStep}>
+      <FormValidationContext.Provider value={shown.fields}>
+        <form
+          ref={form}
+          id={id}
+          noValidate
+          onSubmit={submit}
+          onChange={changed}
+          onBlur={left}
+          className={className}
+          aria-busy={pending || undefined}
+          data-wide={wide ? '' : undefined}
+        >
+          {showSummary && count > 0 && (
+            <div ref={summary} className={styles.summary} tabIndex={-1} role="alert">
+              <strong>
+                {count === 1
+                  ? '1 thing to fix before saving'
+                  : `${count} things to fix before saving`}
+              </strong>
+              <ul>
+                {entries.map(([name, problem]) => (
+                  <li key={name}>
+                    <a
+                      href={`#${name}`}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        goTo(fieldNamed(form.current, name));
+                      }}
+                    >
+                      {problem}
+                    </a>
+                  </li>
+                ))}
+                {shown.general.map((problem) => (
+                  <li key={problem}>{problem}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <Fragment key={version}>{children}</Fragment>
+        </form>
+      </FormValidationContext.Provider>
+    </BeforeSaveContext.Provider>
   );
 }
