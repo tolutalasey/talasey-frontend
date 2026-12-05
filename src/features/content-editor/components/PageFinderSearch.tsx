@@ -1,6 +1,7 @@
 'use client';
 
 import NextLink from 'next/link';
+import { FormButton } from '@/ui/Button/FormButton';
 import { useState } from 'react';
 import { ChevronRightIcon, SearchIcon, staffStyles as styles } from '@/features/staff/client';
 import { editLiveContent } from '../actions';
@@ -54,9 +55,9 @@ export function PageFinderSearch({ pages }: { pages: FoundPage[] }) {
                   <form action={editLiveContent}>
                     <input type="hidden" name="type" value={page.live?.type} />
                     <input type="hidden" name="key" value={page.live?.key} />
-                    <button type="submit" className={`${styles.listTitle} ${styles.linkButton}`}>
+                    <FormButton className={`${styles.listTitle} ${styles.linkButton}`}>
                       {page.title}
-                    </button>
+                    </FormButton>
                   </form>
                 )}
                 <span className={styles.listSub}>{page.kind}</span>

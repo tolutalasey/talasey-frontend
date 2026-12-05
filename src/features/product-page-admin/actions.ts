@@ -3,7 +3,16 @@
 import { problemOf, savedText, storeProduct } from '@/features/admin';
 import { dataFromForm, liveEntries, type Field } from '@/features/content-editor';
 import { redirect } from 'next/navigation';
-import { failed, refused, saved, staffApi, text, type FormResult } from '@/features/staff';
+import {
+  failed,
+  type FormResult,
+  refused,
+  saved,
+  staffAction,
+  staffApi,
+  staffStep,
+  text,
+} from '@/features/staff';
 import { builtInProductWords } from '@/features/product';
 import { EXTRAS, HOME, savedDocument } from './loaders.server';
 import { WORDS_PREFIX } from './types';
@@ -78,15 +87,18 @@ async function saveFeatured(api: Api, form: FormData, handle: string): Promise<s
       : ' It is no longer featured on the homepage.';
 }
 
-export async function saveProductPage(_: FormResult | null, form: FormData): Promise<FormResult> {
-  const stored = await storeProduct(form);
-  if (!stored.ok) return refused(stored.problems, stored.fields);
-  const { page, input } = stored;
-  const api = await staffApi();
-  const problem = await saveWords(api, form, input.handle);
-  if (problem) return refused(problem);
-  return saved(`${savedText(input)}${await saveFeatured(api, form, input.handle)}`, [page]);
-}
+export const saveProductPage = staffAction(
+  'Save product page',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const stored = await storeProduct(form);
+    if (!stored.ok) return refused(stored.problems, stored.fields);
+    const { page, input } = stored;
+    const api = await staffApi();
+    const problem = await saveWords(api, form, input.handle);
+    if (problem) return refused(problem);
+    return saved(`${savedText(input)}${await saveFeatured(api, form, input.handle)}`, [page]);
+  },
+);
 
 const OLD_WORDS_PAGE = '/admin/catalogue/';
 const TIME_BUDGET_MS = 40_000;
@@ -95,7 +107,7 @@ const BATCH = 5;
 // Saves the words copied from the current site as each product's own page words, so they can be
 // downloaded in the master sheet and edited there. Stops before the server's time limit; running
 // it again carries on where it left off.
-export async function loadOldProductWords(form: FormData) {
+export const loadOldProductWords = staffStep('Load old product words', async (form: FormData) => {
   const after = text(form, 'after') ?? '';
   const started = Date.now();
   const api = await staffApi();
@@ -148,4 +160,4 @@ export async function loadOldProductWords(form: FormData) {
       ? `error=${encodeURIComponent(`${summary}\nNot loaded:\n${problems.join('\n')}`)}`
       : `message=${encodeURIComponent(summary)}`;
   redirect(`${OLD_WORDS_PAGE}?${outcome}${next}`);
-}
+});

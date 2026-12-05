@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorCatcher } from '@/lib/problems/ErrorCatcher';
 import { createToastQueue, ToastRegion } from '@/ui/Toast/Toast';
 
 const queue = createToastQueue();
@@ -28,10 +29,22 @@ export const toast = {
     failures.add(key);
     return key;
   },
+  close: (key: string) => queue.close(key),
   undo: (title: string, onUndo: () => void) =>
     queue.add({ title, tone: 'success', action: { label: 'Undo', onAction: onUndo } }),
 };
 
 export function StaffToasts() {
-  return <ToastRegion queue={queue} look="quiet" />;
+  return (
+    <>
+      <ToastRegion queue={queue} look="quiet" />
+      <ErrorCatcher
+        area="admin"
+        failed={toast.failure}
+        notice={toast.success}
+        close={toast.close}
+        withReference
+      />
+    </>
+  );
 }

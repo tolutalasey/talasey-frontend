@@ -20,7 +20,8 @@ export type SkuProblem = Json<
   paths['/admin/catalogue/sku-checks']['get']['responses'][200]
 >[number];
 export type AuditEntry = Json<paths['/admin/audit']['get']['responses'][200]>[number];
-export type ErrorEntry = Json<paths['/admin/errors']['get']['responses'][200]>[number];
+export type ErrorGroupEntry = Json<paths['/admin/errors']['get']['responses'][200]>[number];
+export type ErrorHitEntry = Json<paths['/admin/errors/{id}/hits']['get']['responses'][200]>[number];
 export type StaffAccount = Json<paths['/admin/users']['get']['responses'][200]>[number];
 
 // Plain names, with the code from the product template spec in brackets so both still read.

@@ -1,5 +1,6 @@
 import { Button } from '@/ui/Button/Button';
 import { TextField } from '@/ui/TextField/TextField';
+import { FormButton } from '@/ui/Button/FormButton';
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 import {
@@ -83,9 +84,9 @@ function UnsavedRow({ type, entry, icon }: { type: string; entry: LiveEntry; ico
         <form action={editLiveContent}>
           <input type="hidden" name="type" value={type} />
           <input type="hidden" name="key" value={entry.key} />
-          <button type="submit" className={`${styles.listTitle} ${styles.linkButton}`}>
+          <FormButton className={`${styles.listTitle} ${styles.linkButton}`}>
             {entry.title}
-          </button>
+          </FormButton>
         </form>
         <span className={styles.listSub}>As the site shows it now. Open it to change it.</span>
       </span>

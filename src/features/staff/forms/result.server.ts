@@ -1,5 +1,10 @@
 import 'server-only';
 import { revalidatePath } from 'next/cache';
+import { unstable_rethrow } from 'next/navigation';
+import { failureOf, guarded, type Failure } from '@/lib/problems/guard.server';
+import { cameFrom } from '@/lib/problems/log.server';
+import { failed } from '../feedback';
+import { sessionToken } from '../session.server';
 import type { FormResult } from './result';
 
 // The action worked: the pages it changed are drawn again from fresh data.
@@ -24,3 +29,39 @@ export const problemText = (error: unknown, fallback: string) => {
       ? message
       : fallback;
 };
+
+// A staff action that can never throw into the page: anything unexpected comes back as a
+// refused result with a reference, and is logged.
+export function staffAction<Args extends unknown[]>(
+  name: string,
+  run: (...args: Args) => Promise<FormResult>,
+) {
+  return guarded(
+    'admin',
+    name,
+    run,
+    ({ message, reference }: Failure, ..._: Args): FormResult => ({
+      ok: false,
+      problems: [message],
+      ...(reference && { reference }),
+    }),
+    sessionToken,
+  );
+}
+
+// The same for actions that finish by going to a page: anything unexpected goes back to the
+// page it came from with a calm message and a reference, and is logged.
+export function staffStep<Args extends unknown[]>(
+  name: string,
+  run: (...args: Args) => Promise<void>,
+) {
+  return async (...args: Args): Promise<void> => {
+    try {
+      await run(...args);
+    } catch (error) {
+      unstable_rethrow(error);
+      const { message, reference } = await failureOf('admin', name, error, await sessionToken());
+      failed(await cameFrom(), reference ? `${message} Ref ${reference}` : message);
+    }
+  };
+}

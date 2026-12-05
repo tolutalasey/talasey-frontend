@@ -22,8 +22,18 @@ export type ToastQueue = AriaToastQueue<ToastMessage>;
 
 // Toasts stay until closed: PRD section 12 asks for no time limits. React Aria's toast is still
 // marked unstable, so it is only used through this file.
+// The same message twice in a row shows once, so a failure repeating never stacks up toasts.
 export function createToastQueue(): ToastQueue {
-  return new AriaToastQueue<ToastMessage>({ maxVisibleToasts: 3 });
+  const queue = new AriaToastQueue<ToastMessage>({ maxVisibleToasts: 3 });
+  const add = queue.add.bind(queue);
+  queue.add = (content, options) => {
+    const same = queue.visibleToasts.find(
+      ({ content: shown }) =>
+        shown.title === content.title && shown.description === content.description,
+    );
+    return same ? same.key : add(content, options);
+  };
+  return queue;
 }
 
 export function ToastRegion({ queue, look }: { queue: ToastQueue; look?: 'quiet' }) {

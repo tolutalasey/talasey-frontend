@@ -1,14 +1,21 @@
+import NextLink from 'next/link';
 import { AlertIcon, EmptyState, staffStyles as styles } from '@/features/staff';
-import type { ErrorEntry } from '../types';
+import type { ErrorGroupEntry, ErrorHitEntry } from '../types';
 import log from './ErrorLog.module.css';
 
-const AREA_LABEL: Record<ErrorEntry['area'], string> = {
+export const AREA_LABEL: Record<ErrorGroupEntry['area'], string> = {
   admin: 'Admin',
   shop: 'Shop',
   server: 'Server',
 };
 
-const when = (iso: string) =>
+export const STATUS_LABEL: Record<ErrorGroupEntry['status'], string> = {
+  new: 'New',
+  fixed: 'Fixed',
+  ignored: 'Ignored',
+};
+
+export const when = (iso: string) =>
   new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
     month: 'short',
@@ -17,7 +24,7 @@ const when = (iso: string) =>
     timeZone: 'Europe/London',
   }).format(new Date(iso));
 
-const browserOf = (agent: string | null) => {
+export const browserOf = (agent: string | null) => {
   if (!agent) return null;
   const browser = /Edg\//.test(agent)
     ? 'Edge'
@@ -40,43 +47,86 @@ const browserOf = (agent: string | null) => {
   return system ? `${browser} on ${system}` : browser;
 };
 
-export function ErrorLog({ errors }: { errors: ErrorEntry[] }) {
-  if (errors.length === 0) {
+export const referenceOf = (hit: ErrorHitEntry) =>
+  hit.requestId ? hit.requestId.replace(/-/g, '').slice(0, 6).toUpperCase() : null;
+
+const times = (count: number) => (count === 1 ? 'once' : `${count} times`);
+const people = (count: number) => (count === 1 ? '1 person' : `${count} people`);
+
+export function ErrorLog({ groups, searched }: { groups: ErrorGroupEntry[]; searched: boolean }) {
+  if (groups.length === 0) {
     return (
       <section className={styles.panel}>
-        <EmptyState icon={<AlertIcon />} title="No problems logged">
-          When someone runs into a problem on the shop or in the admin, it shows here.
+        <EmptyState icon={<AlertIcon />} title={searched ? 'Nothing matches' : 'No problems here'}>
+          {searched
+            ? 'Try part of the message, the page, or the Ref someone sent you.'
+            : 'When someone runs into a problem on the shop, in the admin or on the server, it shows here once, however often it happens.'}
         </EmptyState>
       </section>
     );
   }
   return (
     <ol className={log.list}>
-      {errors.map((error) => (
-        <li key={error.id} className={log.entry}>
+      {groups.map((group) => (
+        <li key={group.id} className={log.entry}>
           <div className={log.head}>
-            <span className={log.area} data-area={error.area}>
-              {AREA_LABEL[error.area]}
+            <span className={log.area} data-area={group.area}>
+              {AREA_LABEL[group.area]}
             </span>
-            <strong className={log.message}>{error.message}</strong>
-            <time className={log.time} dateTime={error.createdAt}>
-              {when(error.createdAt)}
-            </time>
+            <NextLink href={`/admin/errors/${group.id}/`} className={log.message}>
+              {group.title}
+            </NextLink>
+            <span className={log.status} data-status={group.status}>
+              {STATUS_LABEL[group.status]}
+            </span>
           </div>
           <p className={log.facts}>
             {[
-              error.page,
-              error.staffName,
-              browserOf(error.userAgent),
-              error.digest && `Code ${error.digest}`,
+              group.page,
+              `Seen ${times(group.count)}`,
+              people(group.people),
+              `last ${when(group.lastSeenAt)}`,
+              group.fixedBy && `${STATUS_LABEL[group.status]} by ${group.fixedBy}`,
             ]
               .filter(Boolean)
               .join(' · ')}
           </p>
-          {error.detail && (
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function ErrorHits({ hits }: { hits: ErrorHitEntry[] }) {
+  return (
+    <ol className={log.list}>
+      {hits.map((hit) => (
+        <li key={hit.id} className={log.entry}>
+          <div className={log.head}>
+            <strong className={log.message}>{hit.staffName ?? 'Visitor'}</strong>
+            <time className={log.time} dateTime={hit.createdAt}>
+              {when(hit.createdAt)}
+            </time>
+          </div>
+          <p className={log.facts}>
+            {[hit.page, browserOf(hit.userAgent), referenceOf(hit) && `Ref ${referenceOf(hit)}`]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          {hit.trail.length > 0 && (
             <details className={log.detail}>
-              <summary>Details</summary>
-              <pre>{error.detail}</pre>
+              <summary>What they did before</summary>
+              <ol className={log.trail}>
+                {hit.trail.map((step, index) => (
+                  <li key={index}>{step}</li>
+                ))}
+              </ol>
+            </details>
+          )}
+          {(hit.detail || hit.message) && (
+            <details className={log.detail}>
+              <summary>Technical details</summary>
+              <pre>{[hit.message, hit.detail].filter(Boolean).join('\n\n')}</pre>
             </details>
           )}
         </li>

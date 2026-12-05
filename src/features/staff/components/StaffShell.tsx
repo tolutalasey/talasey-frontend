@@ -15,6 +15,8 @@ export interface StaffLink {
   label: string;
   icon: ReactNode;
   permission?: Permission;
+  // A small count beside the label, such as new problems in the error log.
+  badge?: ReactNode;
 }
 
 export interface StaffNavGroup {
@@ -89,6 +91,7 @@ export function StaffShell({ area, groups, me, children }: Props) {
                   <StaffNavLink href={link.href} title={link.label}>
                     <span className={styles.navIcon}>{link.icon}</span>
                     <span className={styles.navText}>{link.label}</span>
+                    {link.badge}
                   </StaffNavLink>
                 </li>
               ))}

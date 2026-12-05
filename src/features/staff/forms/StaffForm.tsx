@@ -14,9 +14,10 @@ import {
 import { useRouter } from 'next/navigation';
 import { FormValidationContext } from 'react-aria-components';
 import { check, fieldsOf, type FieldProblems, type FormRules } from './checks';
-import { setFormState } from './form-state';
+import { setFormState, useFormState } from './form-state';
 import type { FormAction, FormResult } from './result';
 import { toast } from './toasts';
+import { WORDING } from '@/lib/problems/wording';
 import { reportProblem } from '@/lib/report-problem';
 import { BeforeSaveContext, type BeforeSave } from './uploads-context';
 import styles from './StaffForm.module.css';
@@ -78,6 +79,15 @@ export function StaffForm({
 }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const summary = useRef<HTMLDivElement>(null);
+  const { dirty } = useFormState(id);
+
+  // Leaving or reloading with unsaved changes asks first, so typed work is never lost by accident.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [shown, setShown] = useState<Shown>(NONE);
@@ -123,7 +133,9 @@ export function StaffForm({
       },
       true,
     );
-    if (!quiet) {
+    if (result.reference) {
+      toast.failure(WORDING.ourSide.title, `Your changes are still here. Ref ${result.reference}`);
+    } else if (!quiet) {
       toast.failure("Couldn't save", 'Your changes are still here. See what to fix at the top.');
     }
   };
@@ -154,12 +166,13 @@ export function StaffForm({
       try {
         finish(await action(null, data));
       } catch (error) {
-        reportProblem({
+        const reference = reportProblem({
           area: 'admin',
           message: `Saving ${id} failed`,
           detail: error instanceof Error ? error.message : String(error),
         });
-        toast.failure("Couldn't reach the server", 'Your changes are still here.', () =>
+        const wording = navigator.onLine ? WORDING.ourSide : WORDING.offline;
+        toast.failure(wording.title, `Your changes are still here. Ref ${reference}`, () =>
           send(element, submitter),
         );
       }

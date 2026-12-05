@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import NextLink from 'next/link';
-import type { ReactNode } from 'react';
+import { cache, Suspense, type ReactNode } from 'react';
 import { OrderList, type OrderSummary } from '@/features/admin';
 import {
   AlertCircleIcon,
@@ -23,6 +23,7 @@ import {
   type Permission,
 } from '@/features/staff';
 import { toLondonTime } from '@/lib/london-time';
+import { Section } from '@/lib/problems/Section';
 
 export const metadata: Metadata = { title: 'Overview' };
 
@@ -101,7 +102,12 @@ const todayLabel = (now: Date) =>
     timeZone: 'Europe/London',
   }).format(now);
 
-function Today({ orders }: { orders: OrderSummary[] }) {
+const latestOrders = cache(
+  async (): Promise<OrderSummary[]> => (await (await staffApi()).GET('/admin/orders')).data ?? [],
+);
+
+async function Today() {
+  const orders = await latestOrders();
   const today = londonDay(new Date().toISOString());
   const placed = orders.filter((order) => londonDay(order.createdAt) === today);
   const taken = placed.reduce((sum, order) => sum + order.totalPence, 0);
@@ -155,11 +161,21 @@ function Today({ orders }: { orders: OrderSummary[] }) {
   );
 }
 
+async function LatestOrders() {
+  const orders = await latestOrders();
+  return orders.length > 0 ? (
+    <OrderList orders={orders.slice(0, 6)} />
+  ) : (
+    <EmptyState icon={<OrdersIcon />} title="No orders yet">
+      New orders show here as soon as they are paid.
+    </EmptyState>
+  );
+}
+
 export default async function AdminHome() {
   const { me } = await requireStaff('admin');
   const now = new Date();
   const seesOrders = me.permissions.includes('orders');
-  const orders = seesOrders ? ((await (await staffApi()).GET('/admin/orders')).data ?? []) : [];
   const shortcuts = SHORTCUTS.filter((entry) => me.permissions.includes(entry.permission));
 
   return (
@@ -177,7 +193,13 @@ export default async function AdminHome() {
           )
         }
       />
-      {seesOrders && <Today orders={orders} />}
+      {seesOrders && (
+        <Section area="admin" label="Today's numbers">
+          <Suspense fallback={<div className={styles.stats} aria-busy="true" />}>
+            <Today />
+          </Suspense>
+        </Section>
+      )}
 
       <div className={styles.split}>
         {seesOrders && (
@@ -190,13 +212,11 @@ export default async function AdminHome() {
                 All orders
               </NextLink>
             </div>
-            {orders.length > 0 ? (
-              <OrderList orders={orders.slice(0, 6)} />
-            ) : (
-              <EmptyState icon={<OrdersIcon />} title="No orders yet">
-                New orders show here as soon as they are paid.
-              </EmptyState>
-            )}
+            <Section area="admin" label="Latest orders">
+              <Suspense fallback={null}>
+                <LatestOrders />
+              </Suspense>
+            </Section>
           </section>
         )}
 

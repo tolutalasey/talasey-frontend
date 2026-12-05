@@ -8,7 +8,9 @@ export interface RecoveryNotice {
   // Shows the problem as a toast, with a way to try the page again.
   failed: (title: string, description: string, retry: () => void) => void;
   // Adds it to the error log staff can read.
-  report: (problem: { message: string; digest?: string; detail?: string }) => void;
+  report: (problem: { message: string; digest?: string; detail?: string }) => string;
+  // Staff see a short reference they can send on.
+  withReference?: boolean;
 }
 
 interface Props extends RecoveryNotice {
@@ -18,7 +20,7 @@ interface Props extends RecoveryNotice {
 
 // When a page can't be drawn, the visitor stays where they were: back on the page they came
 // from if they moved here within the site, with a toast saying what happened and a Try again.
-export function PageRecovery({ error, reset, failed, report }: Props) {
+export function PageRecovery({ error, reset, failed, report, withReference }: Props) {
   const router = useRouter();
   const done = useRef(false);
 
@@ -26,7 +28,7 @@ export function PageRecovery({ error, reset, failed, report }: Props) {
     if (done.current) return;
     done.current = true;
     console.error(error);
-    report({
+    const reference = report({
       message: error.message || 'A page did not load',
       digest: error.digest,
       detail: error.stack,
@@ -41,9 +43,10 @@ export function PageRecovery({ error, reset, failed, report }: Props) {
           router.push(address);
         }
       });
-    failed("That page didn't load", 'Nothing has been lost. Try again in a moment.', retry);
+    const said = 'Nothing has been lost. Try again in a moment.';
+    failed("That page didn't load", withReference ? `${said} Ref ${reference}` : said, retry);
     if (movedWithinSite()) router.back();
-  }, [error, failed, report, reset, router]);
+  }, [error, failed, report, reset, router, withReference]);
 
   return null;
 }

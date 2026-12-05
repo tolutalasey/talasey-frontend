@@ -1,6 +1,7 @@
 'use client';
 
 import NextLink from 'next/link';
+import { FormButton } from '@/ui/Button/FormButton';
 import { Button, Dialog, DialogTrigger, Heading, Popover } from 'react-aria-components';
 import { PencilIcon, TrashIcon } from './icons';
 import styles from './RowActions.module.css';
@@ -46,10 +47,10 @@ export function RowActions({
                   <Button className={styles.cancel} onPress={close}>
                     Cancel
                   </Button>
-                  <button type="submit" className={styles.confirm}>
+                  <FormButton className={styles.confirm}>
                     <TrashIcon />
                     Delete
-                  </button>
+                  </FormButton>
                 </div>
               </form>
             )}

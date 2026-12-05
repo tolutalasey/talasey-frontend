@@ -5,6 +5,7 @@ export { EmptyState } from './components/EmptyState';
 export * from './components/icons';
 export { Appear } from './components/Appear';
 export { FilePicker, type FileKind } from './components/FilePicker';
+export { NavBadge } from './components/NavBadge';
 export { NotAllowed } from './components/NotAllowed';
 export { Notice } from './components/Notice';
 export { PageHeader } from './components/PageHeader';
@@ -28,4 +29,4 @@ export {
   type StaffArea,
 } from './session.server';
 export * from './forms';
-export { problemText, refused, saved } from './forms/result.server';
+export { problemText, refused, saved, staffAction, staffStep } from './forms/result.server';

@@ -1,5 +1,6 @@
 'use client';
 
+import { useFormStatus } from 'react-dom';
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react-aria-components';
 import styles from './Button.module.css';
 
@@ -10,10 +11,32 @@ export interface ButtonProps extends Omit<AriaButtonProps, 'className' | 'style'
   className?: string;
 }
 
-export function Button({ variant = 'primary', className, ...props }: ButtonProps) {
+// A submit button knows when its form is being sent: it shows it is working and can't be
+// pressed again. With several buttons, only the one pressed shows the spinner.
+function useSending(type: ButtonProps['type'], name?: string, value?: string) {
+  const { pending, data } = useFormStatus();
+  if (type !== 'submit' || !pending) return { sending: false, waiting: false };
+  const pressed = !name || data?.get(name) === value;
+  return { sending: pressed, waiting: !pressed };
+}
+
+export function Button({
+  variant = 'primary',
+  className,
+  isPending,
+  isDisabled,
+  ...props
+}: ButtonProps) {
+  const { sending, waiting } = useSending(
+    props.type,
+    props.name,
+    props.value as string | undefined,
+  );
   return (
     <AriaButton
       {...props}
+      isPending={isPending || sending}
+      isDisabled={isDisabled || waiting}
       className={[styles.button, styles[variant], className].filter(Boolean).join(' ')}
     />
   );

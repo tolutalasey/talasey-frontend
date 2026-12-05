@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import {
   ChatIcon,
   DeliveryIcon,
@@ -7,12 +7,14 @@ import {
   HomeIcon,
   ImageIcon,
   MailIcon,
+  NavBadge,
   OrdersIcon,
   ProductsIcon,
   requireStaff,
   SampleIcon,
   ShieldIcon,
   StaffShell,
+  staffApi,
   SwatchIcon,
   TagIcon,
   TeamIcon,
@@ -93,10 +95,25 @@ const GROUPS: StaffNavGroup[] = [
       },
       { href: '/admin/users/', label: 'Staff', icon: <TeamIcon />, permission: 'users' },
       { href: '/admin/log/', label: 'Change log', icon: <HistoryIcon />, permission: 'audit' },
-      { href: '/admin/errors/', label: 'Error log', icon: <AlertIcon />, permission: 'audit' },
+      {
+        href: '/admin/errors/',
+        label: 'Error log',
+        icon: <AlertIcon />,
+        permission: 'audit',
+        badge: (
+          <Suspense fallback={null}>
+            <NewProblems />
+          </Suspense>
+        ),
+      },
     ],
   },
 ];
+
+async function NewProblems() {
+  const { data } = await (await staffApi()).GET('/admin/errors/new-count');
+  return <NavBadge count={data?.count ?? 0} label="new problems" />;
+}
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const { me } = await requireStaff('admin');

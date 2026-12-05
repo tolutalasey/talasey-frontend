@@ -13,6 +13,9 @@ export const appToast = {
       tone: 'error',
       ...(retry && { action: { label: 'Try again', onAction: retry } }),
     }),
+  notice: (title: string, description?: string) =>
+    queue.add({ title, description, tone: 'success' }, { timeout: 5000 }),
+  close: (key: string) => queue.close(key),
 };
 
 export function AppToasts() {

@@ -1,5 +1,6 @@
 import { Button } from '@/ui/Button/Button';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
+import { FormButton } from '@/ui/Button/FormButton';
 import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextField } from '@/ui/TextField/TextField';
 import {
@@ -164,10 +165,10 @@ export function PromotionsAdmin({ promotions, now }: { promotions: Promotion[]; 
                     </form>
                     <form action={deletePromotion} className={styles.actions}>
                       <input type="hidden" name="id" value={promotion.id} />
-                      <button type="submit" className={styles.dangerButton}>
+                      <FormButton className={styles.dangerButton}>
                         <TrashIcon />
                         Remove {promotion.name}
-                      </button>
+                      </FormButton>
                     </form>
                   </div>
                 </details>

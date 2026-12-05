@@ -29,4 +29,7 @@ export { problemOf, savedText, storeProduct } from './product-store.server';
 export { staffDownload } from './staff-download.server';
 export type { ActivityLine } from './components/ProductReadiness';
 export { activityLines } from './activity';
-export { ErrorLog } from './components/ErrorLog';
+export { AREA_LABEL, ErrorHits, ErrorLog, STATUS_LABEL, when } from './components/ErrorLog';
+export { default as errorLogStyles } from './components/ErrorLog.module.css';
+export { ErrorActions } from './components/ErrorActions';
+export { setErrorStatus } from './error-actions';

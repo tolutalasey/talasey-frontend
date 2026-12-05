@@ -4,14 +4,16 @@ import { revalidatePath } from 'next/cache';
 import {
   done,
   failed,
+  type FormResult,
   lines,
   pence,
   refused,
   saved,
+  staffAction,
   staffApi,
+  staffStep,
   text,
   whole,
-  type FormResult,
 } from '@/features/staff';
 import { savedText, storeProduct } from './product-store.server';
 import { promotionFromForm } from './promotion-form';
@@ -25,45 +27,54 @@ const messageOf = (error: unknown) =>
 
 const id = (form: FormData) => text(form, 'id') ?? '';
 
-export async function createProduct(_: FormResult | null, form: FormData): Promise<FormResult> {
-  const api = await staffApi();
-  const { data, error } = await api.POST('/admin/products', {
-    body: { title: text(form, 'title') ?? '' },
-  });
-  if (!data) return refused(messageOf(error), { title: messageOf(error) });
-  return saved(
-    'Product created. Add its details, then publish it.',
-    ['/admin/products/'],
-    `/admin/products/${data.id}/`,
-  );
-}
+export const createProduct = staffAction(
+  'Create product',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const api = await staffApi();
+    const { data, error } = await api.POST('/admin/products', {
+      body: { title: text(form, 'title') ?? '' },
+    });
+    if (!data) return refused(messageOf(error), { title: messageOf(error) });
+    return saved(
+      'Product created. Add its details, then publish it.',
+      ['/admin/products/'],
+      `/admin/products/${data.id}/`,
+    );
+  },
+);
 
-export async function saveProduct(_: FormResult | null, form: FormData): Promise<FormResult> {
-  const stored = await storeProduct(form);
-  return stored.ok ? saved(savedText(stored.input)) : refused(stored.problems, stored.fields);
-}
+export const saveProduct = staffAction(
+  'Save product',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const stored = await storeProduct(form);
+    return stored.ok ? saved(savedText(stored.input)) : refused(stored.problems, stored.fields);
+  },
+);
 
-export async function deleteProduct(_: FormResult | null, form: FormData): Promise<FormResult> {
-  const productId = id(form);
-  if (form.get('confirm') !== 'on') return refused('Confirm the delete first');
-  const api = await staffApi();
-  const { error } = await api.DELETE('/admin/products/{id}', {
-    params: { path: { id: productId } },
-  });
-  if (error) return refused(messageOf(error));
-  return saved(
-    'Product deleted. You can bring it back from the change log.',
-    ['/admin/products/'],
-    '/admin/products/',
-  );
-}
+export const deleteProduct = staffAction(
+  'Delete product',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const productId = id(form);
+    if (form.get('confirm') !== 'on') return refused('Confirm the delete first');
+    const api = await staffApi();
+    const { error } = await api.DELETE('/admin/products/{id}', {
+      params: { path: { id: productId } },
+    });
+    if (error) return refused(messageOf(error));
+    return saved(
+      'Product deleted. You can bring it back from the change log.',
+      ['/admin/products/'],
+      '/admin/products/',
+    );
+  },
+);
 
 // The products list's delete, which goes back to the list with what happened.
-export async function deleteProductRow(form: FormData) {
+export const deleteProductRow = staffStep('Delete product row', async (form: FormData) => {
   const result = await deleteProduct(null, form);
   if (result.ok) done('/admin/products/', result.message);
   failed('/admin/products/', result.problems.join('\n'));
-}
+});
 
 const coloursFrom = (form: FormData) =>
   lines(text(form, 'colours')).map((line) => {
@@ -72,7 +83,7 @@ const coloursFrom = (form: FormData) =>
     return { name, hex, photoUrl: null, ...(existing && { id: existing }) };
   });
 
-export async function saveColourSet(form: FormData) {
+export const saveColourSet = staffStep('Save colour set', async (form: FormData) => {
   const setId = text(form, 'id');
   const body = { name: text(form, 'name') ?? '', colours: coloursFrom(form) };
   const api = await staffApi();
@@ -82,18 +93,18 @@ export async function saveColourSet(form: FormData) {
   const page = setId ? `/admin/colour-sets/${setId}/` : '/admin/colour-sets/';
   if (!result.data) failed(page, messageOf(result.error));
   done(`/admin/colour-sets/${result.data.id}/`, 'Colour set saved.');
-}
+});
 
-export async function deleteColourSet(form: FormData) {
+export const deleteColourSet = staffStep('Delete colour set', async (form: FormData) => {
   const api = await staffApi();
   const { error } = await api.DELETE('/admin/colour-sets/{id}', {
     params: { path: { id: id(form) } },
   });
   if (error) failed(`/admin/colour-sets/${id(form)}/`, messageOf(error));
   done('/admin/colour-sets/', 'Colour set deleted.');
-}
+});
 
-export async function refundOrder(form: FormData) {
+export const refundOrder = staffStep('Refund order', async (form: FormData) => {
   const orderId = id(form);
   const amountPence = pence(form, 'amount');
   const page = `/admin/orders/${orderId}/`;
@@ -106,9 +117,9 @@ export async function refundOrder(form: FormData) {
   });
   if (error) failed(page, messageOf(error));
   done(page, 'Refunded.');
-}
+});
 
-export async function saveZone(form: FormData) {
+export const saveZone = staffStep('Save zone', async (form: FormData) => {
   const zone = text(form, 'zone') ?? '';
   const page = `/admin/delivery/${zone}/`;
   const rates = lines(text(form, 'rates')).map((line) => {
@@ -133,9 +144,9 @@ export async function saveZone(form: FormData) {
   });
   if (error) failed(text(form, 'existing') ? page : '/admin/delivery/', messageOf(error));
   done(page, 'Delivery zone saved. New quotes use it straight away.');
-}
+});
 
-export async function deleteZone(form: FormData) {
+export const deleteZone = staffStep('Delete zone', async (form: FormData) => {
   const zone = text(form, 'zone') ?? '';
   const api = await staffApi();
   const { error } = await api.DELETE('/admin/delivery/zones/{zone}', {
@@ -143,9 +154,9 @@ export async function deleteZone(form: FormData) {
   });
   if (error) failed(`/admin/delivery/${zone}/`, messageOf(error));
   done('/admin/delivery/', `${zone} deleted.`);
-}
+});
 
-export async function restoreChange(form: FormData) {
+export const restoreChange = staffStep('Restore change', async (form: FormData) => {
   const back = text(form, 'back') ?? '/admin/log/';
   const api = await staffApi();
   const { error } = await api.POST('/admin/audit/{id}/restore', {
@@ -153,9 +164,9 @@ export async function restoreChange(form: FormData) {
   });
   if (error) failed(back, messageOf(error));
   done(back, 'Put back as it was before that change.');
-}
+});
 
-export async function createStaff(form: FormData) {
+export const createStaff = staffStep('Create staff', async (form: FormData) => {
   const api = await staffApi();
   const { error } = await api.POST('/admin/users', {
     body: {
@@ -168,9 +179,9 @@ export async function createStaff(form: FormData) {
   });
   if (error) failed('/admin/users/', messageOf(error));
   done('/admin/users/', 'Account created. Give them their password in person.');
-}
+});
 
-export async function updateStaff(form: FormData) {
+export const updateStaff = staffStep('Update staff', async (form: FormData) => {
   const api = await staffApi();
   const password = text(form, 'password');
   const { error } = await api.PATCH('/admin/users/{id}', {
@@ -185,19 +196,19 @@ export async function updateStaff(form: FormData) {
   });
   if (error) failed('/admin/users/', messageOf(error));
   done('/admin/users/', 'Account updated.');
-}
+});
 
 const SAMPLES = '/admin/samples/';
 
-export async function markSamplesSent(form: FormData) {
+export const markSamplesSent = staffStep('Mark samples sent', async (form: FormData) => {
   const { error } = await (
     await staffApi()
   ).POST('/admin/samples/requests/{id}/dispatch', { params: { path: { id: id(form) } } });
   if (error) failed(SAMPLES, messageOf(error));
   done(SAMPLES, 'Marked as sent. The customer has an email to say they are on their way.');
-}
+});
 
-export async function addSampleOffer(form: FormData) {
+export const addSampleOffer = staffStep('Add sample offer', async (form: FormData) => {
   const { error } = await (
     await staffApi()
   ).POST('/admin/samples/offers', {
@@ -205,9 +216,9 @@ export async function addSampleOffer(form: FormData) {
   });
   if (error) failed(SAMPLES, messageOf(error));
   done(SAMPLES, 'Sample added. The shop offers it now.');
-}
+});
 
-export async function changeSampleOffer(form: FormData) {
+export const changeSampleOffer = staffStep('Change sample offer', async (form: FormData) => {
   const api = await staffApi();
   const path = { params: { path: { id: id(form) } } };
   if (form.get('intent') === 'delete') {
@@ -221,11 +232,11 @@ export async function changeSampleOffer(form: FormData) {
   });
   if (error) failed(SAMPLES, messageOf(error));
   done(SAMPLES, form.get('intent') === 'start' ? 'Offered again.' : 'No longer offered.');
-}
+});
 
 const PROMOTIONS = '/admin/promotions/';
 
-export async function savePromotion(form: FormData) {
+export const savePromotion = staffStep('Save promotion', async (form: FormData) => {
   const { promotion, problems } = promotionFromForm(form);
   if (problems.length > 0) failed(PROMOTIONS, problems.join('\n'));
   const api = await staffApi();
@@ -238,17 +249,17 @@ export async function savePromotion(form: FormData) {
     : await api.POST('/admin/promotions', { body: promotion });
   if (error) failed(PROMOTIONS, messageOf(error));
   done(PROMOTIONS, promotionId ? 'Promotion saved.' : `${promotion.name} added.`);
-}
+});
 
-export async function deletePromotion(form: FormData) {
+export const deletePromotion = staffStep('Delete promotion', async (form: FormData) => {
   const { error } = await (
     await staffApi()
   ).DELETE('/admin/promotions/{id}', { params: { path: { id: id(form) } } });
   if (error) failed(PROMOTIONS, messageOf(error));
   done(PROMOTIONS, 'Promotion removed.');
-}
+});
 
-export async function setEnquiryStatus(form: FormData) {
+export const setEnquiryStatus = staffStep('Set enquiry status', async (form: FormData) => {
   const page = `/admin/enquiries/${id(form)}/`;
   const status = text(form, 'status');
   if (status !== 'new' && status !== 'in-progress' && status !== 'done') {
@@ -263,11 +274,11 @@ export async function setEnquiryStatus(form: FormData) {
   if (error) failed(page, messageOf(error));
   revalidatePath('/admin/enquiries/');
   done(page, 'Status saved.');
-}
+});
 
 const ASSISTANT = '/admin/assistant/';
 
-export async function switchAssistant(form: FormData) {
+export const switchAssistant = staffStep('Switch assistant', async (form: FormData) => {
   const on = text(form, 'on') === 'yes';
   const { error } = await (await staffApi()).PUT('/admin/assistant/switch', { body: { on } });
   if (error) failed(ASSISTANT, messageOf(error));
@@ -276,4 +287,4 @@ export async function switchAssistant(form: FormData) {
     ASSISTANT,
     on ? 'Tala is on. The chat shows on the site.' : 'Tala is off. The chat is hidden.',
   );
-}
+});

@@ -90,3 +90,30 @@
   background: var(--color-stone50);
   color: var(--color-ink);
 }
+
+.button[data-pending] {
+  cursor: progress;
+}
+
+.button[data-pending]::before {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  content: '';
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button[data-pending]::before {
+    animation-duration: 2s;
+  }
+}

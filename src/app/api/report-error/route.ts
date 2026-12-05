@@ -5,7 +5,7 @@ import { sessionToken } from '@/features/staff';
 // Passes a problem a page ran into on to the error log, with who was signed in when it was staff.
 export async function POST(request: NextRequest) {
   const body = await request.text();
-  if (body.length > 12_000) return new NextResponse(null, { status: 413 });
+  if (body.length > 16_000) return new NextResponse(null, { status: 413 });
   const token = await sessionToken();
   await fetch(new URL('/errors', apiUrl()), {
     method: 'POST',

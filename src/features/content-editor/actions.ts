@@ -2,7 +2,17 @@
 
 import { redirect } from 'next/navigation';
 import { uploadDocument, uploadPhoto } from '@/features/admin';
-import { done, failed, refused, saved, staffApi, text, type FormResult } from '@/features/staff';
+import {
+  done,
+  failed,
+  type FormResult,
+  refused,
+  saved,
+  staffAction,
+  staffApi,
+  staffStep,
+  text,
+} from '@/features/staff';
 import { dataFromForm, uploadPaths, type Field, type Uploaded } from './fields';
 import { liveEntries, unsavedEntries } from './live-content';
 import { fromLondonTime } from '@/lib/london-time';
@@ -47,7 +57,7 @@ async function formData(fields: Field[], form: FormData): Promise<Built> {
   return { ok: true, data: dataFromForm(fields, form, uploaded) };
 }
 
-export async function createContent(form: FormData) {
+export const createContent = staffStep('Create content', async (form: FormData) => {
   const type = text(form, 'type') ?? '';
   const info = await typeInfo(type);
   if (!info) failed('/content/', 'Unknown content type');
@@ -58,11 +68,11 @@ export async function createContent(form: FormData) {
   });
   if (!data) failed(`/content/${type}/`, problemText(error));
   redirect(`/content/edit/${data.id}/`);
-}
+});
 
 // Opens a page the site shows but nobody has saved in /content: its entry starts from what
 // shoppers see now and is published straight away, so the editor and the site agree.
-export async function editLiveContent(form: FormData) {
+export const editLiveContent = staffStep('Edit live content', async (form: FormData) => {
   const type = text(form, 'type') ?? '';
   const entry = liveEntries(type).find((live) => live.key === text(form, 'key'));
   const list = `/content/${type}/`;
@@ -74,13 +84,13 @@ export async function editLiveContent(form: FormData) {
   if (!data) failed(list, problemText(error));
   await api.POST('/content/documents/{id}/publish', { params: { path: { id: data.id } } });
   redirect(`/content/edit/${data.id}/`);
-}
+});
 
 const BATCH = 5;
 
 // Saves and publishes every page of a type that the site shows but nobody has saved yet, so all
 // of them can be edited here. Each goes live with the words shoppers already see.
-export async function loadBuiltIn(form: FormData) {
+export const loadBuiltIn = staffStep('Load built in', async (form: FormData) => {
   const type = text(form, 'type') ?? '';
   const level = text(form, 'kind');
   const list = text(form, 'list') ?? `/content/${type}/`;
@@ -124,9 +134,9 @@ export async function loadBuiltIn(form: FormData) {
       .filter(Boolean)
       .join(' '),
   );
-}
+});
 
-export async function deleteContent(form: FormData) {
+export const deleteContent = staffStep('Delete content', async (form: FormData) => {
   const id = text(form, 'id') ?? '';
   const list = `/content/${text(form, 'type') ?? ''}/`;
   const { error } = await (
@@ -134,38 +144,42 @@ export async function deleteContent(form: FormData) {
   ).DELETE('/content/documents/{id}', { params: { path: { id } } });
   if (error) failed(list, problemText(error));
   done(list, 'Deleted. It can be brought back from the change log.');
-}
+});
 
 // One form, several buttons: save the draft, then publish or unpublish it if asked to.
-export async function saveContent(_: FormResult | null, form: FormData): Promise<FormResult> {
-  const id = text(form, 'id') ?? '';
-  const page = `/content/edit/${id}/`;
-  const intent = text(form, 'intent') ?? 'save';
-  const api = await staffApi();
-  const info = await typeInfo(text(form, 'type') ?? '');
-  if (!info) return refused('Unknown content type');
-  const list = `/content/${info.type}/`;
+export const saveContent = staffAction(
+  'Save content',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const id = text(form, 'id') ?? '';
+    const page = `/content/edit/${id}/`;
+    const intent = text(form, 'intent') ?? 'save';
+    const api = await staffApi();
+    const info = await typeInfo(text(form, 'type') ?? '');
+    if (!info) return refused('Unknown content type');
+    const list = `/content/${info.type}/`;
 
-  if (intent === 'delete') {
-    const { error } = await api.DELETE('/content/documents/{id}', { params: { path: { id } } });
-    if (error) return refused(problemText(error));
-    return saved('Deleted. It can be brought back from the change log.', [list], list);
-  }
+    if (intent === 'delete') {
+      const { error } = await api.DELETE('/content/documents/{id}', { params: { path: { id } } });
+      if (error) return refused(problemText(error));
+      return saved('Deleted. It can be brought back from the change log.', [list], list);
+    }
 
-  const built = await formData(info.fields, form);
-  if (!built.ok) return refused(built.problem, { [built.field]: built.problem });
-  const draft = await api.PUT('/content/documents/{id}', {
-    params: { path: { id } },
-    body: { data: built.data },
-  });
-  if (!draft.data) return refused(problemText(draft.error));
+    const built = await formData(info.fields, form);
+    if (!built.ok) return refused(built.problem, { [built.field]: built.problem });
+    const draft = await api.PUT('/content/documents/{id}', {
+      params: { path: { id } },
+      body: { data: built.data },
+    });
+    if (!draft.data) return refused(problemText(draft.error));
 
-  const step = STEPS[intent];
-  if (!step) return saved('Draft saved. The site still shows the published version.', [page, list]);
-  const { error } = await step(api, id, form);
-  if (error) return refused(`The draft is saved, but: ${problemText(error)}`);
-  return saved(step.done, [page, list]);
-}
+    const step = STEPS[intent];
+    if (!step)
+      return saved('Draft saved. The site still shows the published version.', [page, list]);
+    const { error } = await step(api, id, form);
+    if (error) return refused(`The draft is saved, but: ${problemText(error)}`);
+    return saved(step.done, [page, list]);
+  },
+);
 
 type Api = Awaited<ReturnType<typeof staffApi>>;
 type Step = ((api: Api, id: string, form: FormData) => Promise<{ error?: unknown }>) & {
@@ -198,16 +212,16 @@ const RELEASES = '/content/releases/';
 
 const releaseId = (form: FormData) => text(form, 'releaseId') ?? '';
 
-export async function createRelease(form: FormData) {
+export const createRelease = staffStep('Create release', async (form: FormData) => {
   const { error } = await (
     await staffApi()
   ).POST('/content/releases', { body: { name: text(form, 'name') ?? '' } });
   if (error) failed(RELEASES, problemText(error));
   done(RELEASES, 'Release started. Add drafts to it from their edit pages.');
-}
+});
 
 // One form per release, several buttons: schedule, publish now, unschedule or delete.
-export async function changeRelease(form: FormData) {
+export const changeRelease = staffStep('Change release', async (form: FormData) => {
   const api = await staffApi();
   const path = { params: { path: { id: releaseId(form) } } };
   const intent = text(form, 'intent');
@@ -238,9 +252,9 @@ export async function changeRelease(form: FormData) {
     done(RELEASES, 'Release deleted. The drafts in it are kept.');
   }
   failed(RELEASES, 'Choose what to do with the release');
-}
+});
 
-export async function removeFromRelease(form: FormData) {
+export const removeFromRelease = staffStep('Remove from release', async (form: FormData) => {
   const { error } = await (
     await staffApi()
   ).DELETE('/content/releases/{id}/items/{documentId}', {
@@ -248,7 +262,7 @@ export async function removeFromRelease(form: FormData) {
   });
   if (error) failed(RELEASES, problemText(error));
   done(RELEASES, 'Taken out of the release. The draft is kept.');
-}
+});
 
 // What is in the editor right now, for the live preview. Nothing is saved or logged, and photos
 // chosen but not yet uploaded appear once the draft is saved.

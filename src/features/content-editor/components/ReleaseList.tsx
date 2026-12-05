@@ -1,5 +1,6 @@
 import { Button } from '@/ui/Button/Button';
 import { TextField } from '@/ui/TextField/TextField';
+import { FormButton } from '@/ui/Button/FormButton';
 import NextLink from 'next/link';
 import {
   Badge,
@@ -116,9 +117,9 @@ function Release({ release, now }: { release: ContentRelease; now: Date }) {
           <Button type="submit" name="intent" value="publish" variant="secondary">
             Publish everything now
           </Button>
-          <button type="submit" name="intent" value="delete" className={styles.dangerButton}>
+          <FormButton name="intent" value="delete" className={styles.dangerButton}>
             Delete
-          </button>
+          </FormButton>
         </div>
       </form>
     </section>

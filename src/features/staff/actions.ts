@@ -1,5 +1,6 @@
 'use server';
 
+import { staffStep } from './forms/result.server';
 import { ApiError, createStaffClient } from '@/api-client';
 import { redirect } from 'next/navigation';
 import { apiUrl } from '@/lib/commerce';
@@ -46,7 +47,7 @@ async function attempt(path: string, success: string, call: () => Promise<unknow
   done(path, success);
 }
 
-export async function signIn(form: FormData) {
+export const signIn = staffStep('Sign in', async (form: FormData) => {
   const where = area(form);
   const next = text(form, 'next');
   let result;
@@ -64,9 +65,9 @@ export async function signIn(form: FormData) {
   }
   await rememberSession(result.token);
   redirect(safeNext(next, `/${where}/`));
-}
+});
 
-export async function signInWithCode(form: FormData) {
+export const signInWithCode = staffStep('Sign in with code', async (form: FormData) => {
   const where = area(form);
   const challenge = await savedChallenge();
   if (!challenge) redirect(signInPath(where));
@@ -83,9 +84,9 @@ export async function signInWithCode(form: FormData) {
     signInProblem(where, error, expired ? '' : '&step=code');
   }
   redirect(safeNext(text(form, 'next'), `/${where}/`));
-}
+});
 
-export async function signOut(form: FormData) {
+export const signOut = staffStep('Sign out', async (form: FormData) => {
   const token = await sessionToken();
   if (token)
     await createStaffClient({ baseUrl: apiUrl(), token })
@@ -93,9 +94,9 @@ export async function signOut(form: FormData) {
       .catch(() => undefined);
   await forgetSession();
   redirect(signInPath(area(form)));
-}
+});
 
-export async function changePassword(form: FormData) {
+export const changePassword = staffStep('Change password', async (form: FormData) => {
   const path = accountPath(form);
   const next = String(form.get('newPassword') ?? '');
   if (next !== String(form.get('confirmPassword') ?? ''))
@@ -105,15 +106,15 @@ export async function changePassword(form: FormData) {
   await attempt(path, 'Password changed.', () =>
     api.changePassword(String(form.get('currentPassword') ?? ''), next),
   );
-}
+});
 
-export async function startTwoFactor(form: FormData) {
+export const startTwoFactor = staffStep('Start two factor', async (form: FormData) => {
   const setup = await (await signedInClient()).setUpTwoFactor();
   await rememberTwoFactorSetup(setup);
   redirect(accountPath(form));
-}
+});
 
-export async function turnOnTwoFactor(form: FormData) {
+export const turnOnTwoFactor = staffStep('Turn on two factor', async (form: FormData) => {
   const api = await signedInClient();
   await attempt(
     accountPath(form),
@@ -123,11 +124,11 @@ export async function turnOnTwoFactor(form: FormData) {
       await forgetTwoFactorSetup();
     },
   );
-}
+});
 
-export async function turnOffTwoFactor(form: FormData) {
+export const turnOffTwoFactor = staffStep('Turn off two factor', async (form: FormData) => {
   const api = await signedInClient();
   await attempt(accountPath(form), 'Two-factor is off.', () =>
     api.turnOffTwoFactor(text(form, 'code') ?? ''),
   );
-}
+});
