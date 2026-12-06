@@ -65,3 +65,37 @@ describe('colour swatches', () => {
     expect(removed).toEqual({ title: 'Colour', values: ['Grey', 'Buff'] });
   });
 });
+
+describe('pack details', () => {
+  const variantsOf = (extra: Record<string, string>) =>
+    productFromForm(product, formWith(extra), null).input.variants;
+
+  it('reads pieces per pack, thickness and what comes in each pack', () => {
+    const [grey, buff] = variantsOf({
+      'variant.0.piecesPerPack': '24',
+      'variant.0.thickness': '20',
+      'variant.0.packContents': '4 x centre stones\n12 x ring stones',
+      'variant.1.packContents': '',
+    });
+    expect(grey).toMatchObject({
+      piecesPerPack: 24,
+      thicknessMm: 20,
+      packContents: '4 x centre stones\n12 x ring stones',
+    });
+    expect(buff).toMatchObject({ piecesPerPack: null, thicknessMm: null, packContents: null });
+  });
+
+  it('says what to fix when a number is not a number', () => {
+    const { problems } = productFromForm(
+      product,
+      formWith({ 'variant.0.piecesPerPack': 'lots', 'variant.0.thickness': 'thick' }),
+      null,
+    );
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        'Enter the pieces per pack of Grey as a whole number',
+        'Enter the thickness of Grey in millimetres, like 20',
+      ]),
+    );
+  });
+});

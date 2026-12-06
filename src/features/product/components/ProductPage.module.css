@@ -661,3 +661,26 @@
   font-size: 0.75em;
   font-weight: 400;
 }
+
+.packContents {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.packContents > * {
+  margin: 0;
+}
+
+.packContents h2 {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+}
+
+.packContents ul {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: 1.25rem;
+}

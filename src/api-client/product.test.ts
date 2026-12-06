@@ -39,6 +39,9 @@ function variant(stock: Partial<ProductVariant['stock']> = {}): ProductVariant {
     stock: { managed: false, quantity: null, backorder: false, ...stock },
     coverageM2: null,
     weightKg: null,
+    piecesPerPack: null,
+    thicknessMm: null,
+    packContents: [],
     thumbnail: null,
   };
 }

@@ -22,6 +22,10 @@ export interface ProductVariant {
   stock: VariantStock;
   coverageM2: number | null;
   weightKg: number | null;
+  piecesPerPack: number | null;
+  thicknessMm: number | null;
+  // For a project pack: what comes in it, one item each.
+  packContents: string[];
   thumbnail: string | null;
 }
 

@@ -46,6 +46,9 @@ export function toProduct(product: StoreProduct): Product {
       stock: variant.stock,
       coverageM2: variant.coverageM2,
       weightKg: variant.weightKg,
+      piecesPerPack: variant.piecesPerPack,
+      thicknessMm: variant.thicknessMm,
+      packContents: variant.packContents,
       thumbnail: null,
     })),
   };

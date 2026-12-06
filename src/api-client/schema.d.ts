@@ -3444,6 +3444,10 @@ export interface operations {
                             };
                             coverageM2: number | null;
                             weightKg: number | null;
+                            piecesPerPack: number | null;
+                            thicknessMm: number | null;
+                            /** @description For a project pack: what comes in it */
+                            packContents: string[];
                         }[];
                     }[];
                 };
@@ -3563,6 +3567,10 @@ export interface operations {
                             };
                             coverageM2: number | null;
                             weightKg: number | null;
+                            piecesPerPack: number | null;
+                            thicknessMm: number | null;
+                            /** @description For a project pack: what comes in it */
+                            packContents: string[];
                         }[];
                     };
                 };
@@ -3796,6 +3804,12 @@ export interface operations {
                             wasPricePence: number | null;
                             weightKg: number | null;
                             coverageM2: number | null;
+                            /** @default null */
+                            piecesPerPack: number | null;
+                            /** @default null */
+                            thicknessMm: number | null;
+                            /** @default null */
+                            packContents: string | null;
                             /** @default 0 */
                             stockQuantity: number;
                             /** @default null */
@@ -3940,6 +3954,12 @@ export interface operations {
                             wasPricePence: number | null;
                             weightKg: number | null;
                             coverageM2: number | null;
+                            /** @default null */
+                            piecesPerPack: number | null;
+                            /** @default null */
+                            thicknessMm: number | null;
+                            /** @default null */
+                            packContents: string | null;
                             /** @default 0 */
                             stockQuantity: number;
                             /** @default null */
@@ -4082,6 +4102,12 @@ export interface operations {
                         wasPricePence?: number | null;
                         weightKg: number | null;
                         coverageM2: number | null;
+                        /** @default null */
+                        piecesPerPack?: number | null;
+                        /** @default null */
+                        thicknessMm?: number | null;
+                        /** @default null */
+                        packContents?: string | null;
                         /** @default 0 */
                         stockQuantity?: number;
                         /** @default null */
@@ -4183,6 +4209,12 @@ export interface operations {
                             wasPricePence: number | null;
                             weightKg: number | null;
                             coverageM2: number | null;
+                            /** @default null */
+                            piecesPerPack: number | null;
+                            /** @default null */
+                            thicknessMm: number | null;
+                            /** @default null */
+                            packContents: string | null;
                             /** @default 0 */
                             stockQuantity: number;
                             /** @default null */
@@ -4412,6 +4444,10 @@ export interface operations {
                             };
                             coverageM2: number | null;
                             weightKg: number | null;
+                            piecesPerPack: number | null;
+                            thicknessMm: number | null;
+                            /** @description For a project pack: what comes in it */
+                            packContents: string[];
                         }[];
                     };
                 };

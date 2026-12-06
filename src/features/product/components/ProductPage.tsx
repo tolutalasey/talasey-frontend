@@ -16,6 +16,7 @@ import { toSearchRecord } from '@/features/search';
 import { colourPhoto } from '../gallery';
 import { ColourSwitch } from './ColourSwitch';
 import { OptionPicker } from './OptionPicker';
+import { PackContents } from './PackContents';
 import { PriceSummary } from './PriceSummary';
 import { ProductFacts } from './ProductFacts';
 import styles from './ProductPage.module.css';
@@ -152,6 +153,7 @@ export function ProductPage({
               {pickers.length > 0 && (
                 <OptionPicker groups={pickers} path={path} colourPaths={colourPaths} />
               )}
+              <PackContents items={variant?.packContents ?? []} />
               {children}
               <ProductSamples offers={samples} />
               {!enquiryOnly && product.sellOnline && (

@@ -126,6 +126,8 @@ export function productFromForm(
     const stock = whole(form, field('stock'));
     const weight = decimal(form, field('weight'));
     const coverage = decimal(form, field('coverage'));
+    const pieces = whole(form, field('piecesPerPack'));
+    const thickness = decimal(form, field('thickness'));
     const title =
       text(form, field('title')) ?? (Object.values(options).join(' / ') || fallbackTitle);
     if (Number.isNaN(price)) problems.push(`Enter the price of ${title} in pounds, like 89.99`);
@@ -138,6 +140,8 @@ export function productFromForm(
     if (Number.isNaN(weight) || Number.isNaN(coverage)) {
       problems.push(`Enter the weight and coverage of ${title} as numbers`);
     }
+    if (Number.isNaN(pieces)) problems.push(`Enter the pieces per pack of ${title} as a whole number`);
+    if (Number.isNaN(thickness)) problems.push(`Enter the thickness of ${title} in millimetres, like 20`);
     return {
       title,
       options,
@@ -147,13 +151,23 @@ export function productFromForm(
       stockQuantity: stock ?? 0,
       weightKg: weight,
       coverageM2: coverage,
+      piecesPerPack: pieces === 0 || Number.isNaN(pieces) ? null : pieces,
+      thicknessMm: Number.isNaN(thickness) ? null : thickness,
     };
   };
 
   const kept = current.variants.flatMap((variant, index) =>
     form.get(`variant.${index}.remove`) === 'on'
       ? []
-      : [{ ...variant, ...readRow(`variant.${index}`, variant.title) }],
+      : [
+          {
+            ...variant,
+            ...readRow(`variant.${index}`, variant.title),
+            packContents: form.has(`variant.${index}.packContents`)
+              ? text(form, `variant.${index}.packContents`)
+              : variant.packContents,
+          },
+        ],
   );
   const added = Array.from({ length: NEW_OPTION_ROWS }, (_, index) => `newVariant.${index}`)
     .filter((prefix) =>
@@ -161,7 +175,7 @@ export function productFromForm(
         text(form, `${prefix}.${name}`),
       ),
     )
-    .map((prefix) => ({ barcode: null, ...readRow(prefix, current.title) }));
+    .map((prefix) => ({ barcode: null, packContents: null, ...readRow(prefix, current.title) }));
   const variants = [...kept, ...added];
   if (variants.length === 0) problems.push('Keep at least one option, so the product can be sold');
 

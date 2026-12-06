@@ -50,6 +50,8 @@ function specsOf({ variant, brand, content }: Omit<ProductFactsProps, 'product' 
     ...(brand ? [['Brand', brand]] : []),
     ...Object.entries(variant?.options ?? {}),
     ...(variant?.coverageM2 ? [['Coverage per pack', `${variant.coverageM2} m²`]] : []),
+    ...(variant?.piecesPerPack ? [['Pieces per pack', String(variant.piecesPerPack)]] : []),
+    ...(variant?.thicknessMm ? [['Thickness', `${variant.thicknessMm} mm`]] : []),
     ...(variant?.weightKg ? [['Weight', `${variant.weightKg} kg`]] : []),
     ...(content.suits.length > 0 ? [['Suits', content.suits.join(', ')]] : []),
     ...(content.warranty ? [['Guarantee', content.warranty]] : []),
@@ -69,6 +71,8 @@ function sectionsOf({ product, variant, brand, content, colour }: ProductFactsPr
   );
   const hasCoverage = packs.some((option) => option.coverageM2);
   const hasWeight = packs.some((option) => option.weightKg);
+  const hasPieces = packs.some((option) => option.piecesPerPack);
+  const hasThickness = packs.some((option) => option.thicknessMm);
   const installation = paragraphsOf(content.installation);
   const care = paragraphsOf(content.care);
   const specs = specsOf({ variant, brand, content });
@@ -112,7 +116,7 @@ function sectionsOf({ product, variant, brand, content, colour }: ProductFactsPr
         </div>
       ),
     },
-    (packs.length > 1 || hasCoverage || hasWeight) && {
+    (packs.length > 1 || hasCoverage || hasWeight || hasPieces || hasThickness) && {
       id: 'sizes',
       title: 'Sizes and packs',
       body: (
@@ -121,6 +125,8 @@ function sectionsOf({ product, variant, brand, content, colour }: ProductFactsPr
           <thead>
             <tr>
               <th scope="col">Product</th>
+              {hasThickness && <th scope="col">Thickness (mm)</th>}
+              {hasPieces && <th scope="col">Pieces per pack</th>}
               {hasCoverage && <th scope="col">Coverage per pack (m²)</th>}
               {hasWeight && <th scope="col">Weight per pack (kg)</th>}
               <th scope="col">Price inc. VAT</th>
@@ -130,6 +136,8 @@ function sectionsOf({ product, variant, brand, content, colour }: ProductFactsPr
             {packs.map((option) => (
               <tr key={option.id}>
                 <th scope="row">{sizeOf(option)}</th>
+                {hasThickness && <td>{option.thicknessMm ?? '—'}</td>}
+                {hasPieces && <td>{option.piecesPerPack ?? '—'}</td>}
                 {hasCoverage && <td>{option.coverageM2 ?? '—'}</td>}
                 {hasWeight && <td>{option.weightKg ?? '—'}</td>}
                 <td>

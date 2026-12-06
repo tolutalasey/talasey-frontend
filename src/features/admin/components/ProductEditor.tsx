@@ -174,6 +174,8 @@ export function ProductEditor({
                 <th scope="col">In stock</th>
                 <th scope="col">Weight (kg)</th>
                 <th scope="col">m² each (pack, board, tub)</th>
+                <th scope="col">Pieces per pack</th>
+                <th scope="col">Thickness (mm)</th>
                 <th scope="col">Remove</th>
               </tr>
             </thead>
@@ -199,6 +201,27 @@ export function ProductEditor({
             Fill in a blank row to add an option. Left blank, the option name is made from its
             choices, like 600 x 600 mm / Dove.
           </p>
+          {product.variants.length > 0 && (
+            <details
+              className={styles.packContents}
+              open={product.variants.some((variant) => variant.packContents)}
+            >
+              <summary>What comes in each pack (project packs)</summary>
+              <p className={`${styles.muted} ${styles.small}`}>
+                For a pack made of several pieces, list what is in it, one item per line, like 4 x
+                600 x 600 mm slabs. Shoppers see it under the price. Leave empty for anything else.
+              </p>
+              {product.variants.map((variant, index) => (
+                <TextAreaField
+                  key={variant.id}
+                  label={variant.title}
+                  name={`variant.${index}.packContents`}
+                  defaultValue={variant.packContents ?? ''}
+                  rows={3}
+                />
+              ))}
+            </details>
+          )}
           <hr className={styles.divider} />
           <div className={styles.fields}>
             <div className={styles.wide}>
@@ -465,6 +488,18 @@ function OptionRow({ prefix, optionNames, variant }: OptionRowProps) {
         'coverage',
         `Square metres covered by one ${name}`,
         variant?.coverageM2?.toString() ?? '',
+        'decimal',
+      )}
+      {cell(
+        'piecesPerPack',
+        `Pieces in one pack of ${name}`,
+        variant?.piecesPerPack?.toString() ?? '',
+        'numeric',
+      )}
+      {cell(
+        'thickness',
+        `Thickness of ${name} in millimetres`,
+        variant?.thicknessMm?.toString() ?? '',
         'decimal',
       )}
       <td>

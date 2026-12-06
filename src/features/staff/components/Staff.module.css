@@ -2012,3 +2012,15 @@ th > .cellInput {
     min-width: 12rem;
   }
 }
+
+/* Optional per-option details under a table, such as what comes in each pack */
+.packContents {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.packContents > summary {
+  cursor: pointer;
+  font-weight: 600;
+}

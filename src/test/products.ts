@@ -12,6 +12,9 @@ export function testVariant(overrides: Partial<ProductVariant> = {}): ProductVar
     stock: { managed: false, quantity: null, backorder: false },
     coverageM2: null,
     weightKg: null,
+    piecesPerPack: null,
+    thicknessMm: null,
+    packContents: [],
     thumbnail: null,
     ...overrides,
   };
