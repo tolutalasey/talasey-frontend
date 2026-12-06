@@ -39,8 +39,33 @@ const problemOf = (status: number, body: string) => {
 
 const notSent = () => sentence(navigator.onLine ? WORDING.ourSide : WORDING.offline);
 
+type Reply = { status: number; text: string };
+
+const post = (file: File, to: SendTo, pass: Ticket, progress: (fraction: number) => void) =>
+  new Promise<Reply>((resolve) => {
+    const body = new FormData();
+    body.set('file', file, file.name);
+    const request = new XMLHttpRequest();
+    request.open('POST', new URL(pathFor(to), pass.api).toString());
+    request.setRequestHeader('authorization', `Bearer ${pass.ticket}`);
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) progress(event.loaded / event.total);
+    };
+    request.onload = () => resolve({ status: request.status, text: request.responseText });
+    request.onerror = () => resolve({ status: 0, text: '' });
+    request.send(body);
+  });
+
+// No answer, or the server was restarting for a deploy: the file never reached the API.
+const passing = (status: number) => status === 0 || status === 502 || status === 503 || status === 504;
+
+const WAITS = [2_000, 5_000];
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 // Sends a chosen file straight to the API, reporting how far it has got. Big photos never pass
-// through the website's own server, which can't take more than a few megabytes.
+// through the website's own server, which can't take more than a few megabytes. A send that
+// meets a restarting server is tried again quietly before anyone is told.
 export async function sendFile(
   file: File,
   to: SendTo,
@@ -48,22 +73,13 @@ export async function sendFile(
 ): Promise<Sent> {
   const pass = await ticket();
   if (!pass) return { ok: false, problem: 'Sign in again to send files.' };
-  const body = new FormData();
-  body.set('file', file, file.name);
-  return new Promise((resolve) => {
-    const request = new XMLHttpRequest();
-    request.open('POST', new URL(pathFor(to), pass.api).toString());
-    request.setRequestHeader('authorization', `Bearer ${pass.ticket}`);
-    request.upload.onprogress = (event) => {
-      if (event.lengthComputable) progress(event.loaded / event.total);
-    };
-    request.onload = () =>
-      resolve(
-        request.status >= 200 && request.status < 300
-          ? { ok: true, value: request.responseText }
-          : { ok: false, problem: problemOf(request.status, request.responseText) },
-      );
-    request.onerror = () => resolve({ ok: false, problem: notSent() });
-    request.send(body);
-  });
+  let reply = await post(file, to, pass, progress);
+  for (const wait of WAITS) {
+    if (!passing(reply.status) || !navigator.onLine) break;
+    await pause(wait);
+    reply = await post(file, to, pass, progress);
+  }
+  return reply.status >= 200 && reply.status < 300
+    ? { ok: true, value: reply.text }
+    : { ok: false, problem: problemOf(reply.status, reply.text) };
 }
