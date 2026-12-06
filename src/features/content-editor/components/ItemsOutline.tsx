@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type DragEvent, type FormEvent } from 'react';
+import { useEffect, useState, type DragEvent, type FormEvent } from 'react';
 import type { Data, Field, ProductChoice } from '../fields';
 import { ContentFields } from './ContentFields';
 import { usePick } from './PickContext';
@@ -55,13 +55,24 @@ const GRIP = (
 // A list that holds lists, like a menu of sections of links, edited as one outline: the rows on
 // the left, the chosen row's own fields on the right. Every row's fields stay in the form, so
 // saving and clicking on the page work as before; only the chosen row's fields are shown.
+// The chosen and opened rows, kept while the fields are drawn again after a save.
+const remembered = new Map<string, { selected: string | null; open: Record<string, boolean> }>();
+
 export function ItemsOutline({ field, value, path, products }: Props) {
   const top = rowsOf(value);
+  const before = remembered.get(path);
   const [layout, setLayout] = useState<Layout>(() =>
     layoutOf(field, top, path, { count: {}, order: {}, removed: {} }),
   );
-  const [selected, setSelected] = useState<string | null>(top.length ? `${path}.0` : null);
-  const [open, setOpen] = useState<Record<string, boolean>>(() => ({ [`${path}.0`]: true }));
+  const [selected, setSelected] = useState<string | null>(
+    before?.selected ?? (top.length ? `${path}.0` : null),
+  );
+  const [open, setOpen] = useState<Record<string, boolean>>(
+    () => before?.open ?? { [`${path}.0`]: true },
+  );
+  useEffect(() => {
+    remembered.set(path, { selected, open });
+  }, [path, selected, open]);
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [dragging, setDragging] = useState<{ list: string; index: number } | null>(null);
   const picked = usePick()?.picked?.path;

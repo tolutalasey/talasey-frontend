@@ -31,7 +31,8 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
 
 // The form beside the page: a list of the page's sections, each opening on its own fields. A
 // part clicked on the page opens its section with that field ready to type in.
-export function SectionPanel({ children }: { children: ReactNode }) {
+// version changes when the fields are drawn again from a save, so the open section stays open.
+export function SectionPanel({ children, version }: { children: ReactNode; version?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const pick = usePick();
   const [sections, setSections] = useState<Section[]>([]);
@@ -43,7 +44,7 @@ export function SectionPanel({ children }: { children: ReactNode }) {
     if (root.current) setSections(sectionsIn(root.current));
   }, []);
 
-  useLayoutEffect(refresh, [refresh]);
+  useLayoutEffect(refresh, [refresh, version]);
 
   useEffect(() => {
     const element = root.current;
@@ -68,7 +69,7 @@ export function SectionPanel({ children }: { children: ReactNode }) {
     });
   }, [pickedPath, setOpen]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     root.current?.querySelectorAll<HTMLElement>(GROUP).forEach((group) => {
       group.toggleAttribute('data-closed', Number(group.dataset.sectionGroup) !== open);
     });

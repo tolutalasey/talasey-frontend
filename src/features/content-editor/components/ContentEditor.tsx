@@ -197,7 +197,12 @@ function Main({ document, type, products }: Pick<Props, 'document' | 'type' | 'p
 
       <section className={styles.panel} aria-label="Content">
         <PickPanel>
-          <ContentFields fields={type.fields} data={document.draft} products={products} />
+          <ContentFields
+            key={document.updatedAt}
+            fields={type.fields}
+            data={document.draft}
+            products={products}
+          />
         </PickPanel>
       </section>
 
@@ -231,7 +236,7 @@ export function ContentEditor({ document, type, releases, preview, products }: P
 
   if (preview) {
     return (
-      <StaffForm id={formId} action={saveContent} wide>
+      <StaffForm id={formId} action={saveContent} wide redrawOnSave={false}>
         <PickProvider>
           {hidden}
           <EditorStudio
@@ -270,8 +275,13 @@ export function ContentEditor({ document, type, releases, preview, products }: P
           >
             <div data-tab="sections">
               <Problems document={document} />
-              <SectionPanel>
-                <ContentFields fields={type.fields} data={document.draft} products={products} />
+              <SectionPanel version={document.updatedAt}>
+                <ContentFields
+                  key={document.updatedAt}
+                  fields={type.fields}
+                  data={document.draft}
+                  products={products}
+                />
               </SectionPanel>
             </div>
             <div data-tab="publishing" className={styles.stack}>
@@ -284,7 +294,7 @@ export function ContentEditor({ document, type, releases, preview, products }: P
   }
 
   return (
-    <StaffForm id={formId} action={saveContent} className={styles.editor}>
+    <StaffForm id={formId} action={saveContent} className={styles.editor} redrawOnSave={false}>
       {hidden}
       <div className={styles.editorMain}>
         <Main document={document} type={type} products={products} />

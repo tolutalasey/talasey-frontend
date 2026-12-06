@@ -36,6 +36,9 @@ interface Props {
   quiet?: boolean;
   // Fills the width of the page, as the content studio does.
   wide?: boolean;
+  // Off where the page redraws its own fields from the saved version, as the content studio
+  // does, so the open section, tab and preview stay as they were.
+  redrawOnSave?: boolean;
 }
 
 interface Shown {
@@ -77,6 +80,7 @@ export function StaffForm({
   summary: showSummary = true,
   quiet = false,
   wide = false,
+  redrawOnSave = true,
 }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const summary = useRef<HTMLDivElement>(null);
@@ -132,7 +136,7 @@ export function StaffForm({
       // they show what was saved and never the version from before.
       startTransition(() => {
         router.refresh();
-        setVersion((current) => current + 1);
+        if (redrawOnSave) setVersion((current) => current + 1);
       });
       form.current?.closest('details')?.removeAttribute('open');
       setFormState(id, { dirty: false, justSaved: true, saves: Date.now() });

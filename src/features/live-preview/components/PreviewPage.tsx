@@ -31,8 +31,43 @@ import { ProductFinderPage, toFinder } from '@/features/product-finder';
 import { parseListingParams } from '@/features/search';
 import { NotReady } from './NotReady';
 
-const problemsOf = (error: z.ZodError) =>
-  error.issues.map((issue) => `${issue.path.join(' › ') || 'Page'}: ${issue.message}`);
+const words = (key: PropertyKey) =>
+  typeof key === 'number'
+    ? `item ${key + 1}`
+    : String(key)
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .toLowerCase();
+
+// "gallery › item 6 › photo needs filling in", never the checker's own wording.
+const problemsOf = (error: z.ZodError) => [
+  ...new Set(
+    error.issues.map((issue) =>
+      issue.path.length > 0
+        ? `${issue.path.map(words).join(' › ')} needs filling in`
+        : 'Some required boxes are still empty',
+    ),
+  ),
+];
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const waitingForPhoto = (item: unknown) =>
+  isRecord(item) &&
+  'photo' in item &&
+  !(isRecord(item.photo) && typeof item.photo.src === 'string' && item.photo.src);
+
+// A list item whose photo hasn't been sent yet is left out until the draft is saved, so the
+// preview keeps showing the page instead of a list of missing boxes.
+function withoutWaitingItems(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.filter((item) => !waitingForPhoto(item)).map(withoutWaitingItems);
+  }
+  if (!isRecord(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, inner]) => [key, withoutWaitingItems(inner)]),
+  );
+}
 
 interface Props {
   type: string;
@@ -40,7 +75,8 @@ interface Props {
 }
 
 // A draft drawn by the same components and with the same products as the real page.
-export async function PreviewPage({ type, data }: Props) {
+export async function PreviewPage({ type, data: draft }: Props) {
+  const data = withoutWaitingItems(draft);
   switch (type) {
     case 'home': {
       const parsed = homeContentSchema.safeParse(data);
