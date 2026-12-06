@@ -1,4 +1,5 @@
 import {
+  currentSiteWords,
   fallbackRanges,
   rangeGallery,
   rangePhoto,
@@ -125,8 +126,12 @@ const PHOTO_DEFAULTS: Record<string, (data: Data) => Data> = {
   'range-page': (data) => {
     const slug = typeof data.slug === 'string' ? data.slug : '';
     const name = typeof data.name === 'string' ? data.name : '';
+    const words = currentSiteWords(slug);
     return {
       ...data,
+      // An empty box would hide that the page still shows the current site's words.
+      description: text(data.description) || words.description || '',
+      closing: text(data.closing) || words.closing || '',
       photo: data.photo ?? { ...rangePhoto(slug), alt: name },
       gallery: isEmptyList(data.gallery) ? rangeGallery(slug) : data.gallery,
     };

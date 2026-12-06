@@ -32,3 +32,9 @@ export function withCurrentSiteWords(range: Range): Range {
     closing: range.closing || old.closing || null,
   };
 }
+
+// The current site's words for a page, so the editor starts from what shoppers see today.
+export function currentSiteWords(slug: string): { description?: string; closing?: string } {
+  const old = oldPages[slug];
+  return old ? { description: old.description, closing: old.closing } : {};
+}

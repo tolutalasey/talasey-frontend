@@ -5,6 +5,7 @@ import {
   getRanges,
   rangeFromContent,
   RangePage,
+  withCurrentSiteWords,
 } from '@/features/catalogue';
 import {
   BrandStory,
@@ -79,8 +80,9 @@ export async function PreviewPage({ type, data }: Props) {
       const parsed = rangeFromContent(data);
       if (!parsed.success) return <NotReady problems={problemsOf(parsed.error)} />;
       const params = parseListingParams({});
-      const listing = await getRangeListing(parsed.data, params);
-      return <RangePage range={parsed.data} listing={listing} params={params} />;
+      const range = withCurrentSiteWords(parsed.data);
+      const listing = await getRangeListing(range, params);
+      return <RangePage range={range} listing={listing} params={params} />;
     }
     case 'fence-builder': {
       const parsed = fenceBuilderSchema.safeParse(data);
