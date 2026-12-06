@@ -13,6 +13,7 @@ import {
 } from '@/features/staff';
 import { deleteMedia, moveMedia, renameMedia, replaceMedia } from '../actions';
 import type { FolderChoice } from '../folders';
+import { shownUrl } from '../library-href';
 import own from './MediaLibrary.module.css';
 import { KIND_LABEL, sizeText, type MediaFile } from '../types';
 
@@ -30,7 +31,7 @@ export function MediaDetail({ file, folders }: Props) {
           {file.kind === 'photo' ? (
             <figure className={own.whole}>
               {/* eslint-disable-next-line @next/next/no-img-element -- staff preview, never on the shop */}
-              <img src={file.url} alt="" />
+              <img src={shownUrl(file)} alt="" />
               <a href={file.url} target="_blank" rel="noreferrer">
                 Open full size <ExternalIcon />
               </a>

@@ -1,6 +1,7 @@
 import NextLink from 'next/link';
 import { VisuallyHidden } from '@/ui/VisuallyHidden/VisuallyHidden';
 import { DocumentIcon } from '@/features/staff';
+import { shownUrl } from '../library-href';
 import { KIND_LABEL, SELECTION_FORM, sizeText, type MediaSummary, type MediaView } from '../types';
 import styles from './MediaLibrary.module.css';
 
@@ -33,7 +34,7 @@ function Pick({ file }: { file: MediaSummary }) {
 function Preview({ file, className }: { file: MediaSummary; className?: string }) {
   return file.kind === 'photo' ? (
     // eslint-disable-next-line @next/next/no-img-element -- staff thumbnails, never on the shop
-    <img src={file.url} alt="" className={className} loading="lazy" />
+    <img src={shownUrl(file)} alt="" className={className} loading="lazy" />
   ) : (
     <span className={className}>
       <DocumentIcon />
@@ -50,7 +51,7 @@ export function MediaFiles({ files, view, folderOf }: Props) {
           <span className={`${styles.picture} ${file.kind === 'document' ? styles.pdf : ''}`}>
             {file.kind === 'photo' ? (
               // eslint-disable-next-line @next/next/no-img-element -- staff thumbnails, never on the shop
-              <img src={file.url} alt="" loading="lazy" />
+              <img src={shownUrl(file)} alt="" loading="lazy" />
             ) : (
               <DocumentIcon />
             )}

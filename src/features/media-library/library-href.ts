@@ -20,3 +20,8 @@ export function libraryHref({ folder, kind, search, view, page }: LibraryPlace) 
   });
   return `${LIBRARY}${params.size ? `?${params}` : ''}`;
 }
+
+// The file's address for showing it here, changed by every replace so the new picture shows at
+// once instead of the copy the browser kept.
+export const shownUrl = (file: { url: string; updatedAt: string }) =>
+  `${file.url}?v=${Date.parse(file.updatedAt)}`;
