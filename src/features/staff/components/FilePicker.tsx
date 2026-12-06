@@ -115,6 +115,12 @@ export function FilePicker({
     setChosen(null);
   };
 
+  // Clearing tells the form, so a photo picked and then cleared isn't left as an unsaved change.
+  const clearAndTell = () => {
+    clear();
+    input.current?.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
   const take = (file: File | undefined) => {
     setSent(null);
     setProblem(null);
@@ -214,7 +220,7 @@ export function FilePicker({
           <button type="button" className={styles.link} onClick={() => input.current?.click()}>
             Change
           </button>
-          <button type="button" className={styles.link} onClick={clear}>
+          <button type="button" className={styles.link} onClick={clearAndTell}>
             Clear
           </button>
         </div>

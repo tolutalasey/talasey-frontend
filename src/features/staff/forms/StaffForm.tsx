@@ -51,6 +51,14 @@ const NONE: Shown = { fields: {}, general: [] };
 const fieldNamed = (form: HTMLFormElement | null, name: string) =>
   form ? (fieldsOf(form).find((each) => each.name === name) ?? null) : null;
 
+// What the form holds right now, so a change that is undone again doesn't count as unsaved.
+const snapshotOf = (form: HTMLFormElement) =>
+  JSON.stringify(
+    [...new FormData(form)].map(([name, value]) =>
+      typeof value === 'string' ? [name, value] : [name, value.name, value.size],
+    ),
+  );
+
 const nameOf = (target: EventTarget) =>
   target instanceof HTMLInputElement ||
   target instanceof HTMLSelectElement ||
@@ -110,6 +118,13 @@ export function StaffForm({
   const touched = useRef(new Set<string>());
   // Bumped after a save, so every field starts again from the saved values.
   const [version, setVersion] = useState(0);
+  const saved = useRef<string | null>(null);
+
+  // Whenever the form is clean and settled, such as on opening or after a save has been drawn
+  // again, what it holds becomes the state that changes are compared with.
+  useEffect(() => {
+    if (!dirty && !pending && form.current) saved.current = snapshotOf(form.current);
+  }, [dirty, pending, version]);
 
   useEffect(() => setFormState(id, { pending }), [id, pending]);
   useEffect(() => setFormState(id, { problems: shown }), [id, shown]);
@@ -219,10 +234,13 @@ export function StaffForm({
   // Through React's own events, so they run after the field has taken the new value.
   const changed = (event: FormEvent<HTMLFormElement>) => {
     const name = nameOf(event.target);
-    setFormState(id, { dirty: true, justSaved: false });
+    const element = event.currentTarget;
+    setFormState(id, {
+      dirty: saved.current === null || snapshotOf(element) !== saved.current,
+      justSaved: false,
+    });
     if (!name) return;
     touched.current.add(name);
-    const element = event.currentTarget;
     setShown((current) =>
       name in current.fields
         ? {
