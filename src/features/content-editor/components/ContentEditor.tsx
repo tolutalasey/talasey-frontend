@@ -10,7 +10,6 @@ import {
   SaveButton,
   StaffForm,
   staffStyles as styles,
-  TrashIcon,
 } from '@/features/staff';
 import { londonLabel } from '@/lib/london-time';
 import { saveContent } from '../actions';
@@ -21,6 +20,7 @@ import { CONTENT_STATUS, savedAt } from './ContentList';
 import { LivePreview } from './LivePreview';
 import { PickPanel } from './PickPanel';
 import { PickProvider } from './PickContext';
+import { DeleteEntry } from './DeleteEntry';
 import { EditorStudio } from './EditorStudio';
 import { SectionPanel } from './SectionPanel';
 
@@ -146,10 +146,9 @@ function Publishing({ document, type, releases, preview }: Props) {
                 Take off the site
               </Button>
             )}
-            <button type="submit" name="intent" value="delete" className={styles.dangerButton}>
-              <TrashIcon />
-              Delete
-            </button>
+            {!type.singleton && (
+              <DeleteEntry title={document.title} live={Boolean(document.published)} />
+            )}
           </div>
         </section>
       )}
@@ -247,6 +246,7 @@ export function ContentEditor({ document, type, releases, preview, products }: P
             }
             title={document.title}
             status={STUDIO_STATUS[document.status]}
+            formId={formId}
             actions={
               <>
                 <SaveButton

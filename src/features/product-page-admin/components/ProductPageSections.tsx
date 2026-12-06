@@ -8,6 +8,12 @@ const WORDS = ['features', 'warranty', 'installation', 'care', 'colours', 'faqs'
 const SELLING = ['soldAs', 'suits'];
 const BLANK_PICKS = 3;
 
+// Shoppers only see products they can buy, so the list says which ones won't show yet.
+const GAP_LABEL = {
+  hidden: "hidden from the shop, won't show",
+  unpriced: "no price yet, won't show",
+} as const;
+
 const pick = (fields: Field[], names: string[]) =>
   names.flatMap((name) => fields.find((field) => field.name === name) ?? []);
 
@@ -48,7 +54,8 @@ export function ProductPageSections({ page }: Props) {
         <h2 id="also-need">You may also need</h2>
         <p>
           Products that go with this one, each with its own add button on the page. Say why it is
-          needed, like &ldquo;Jointing for the gaps between slabs&rdquo;.
+          needed, like &ldquo;Jointing for the gaps between slabs&rdquo;. Only products shoppers can
+          buy online show, so the list marks the ones that won&rsquo;t show yet.
         </p>
         <CompanionRows words={page.words} products={page.products} />
       </section>
@@ -71,7 +78,10 @@ function CompanionRows({ words, products }: { words: Data; products: PickablePro
     ? (words.completeTheJob as { handle?: string; reason?: string }[])
     : [];
   const rows = [...saved, ...Array.from({ length: BLANK_PICKS }, () => ({}))];
-  const options = products.map((product) => ({ value: product.handle, label: product.title }));
+  const options = products.map((product) => ({
+    value: product.handle,
+    label: product.gap ? `${product.title} (${GAP_LABEL[product.gap]})` : product.title,
+  }));
   const missing = saved.filter((row) => !products.some((product) => product.handle === row.handle));
 
   return (

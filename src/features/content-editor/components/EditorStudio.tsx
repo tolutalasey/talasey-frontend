@@ -2,6 +2,7 @@
 
 import NextLink from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useFormState } from '@/features/staff/client';
 import { usePick } from './PickContext';
 import styles from './EditorStudio.module.css';
 
@@ -14,6 +15,8 @@ interface Props {
   back: { href: string; label: string };
   title: string;
   status: string;
+  // The editing form, so unsaved typing shows in the header straight away.
+  formId?: string;
   actions?: ReactNode;
   preview: ReactNode;
   // The panel's parts, each marked with data-tab="<id>" for the tab it belongs to. Parts with no
@@ -26,7 +29,17 @@ const TAB = '[data-tab]';
 
 // The page being edited fills the left, beside the menu; the form sits on the right. "Edit on
 // the page" puts the form away so the words can be typed straight into the page.
-export function EditorStudio({ back, title, status, actions, preview, tabs, children }: Props) {
+export function EditorStudio({
+  back,
+  title,
+  status,
+  formId,
+  actions,
+  preview,
+  tabs,
+  children,
+}: Props) {
+  const { dirty } = useFormState(formId ?? '');
   const pick = usePick();
   const onPage = pick?.onPage ?? false;
   const pickedPath = pick?.picked?.path ?? null;
@@ -63,7 +76,7 @@ export function EditorStudio({ back, title, status, actions, preview, tabs, chil
           ‹ {back.label}
         </NextLink>
         <h1 className={styles.title}>{title}</h1>
-        <span className={styles.status}>{status}</span>
+        <span className={styles.status}>{dirty ? 'Unsaved changes' : status}</span>
         <span className={styles.spacer} />
         <button
           type="button"

@@ -5,6 +5,7 @@ import {
   AlertIcon,
   HistoryIcon,
   HomeIcon,
+  FolderIcon,
   ImageIcon,
   MailIcon,
   NavBadge,
@@ -56,6 +57,12 @@ const GROUPS: StaffNavGroup[] = [
         href: '/admin/products/',
         label: 'Products',
         icon: <ProductsIcon />,
+        permission: 'catalogue',
+      },
+      {
+        href: '/admin/categories/',
+        label: 'Categories',
+        icon: <FolderIcon />,
         permission: 'catalogue',
       },
       {

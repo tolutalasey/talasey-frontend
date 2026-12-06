@@ -4,6 +4,7 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   useTransition,
@@ -232,9 +233,10 @@ export function StaffForm({
   }, [shown.fields]);
 
   // Through React's own events, so they run after the field has taken the new value.
-  const changed = (event: FormEvent<HTMLFormElement>) => {
-    const name = nameOf(event.target);
-    const element = event.currentTarget;
+  const changed = (event: FormEvent<HTMLFormElement>) => noticeChange(event.currentTarget, event.target);
+
+  const noticeChange = (element: HTMLFormElement, target: EventTarget) => {
+    const name = nameOf(target);
     setFormState(id, {
       dirty: saved.current === null || snapshotOf(element) !== saved.current,
       justSaved: false,
@@ -250,6 +252,32 @@ export function StaffForm({
         : current,
     );
   };
+
+  // Fields that belong to the form from elsewhere on the page, such as the "Show on the shop"
+  // switch in the side column, count as changes to it too.
+  const noticeOutside = useEffectEvent(noticeChange);
+  useEffect(() => {
+    const element = form.current;
+    if (!element) return;
+    const outside = (event: Event) => {
+      const target = event.target;
+      if (
+        (target instanceof HTMLInputElement ||
+          target instanceof HTMLSelectElement ||
+          target instanceof HTMLTextAreaElement) &&
+        target.form === element &&
+        !element.contains(target)
+      ) {
+        noticeOutside(element, target);
+      }
+    };
+    document.addEventListener('change', outside);
+    document.addEventListener('input', outside);
+    return () => {
+      document.removeEventListener('change', outside);
+      document.removeEventListener('input', outside);
+    };
+  }, []);
 
   const left = (event: FocusEvent<HTMLFormElement>) => {
     const name = nameOf(event.target);

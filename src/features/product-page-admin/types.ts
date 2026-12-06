@@ -6,6 +6,8 @@ export const WORDS_PREFIX = 'extras';
 export interface PickableProduct {
   handle: string;
   title: string;
+  // Why it wouldn't show on the product page yet, if it wouldn't.
+  gap: 'hidden' | 'unpriced' | null;
 }
 
 export interface LinkedVideo {

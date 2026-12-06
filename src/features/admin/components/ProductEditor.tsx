@@ -34,6 +34,7 @@ import { ColourSwatches } from './ColourSwatches';
 import { ProductPhotos } from './ProductPhotos';
 import { ProductReadiness, type ActivityLine } from './ProductReadiness';
 import { VisibilitySwitch } from './VisibilitySwitch';
+import { categoryTree } from '../categories';
 
 interface Props {
   product: AdminProduct;
@@ -115,7 +116,11 @@ export function ProductEditor({
               name="categoryId"
               defaultValue={product.categoryId ?? ''}
               emptyLabel="No category"
-              options={categories.map((category) => ({ value: category.id, label: category.name }))}
+              description="Range pages list products by category. Add or rename them under Categories."
+              options={categoryTree(categories).map(({ category, depth }) => ({
+                value: category.id,
+                label: `${'— '.repeat(depth)}${category.name}`,
+              }))}
             />
             <div
               className={styles.wide}

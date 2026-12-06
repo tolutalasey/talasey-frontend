@@ -11,6 +11,8 @@ export { BespokePricing } from './components/BespokePricing';
 export { EnquiryDetail, EnquiryList } from './components/EnquiriesAdmin';
 export { CatalogueTransfer } from './components/CatalogueTransfer';
 export { ChangeLog, LOG_SUBJECTS } from './components/ChangeLog';
+export { CategoryEditor } from './components/CategoryEditor';
+export { CategoryList } from './components/CategoryList';
 export { ColourSetEditor } from './components/ColourSetEditor';
 export { ColourSetList } from './components/ColourSetList';
 export { ZoneEditor, ZoneList } from './components/DeliveryZones';

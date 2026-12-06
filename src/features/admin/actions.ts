@@ -104,6 +104,36 @@ export const deleteColourSet = staffStep('Delete colour set', async (form: FormD
   done('/admin/colour-sets/', 'Colour set deleted.');
 });
 
+const categoryBody = (form: FormData) => ({
+  name: text(form, 'name') ?? '',
+  parentId: text(form, 'parentId') ?? null,
+});
+
+export const saveCategory = staffStep('Save category', async (form: FormData) => {
+  const categoryId = text(form, 'id');
+  const api = await staffApi();
+  const result = categoryId
+    ? await api.PUT('/admin/categories/{id}', {
+        params: { path: { id: categoryId } },
+        body: categoryBody(form),
+      })
+    : await api.POST('/admin/categories', { body: categoryBody(form) });
+  const page = categoryId ? `/admin/categories/${categoryId}/` : '/admin/categories/';
+  if (!result.data) failed(page, messageOf(result.error));
+  revalidatePath('/admin/products/');
+  done('/admin/categories/', categoryId ? 'Category saved.' : `${result.data.name} added.`);
+});
+
+export const deleteCategory = staffStep('Delete category', async (form: FormData) => {
+  const api = await staffApi();
+  const { error } = await api.DELETE('/admin/categories/{id}', {
+    params: { path: { id: id(form) } },
+  });
+  if (error) failed('/admin/categories/', messageOf(error));
+  revalidatePath('/admin/products/');
+  done('/admin/categories/', 'Category deleted.');
+});
+
 export const refundOrder = staffStep('Refund order', async (form: FormData) => {
   const orderId = id(form);
   const amountPence = pence(form, 'amount');

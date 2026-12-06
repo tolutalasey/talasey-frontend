@@ -907,6 +907,11 @@ ul.grid {
   .aside {
     position: sticky;
     top: calc(4rem + var(--space-6));
+    /* Taller than the window, it scrolls on its own so every card can be reached. */
+    max-height: calc(100dvh - 4rem - 2 * var(--space-6));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
   }
 }
 

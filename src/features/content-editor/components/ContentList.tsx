@@ -171,6 +171,7 @@ export function ContentList({ type, basePath, label, documents, unsaved, view }:
                 <span className={styles.listEnd}>
                   <Badge tone={status.tone}>{status.label}</Badge>
                   <RowActions
+                    removable={!type.singleton}
                     name={document.title}
                     editHref={`/content/edit/${document.id}/`}
                     remove={deleteContent}

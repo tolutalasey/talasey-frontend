@@ -3,7 +3,7 @@ import type { AdminProduct } from '@/features/admin';
 import type { ContentTypeInfo, Data, Field } from '@/features/content-editor';
 import { builtInProductWords } from '@/features/product';
 import { staffApi } from '@/features/staff';
-import type { LinkedVideo, ProductPageExtras } from './types';
+import type { LinkedVideo, PickableProduct, ProductPageExtras } from './types';
 
 export const EXTRAS = 'product-extras';
 export const HOME = 'home';
@@ -66,7 +66,11 @@ export async function getProductPageExtras(product: AdminProduct): Promise<Produ
     featured: featured.includes(product.handle),
     products: products
       .filter((other) => other.id !== product.id)
-      .map(({ handle, title }) => ({ handle, title }))
+      .map(({ handle, title, published, priceFromPence }): PickableProduct => ({
+        handle,
+        title,
+        gap: !published ? 'hidden' : priceFromPence === null ? 'unpriced' : null,
+      }))
       .sort((a, b) => a.title.localeCompare(b.title)),
     videos,
   };
