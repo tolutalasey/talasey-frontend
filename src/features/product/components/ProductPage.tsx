@@ -85,7 +85,10 @@ export function ProductPage({
             ? [
                 {
                   name,
-                  image: image ?? colourPhoto(content.photos, product.handle, name),
+                  image:
+                    product.options.find((option) => option.title === 'Colour')?.swatches?.[name] ??
+                    image ??
+                    colourPhoto(content.photos, product.handle, name),
                   href: colourPaths[name],
                 },
               ]

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import NextLink from 'next/link';
 import type { OptionGroup } from '../selection';
 import styles from './ProductPage.module.css';
@@ -42,6 +43,16 @@ export function OptionPicker({ groups, path, colourPaths }: Props) {
                     choice.available ? styles.choice : `${styles.choice} ${styles.unavailable}`
                   }
                 >
+                  {choice.swatch && (
+                    <Image
+                      src={choice.swatch}
+                      alt=""
+                      width={32}
+                      height={32}
+                      sizes="32px"
+                      className={styles.swatchPicture}
+                    />
+                  )}
                   {choice.value}
                   {!choice.available && (
                     <span className={styles.note}> (not with these options)</span>

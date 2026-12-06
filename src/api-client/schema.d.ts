@@ -3395,6 +3395,10 @@ export interface operations {
                         options: {
                             title: string;
                             values: string[];
+                            /** @description A small picture for each value, such as a colour, by value */
+                            swatches?: {
+                                [key: string]: string;
+                            };
                         }[];
                         colourChoice: {
                             label: string;
@@ -3510,6 +3514,10 @@ export interface operations {
                         options: {
                             title: string;
                             values: string[];
+                            /** @description A small picture for each value, such as a colour, by value */
+                            swatches?: {
+                                [key: string]: string;
+                            };
                         }[];
                         colourChoice: {
                             label: string;
@@ -3737,6 +3745,10 @@ export interface operations {
                         options: {
                             title: string;
                             values: string[];
+                            /** @description A small picture for each value, such as a colour, by value */
+                            swatches?: {
+                                [key: string]: string;
+                            };
                         }[];
                         /** Format: uuid */
                         colourSetId: string | null;
@@ -3877,6 +3889,10 @@ export interface operations {
                         options: {
                             title: string;
                             values: string[];
+                            /** @description A small picture for each value, such as a colour, by value */
+                            swatches?: {
+                                [key: string]: string;
+                            };
                         }[];
                         /** Format: uuid */
                         colourSetId: string | null;
@@ -4012,6 +4028,10 @@ export interface operations {
                     options: {
                         title: string;
                         values: string[];
+                        /** @description A small picture for each value, such as a colour, by value */
+                        swatches?: {
+                            [key: string]: string;
+                        };
                     }[];
                     /** Format: uuid */
                     colourSetId: string | null;
@@ -4112,6 +4132,10 @@ export interface operations {
                         options: {
                             title: string;
                             values: string[];
+                            /** @description A small picture for each value, such as a colour, by value */
+                            swatches?: {
+                                [key: string]: string;
+                            };
                         }[];
                         /** Format: uuid */
                         colourSetId: string | null;
@@ -4339,6 +4363,10 @@ export interface operations {
                         options: {
                             title: string;
                             values: string[];
+                            /** @description A small picture for each value, such as a colour, by value */
+                            swatches?: {
+                                [key: string]: string;
+                            };
                         }[];
                         colourChoice: {
                             label: string;

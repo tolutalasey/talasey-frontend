@@ -94,15 +94,34 @@ describe('optionGroups', () => {
       {
         value: '600 × 600 mm',
         params: { colour: 'ivory', size: '600-x-600-mm' },
+        swatch: null,
         current: true,
         available: true,
       },
       {
         value: '900 × 600 mm',
         params: { colour: 'ivory', size: '900-x-600-mm' },
+        swatch: null,
         current: false,
         available: false,
       },
     ]);
+  });
+
+  it('carries a swatch picture with its value', () => {
+    const withSwatch = {
+      ...paving,
+      options: paving.options.map((option) =>
+        option.title === 'Colour'
+          ? { ...option, swatches: { Ivory: '/media/a/ivory.webp' } }
+          : option,
+      ),
+    };
+    const colours = optionGroups(withSwatch, resolveSelection(withSwatch, {})).find(
+      (group) => group.title === 'Colour',
+    );
+    expect(colours?.choices.find((choice) => choice.value === 'Ivory')?.swatch).toBe(
+      '/media/a/ivory.webp',
+    );
   });
 });

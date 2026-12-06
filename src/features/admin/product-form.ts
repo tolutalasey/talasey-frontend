@@ -33,6 +33,59 @@ const photoShowsFrom = (form: FormData, name: string) => {
   return option && value ? { option, value } : null;
 };
 
+type SwatchedOption = { title: string; values: string[]; swatches?: Record<string, string> };
+
+// Options a shopper picks by look, so a small picture helps: colours and finishes.
+export const swatchOptions = <Option extends SwatchedOption>(options: Option[]) =>
+  options.flatMap((option, index) =>
+    /colou?r|finish/i.test(option.title) ? [{ option, index }] : [],
+  );
+
+// A photo the browser already sent to the API, as the form holds it.
+const sentPhotoUrl = (value: FormDataEntryValue | null) => {
+  if (typeof value !== 'string' || !value) return null;
+  try {
+    const url = (JSON.parse(value) as { url?: unknown }).url;
+    return typeof url === 'string' && url.startsWith('/media/') ? url : null;
+  } catch {
+    return null;
+  }
+};
+
+// The swatches as the form leaves them: a new picture replaces the old, Remove takes it away.
+// A page without swatch fields keeps what was saved.
+function swatchesFrom(form: FormData, current: SwatchedOption[]) {
+  const byTitle = new Map<string, Record<string, string>>();
+  current.forEach((option, index) => {
+    const swatches: Record<string, string> = {};
+    option.values.forEach((_, valueIndex) => {
+      const field = `swatch.${index}.${valueIndex}`;
+      const value = text(form, `${field}.value`);
+      if (!value) return;
+      const picture =
+        sentPhotoUrl(form.get(`${field}.file`)) ??
+        (form.get(`${field}.remove`) === 'on' ? null : text(form, `${field}.current`));
+      if (picture) swatches[value] = picture;
+    });
+    const hadFields = option.values.some((_, valueIndex) =>
+      form.has(`swatch.${index}.${valueIndex}.value`),
+    );
+    byTitle.set(option.title, hadFields ? swatches : (option.swatches ?? {}));
+  });
+  return byTitle;
+}
+
+const withSwatches = (
+  title: string,
+  values: string[],
+  kept: Map<string, Record<string, string>>,
+) => {
+  const swatches = Object.fromEntries(
+    Object.entries(kept.get(title) ?? {}).filter(([value]) => values.includes(value)),
+  );
+  return Object.keys(swatches).length > 0 ? { title, values, swatches } : { title, values };
+};
+
 const optionNamesFrom = (form: FormData, current: AdminProduct) => {
   const typed = text(form, 'optionNames');
   if (typed === null) return form.has('optionNames') ? [] : current.options.map((o) => o.title);
@@ -149,7 +202,9 @@ export function productFromForm(
     problems,
     input: {
       ...unchanged,
-      options: optionNames.map((title) => ({ title, values: valuesOf(variants, title) })),
+      options: optionNames.map((title) =>
+        withSwatches(title, valuesOf(variants, title), swatchesFrom(form, current.options)),
+      ),
       title: text(form, 'title') ?? '',
       handle: text(form, 'handle') ?? '',
       subtitle: text(form, 'subtitle'),

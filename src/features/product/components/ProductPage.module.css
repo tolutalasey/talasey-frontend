@@ -177,6 +177,17 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.swatchPicture {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  margin: calc(var(--space-1) * -1) var(--space-2) calc(var(--space-1) * -1)
+    calc(var(--space-2) * -1);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 12%);
+  object-fit: cover;
+}
+
 .unavailable {
   border-style: dashed;
   color: var(--color-ink-muted);

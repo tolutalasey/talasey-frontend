@@ -70,6 +70,8 @@ export interface OptionChoice {
   current: boolean;
   // False when no variant has this value alongside the other options chosen.
   available: boolean;
+  // A small picture of it, such as a colour, when one has been added.
+  swatch: string | null;
 }
 
 export interface OptionGroup {
@@ -102,6 +104,7 @@ export function optionGroups(product: Product, selection: Selection): OptionGrou
         return {
           value,
           params,
+          swatch: option.swatches?.[value] ?? null,
           current: selection.options[option.title] === value,
           available: product.variants.some(
             (variant) =>

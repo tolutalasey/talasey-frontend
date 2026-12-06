@@ -30,6 +30,7 @@ import {
 } from '../types';
 import type { ReactNode } from 'react';
 import { ProductForm } from './ProductForm';
+import { ColourSwatches } from './ColourSwatches';
 import { ProductPhotos } from './ProductPhotos';
 import { ProductReadiness, type ActivityLine } from './ProductReadiness';
 import { VisibilitySwitch } from './VisibilitySwitch';
@@ -92,6 +93,8 @@ export function ProductEditor({
           showsChoices={showsChoices}
           showsValue={photoShowsValue}
         />
+
+        <ColourSwatches options={product.options} />
 
         <section className={styles.panel} aria-labelledby="details" data-tab="details">
           <h2 id="details">Details</h2>

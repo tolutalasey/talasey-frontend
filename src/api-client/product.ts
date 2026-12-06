@@ -28,6 +28,8 @@ export interface ProductVariant {
 export interface ProductOption {
   title: string;
   values: string[];
+  // A small picture for each value, such as a colour swatch, by value.
+  swatches?: Record<string, string>;
 }
 
 export interface ProductCategory {
