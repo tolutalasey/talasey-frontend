@@ -59,7 +59,14 @@ export function leadTimeText(leadTime: Product['leadTime']): string | null {
   return low === high ? `about ${high} weeks` : `${low}–${high} weeks`;
 }
 
-function stockOf(variant: ProductVariant | null, leadTime: Product['leadTime']): StockStatusProps {
+// Something we don't sell online is bought from a stockist, so it is never "out of stock" here.
+export const FROM_STOCKIST: StockStatusProps = { level: 'in-stock', label: 'Available from stockist' };
+
+function stockOf(
+  variant: ProductVariant | null,
+  { leadTime, sellOnline }: Pick<Product, 'leadTime' | 'sellOnline'>,
+): StockStatusProps {
+  if (!sellOnline) return FROM_STOCKIST;
   if (!variant) return { level: 'out-of-stock', label: 'Not available online yet' };
   if (isInStock(variant)) return { level: 'in-stock', label: `${variant.stock.quantity} in stock` };
   if (!variant.stock.managed && !leadTime)
@@ -94,6 +101,16 @@ function colourView(
   };
 }
 
+// A colour with no photo of its own yet shows its swatch rather than a stand-in from another
+// product, so nobody sees the wrong paving on a colour's page.
+function withSwatchIfBare(photos: ProductPhoto[], product: Product, colour: string | undefined) {
+  if (photos.length > 0 || !colour) return photos;
+  const swatch = product.options.find((option) => option.title === 'Colour')?.swatches?.[colour];
+  return swatch
+    ? [{ src: swatch, alt: `${product.title}, ${colour}`, width: 800, height: 800 }]
+    : photos;
+}
+
 // `shown` is a product as staff see it in the editor's preview, before it is on the shop.
 export async function getProductView(
   handle: string,
@@ -125,22 +142,26 @@ export async function getProductView(
       ...(range ? [{ name: range.name, path: rangePath(range) }] : []),
       { name: product.title, path },
     ],
-    photos: photosFor(
-      content.photos,
-      {
-        size: variant?.options.Size,
-        finish: variant?.options.Finish,
-        colour: variant?.options.Colour ?? colourName,
-        options: {
-          ...(colourName && { Colour: colourName }),
-          ...variant?.options,
+    photos: withSwatchIfBare(
+      photosFor(
+        content.photos,
+        {
+          size: variant?.options.Size,
+          finish: variant?.options.Finish,
+          colour: variant?.options.Colour ?? colourName,
+          options: {
+            ...(colourName && { Colour: colourName }),
+            ...variant?.options,
+          },
         },
-      },
-      variant ?? { title: product.title },
-      product.title,
+        variant ?? { title: product.title },
+        product.title,
+      ),
+      product,
+      variant?.options.Colour,
     ),
     pricing: variant ? packPricing(variant) : null,
-    stock: stockOf(variant, product.leadTime),
+    stock: stockOf(variant, product),
     options: optionGroups(product, selection),
     colours,
     extras: companions.map(({ product: extra, variants, reason }) => ({

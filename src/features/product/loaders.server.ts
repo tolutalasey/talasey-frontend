@@ -70,6 +70,13 @@ export async function getProductContent(handle: string): Promise<ProductContent>
   return { ...extras, photos };
 }
 
+// The products staff chose under "You may also need", in their order, if they are on the shop.
+export async function getChosenExtras(handle: string): Promise<Product[]> {
+  const content = await getProductContent(handle);
+  const found = await Promise.all(content.completeTheJob.map((pick) => getProduct(pick.handle)));
+  return found.filter((product): product is Product => product !== null && product.handle !== handle);
+}
+
 export interface Companion {
   product: Product;
   // The versions that can be bought now, cheapest first.

@@ -14,6 +14,7 @@ export function searchRecord(overrides: Partial<SearchRecord> & { title: string 
     priceFrom: null,
     wasFrom: null,
     clearance: false,
+    sellOnline: true,
     hasOptions: false,
     availability: ['made-to-order'],
     thumbnail: null,

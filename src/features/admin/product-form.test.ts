@@ -99,3 +99,40 @@ describe('pack details', () => {
     );
   });
 });
+
+describe('photos', () => {
+  const withPhotos = {
+    ...product,
+    images: [
+      { url: '/media/a/one.webp', alt: 'One', width: 10, height: 10, shows: null },
+      { url: '/media/b/two.webp', alt: 'Two', width: 10, height: 10, shows: null },
+      { url: '/media/c/three.webp', alt: 'Three', width: 10, height: 10, shows: null },
+    ],
+  } as unknown as AdminProduct;
+  const urlsOf = (extra: Record<string, string>) =>
+    productFromForm(withPhotos, formWith(extra), null).input.images.map((image) => image.url);
+
+  it('saves photos in the order they were dragged into', () => {
+    expect(
+      urlsOf({ 'image.0.position': '2', 'image.1.position': '0', 'image.2.position': '1' }),
+    ).toEqual(['/media/b/two.webp', '/media/c/three.webp', '/media/a/one.webp']);
+  });
+
+  it('adds several sent photos at once, after the rest, and ignores anything else', () => {
+    expect(
+      urlsOf({
+        newPhotos: JSON.stringify([
+          { url: '/media/d/four.webp', width: 800, height: 600 },
+          { url: 'https://elsewhere.example/five.jpg' },
+          { url: '/media/e/six.webp', width: 800, height: 600 },
+        ]),
+      }),
+    ).toEqual([
+      '/media/a/one.webp',
+      '/media/b/two.webp',
+      '/media/c/three.webp',
+      '/media/d/four.webp',
+      '/media/e/six.webp',
+    ]);
+  });
+});

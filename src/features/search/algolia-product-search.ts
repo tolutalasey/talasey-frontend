@@ -31,6 +31,7 @@ interface AlgoliaHit {
   priceFrom: number | null;
   wasFrom?: number | null;
   clearance?: boolean;
+  sellOnline?: boolean;
   hasOptions: boolean;
   availability: Availability[];
   thumbnail: string | null;
@@ -71,6 +72,7 @@ const toRecord = (hit: AlgoliaHit): SearchRecord => ({
   priceFrom: hit.priceFrom,
   wasFrom: hit.wasFrom ?? null,
   clearance: hit.clearance ?? false,
+  sellOnline: hit.sellOnline ?? true,
   hasOptions: hit.hasOptions,
   availability: hit.availability,
   thumbnail: hit.thumbnail,

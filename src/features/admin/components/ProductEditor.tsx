@@ -277,7 +277,7 @@ export function ProductEditor({
                 name="position"
                 defaultValue={product.position.toString()}
                 inputMode="numeric"
-                description="Lower numbers show first when shoppers sort by Recommended. Leave at 0 to keep name order"
+                description="1 shows first in its listings, then 2 and so on. Leave at 0 to follow the rest in name order"
               />
             </div>
             <div className={styles.wide}>

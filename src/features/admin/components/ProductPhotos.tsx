@@ -1,10 +1,9 @@
 import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextField } from '@/ui/TextField/TextField';
-import { Appear, FilePicker, staffStyles as styles, TrashIcon } from '@/features/staff';
+import { Appear, PhotosPicker, staffStyles as styles, TrashIcon } from '@/features/staff';
 import type { AdminProduct } from '../types';
+import { PhotoOrder } from './PhotoOrder';
 import gallery from './ProductPhotos.module.css';
-
-const SHOWN_AT_FIRST = 12;
 
 interface Props {
   images: AdminProduct['images'];
@@ -28,11 +27,10 @@ function PhotoCard({
 }) {
   const tags = tagsOf(photo);
   return (
-    <Appear id={photo.url} className={`${gallery.card} ${index === 0 ? gallery.lead : ''}`}>
+    <Appear id={photo.url} className={gallery.card}>
       <div className={gallery.frame}>
         {/* eslint-disable-next-line @next/next/no-img-element -- staff thumbnails, never on the shop */}
-        <img src={photo.url} alt="" loading={index < SHOWN_AT_FIRST ? 'eager' : 'lazy'} />
-        {index === 0 && <span className={gallery.leadTag}>Main photo</span>}
+        <img src={photo.url} alt="" loading={index < 12 ? 'eager' : 'lazy'} />
         {tags && <span className={gallery.tag}>{tags}</span>}
         <span className={gallery.removing} aria-hidden="true">
           Will be removed when you save
@@ -60,62 +58,53 @@ function PhotoCard({
   );
 }
 
-// The product's photos, main one large, then the rest; a long set folds after the first dozen.
+// The product's photos, main one large, then the rest, in the order they are dragged into.
 export function ProductPhotos({ images, showsChoices, showsValue }: Props) {
-  const first = images.slice(0, SHOWN_AT_FIRST);
-  const rest = images.slice(SHOWN_AT_FIRST);
-  const card = (photo: Photo, index: number) => (
-    <PhotoCard
-      key={photo.url}
-      photo={photo}
-      index={index}
-      showsChoices={showsChoices}
-      showsValue={showsValue}
-    />
-  );
   return (
     <section className={`${styles.panel} ${gallery.panel}`} aria-labelledby="photos">
       <div className={gallery.head}>
         <div>
           <h2 id="photos">Photos</h2>
           <p>
-            The main photo leads on the shop. Photos tagged with a size, finish or colour show when
-            a customer picks those.
+            The main photo leads on the shop. Drag photos into the order you want; the first is
+            the main photo. Photos tagged with a size, finish or colour show when a customer picks
+            those.
           </p>
         </div>
         <span className={gallery.count}>
           {images.length} {images.length === 1 ? 'photo' : 'photos'}
         </span>
       </div>
-      <div className={gallery.grid}>
-        {first.map(card)}
-        <FilePicker
-          name="newPhoto"
-          kind="photo"
-          label="Add a photo"
-          maxMegabytes={80}
-          sendTo="photo"
-          hint="Made smaller for the web when you save."
-          tile
-        />
-      </div>
-      {rest.length > 0 && (
-        <details className={gallery.more}>
-          <summary>Show {rest.length} more photos</summary>
-          <div className={gallery.grid}>
-            {rest.map((photo, index) => card(photo, index + SHOWN_AT_FIRST))}
-          </div>
-        </details>
-      )}
+      <PhotoOrder
+        cards={images.map((photo, index) => ({
+          key: photo.url,
+          card: (
+            <PhotoCard
+              photo={photo}
+              index={index}
+              showsChoices={showsChoices}
+              showsValue={showsValue}
+            />
+          ),
+        }))}
+        after={
+          <PhotosPicker
+            name="newPhotos"
+            label="Add photos"
+            maxMegabytes={80}
+            hint="Made smaller for the web when you save."
+          />
+        }
+      />
       <div className={gallery.newFields}>
         <TextField
-          label="New photo: what it shows"
+          label="New photos: what they show"
           name="newPhotoAlt"
           description="Left empty, the product's name is used"
         />
         {showsChoices.length > 0 && (
           <SelectField
-            label="New photo shows"
+            label="New photos show"
             name="newPhotoShows"
             options={showsChoices}
             emptyLabel="Every option"

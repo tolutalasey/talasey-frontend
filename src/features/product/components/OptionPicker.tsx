@@ -54,9 +54,6 @@ export function OptionPicker({ groups, path, colourPaths }: Props) {
                     />
                   )}
                   {choice.value}
-                  {!choice.available && (
-                    <span className={styles.note}> (not with these options)</span>
-                  )}
                 </NextLink>
               </li>
             ))}

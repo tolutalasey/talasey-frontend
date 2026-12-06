@@ -1,18 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
-import {
-  getProductRow,
-  getRanges,
-  curatedPath,
-  rangePath,
-  RelatedProducts,
-  type Range,
-} from '@/features/catalogue';
+import { RelatedProducts } from '@/features/catalogue';
 import { AddToBasket, CoverageCalculator, MadeToMeasure } from '@/features/checkout';
 import { getInspirationFor, InGardens } from '@/features/content';
 import { SiteSurvey } from '@/features/contact';
+import { toSearchRecord } from '@/features/search';
 import { getSiteSettings } from '@/features/layout';
 import {
+  getChosenExtras,
   getProduct,
   getProductView,
   leadTimeText,
@@ -98,73 +93,10 @@ export async function productRouteMetadata(
   });
 }
 
-const RELATED_COUNT = 4;
-
-const holds = (range: Range, product: { title: string; categories: { handle: string }[] }) =>
-  Boolean(
-    range.scope.categories?.some((handle) =>
-      product.categories.some((category) => category.handle === handle),
-    ) ||
-    range.scope.titleIncludes?.some((text) =>
-      product.title.toLowerCase().includes(text.toLowerCase()),
-    ),
-  );
-
-// "You may also need": products from the ranges this product's range points to, such as jointing
-// and sealers for paving; otherwise up to four others from its own category.
-async function relatedTo(product: {
-  handle: string;
-  title: string;
-  categories: { handle: string }[];
-}) {
-  const category = product.categories.at(-1)?.handle;
-  const ranges = await getRanges();
-  const own = ranges.filter((range) => holds(range, product));
-  // Each entry is a range, or one of its filtered pages, like paving-installation/jointing.
-  const wanted = [...new Set(own.flatMap((range) => range.alsoNeed ?? []))].flatMap((entry) => {
-    const [slug, pageSlug] = entry.split('/');
-    const target = ranges.find((range) => range.slug === slug);
-    const page = pageSlug
-      ? target?.curated.find((curated) => curated.slug === pageSlug)
-      : undefined;
-    if (!target || (pageSlug && !page)) return [];
-    return [
-      {
-        scope: target.scope,
-        filters: page?.filters ?? {},
-        href: page ? curatedPath(target, page) : rangePath(target),
-        name: page?.name ?? target.name,
-      },
-    ];
-  });
-  const range = category
-    ? ranges.find((candidate) => candidate.scope.categories?.includes(category))
-    : undefined;
-  const more = range && { href: rangePath(range), label: `Shop all ${range.name.toLowerCase()}` };
-
-  if (wanted.length > 0) {
-    const rows = await Promise.all(
-      wanted.map((target) =>
-        getProductRow({ scope: target.scope, filters: target.filters, pageSize: RELATED_COUNT }),
-      ),
-    );
-    const mixed = rows
-      .flatMap((row, at) => row.map((hit, place) => ({ hit, order: place * rows.length + at })))
-      .sort((a, b) => a.order - b.order)
-      .map(({ hit }) => hit)
-      .filter((hit) => hit.handle !== product.handle);
-    const [first] = wanted;
-    return {
-      products: mixed.slice(0, RELATED_COUNT),
-      range: first && { href: first.href, label: `Shop all ${first.name.toLowerCase()}` },
-    };
-  }
-  if (!category) return { products: [] };
-  const hits = await getProductRow({ scope: { categories: [category] }, pageSize: 5 });
-  return {
-    products: hits.filter((hit) => hit.handle !== product.handle).slice(0, RELATED_COUNT),
-    range: more,
-  };
+// "You may also need": only the products staff chose for this one, nothing added by itself.
+async function relatedTo(product: Product) {
+  const chosen = await getChosenExtras(product.handle);
+  return { products: chosen.map(toSearchRecord) };
 }
 
 export async function ProductRoute({
@@ -247,6 +179,7 @@ export async function ProductRoute({
     <>
       <ProductPage
         {...view}
+        heading={view.product.title}
         product={product}
         path={path}
         breadcrumbs={breadcrumbs}
@@ -293,7 +226,6 @@ export async function ProductRoute({
             <RelatedProducts
               heading="You may also need"
               products={related.products}
-              more={related.range}
             />
           </Section>
         }

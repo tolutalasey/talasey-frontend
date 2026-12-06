@@ -38,8 +38,10 @@ describe('resolveSelection: ?colour=', () => {
     expect(resolveSelection(paving, { colour: 'charcoal' }).variant?.id).toBe('charcoal-900');
   });
 
-  it('opens on the first colour in stock when the one asked for is sold out', () => {
-    expect(resolveSelection(paving, { colour: 'dusk-grey' }).variant?.id).toBe('ivory-600');
+  it('stays on the colour asked for when it is sold out, so its page shows its photos', () => {
+    expect(resolveSelection(paving, { colour: 'dusk-grey' }).variant?.options.Colour).toBe(
+      'Dusk grey',
+    );
   });
 
   it('opens on the first colour in stock with no colour asked for', () => {

@@ -23,14 +23,15 @@ const stockRank = (variant: ProductVariant) =>
 const best = (variants: ProductVariant[]) =>
   [...variants].sort((a, b) => stockRank(a) - stockRank(b))[0] ?? null;
 
-// The colour to open on: the one asked for if it can be bought, otherwise the first colour in
-// stock, then the first that can be ordered (PRD section 6, ?colour=).
+// The colour to open on: the one asked for, even before it can be bought, so its own page shows
+// its own photos and words; otherwise the first colour in stock, then the first that can be
+// ordered (PRD section 6, ?colour=).
 function openingColour(product: Product, asked: string | undefined): string | undefined {
   const colours = product.options.find((option) => option.title === COLOUR)?.values ?? [];
   const variantsIn = (colour: string) =>
     product.variants.filter((variant) => variant.options[COLOUR] === colour);
   const wanted = colours.find((colour) => slugify(colour) === asked);
-  if (wanted && variantsIn(wanted).some(isAvailable)) return wanted;
+  if (wanted) return wanted;
   return (
     colours.find((colour) => variantsIn(colour).some(isInStock)) ??
     colours.find((colour) => variantsIn(colour).some(isAvailable)) ??

@@ -53,6 +53,9 @@ export interface ProductPageProps {
   colourPaths?: Record<string, string>;
   // The product and the options chosen, sent with stockist and installer enquiries.
   spec?: string;
+  // The range's own name for the heading, so a colour's page keeps it, like Anno Lite Porcelain
+  // Paving; the colour shows beside the colour choice.
+  heading?: string;
 }
 
 export function ProductPage({
@@ -76,6 +79,7 @@ export function ProductPage({
   colour = null,
   colourPaths,
   spec,
+  heading,
 }: ProductPageProps) {
   const range = breadcrumbs.length > 2 ? breadcrumbs[1]?.name : null;
   // On a colour's own page the colours show as photo swatches instead of plain buttons.
@@ -125,10 +129,12 @@ export function ProductPage({
             </div>
             <div className={`frame ${styles.buy}`}>
               {(range ?? brand) && <p className="eyebrow">{range ?? brand}</p>}
-              <h1>{product.title}</h1>
+              <h1>{heading ?? product.title}</h1>
               {product.subtitle && <p className={styles.subtitle}>{product.subtitle}</p>}
               <ProductIntro
-                description={colourWords?.description || content.description || product.description}
+                description={[content.description || product.description, colourWords?.description]
+                  .filter(Boolean)
+                  .join('\n\n')}
                 sizes={sizes}
                 tags={tags}
               />

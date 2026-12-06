@@ -42,6 +42,20 @@ export const swatchOptions = <Option extends SwatchedOption>(options: Option[]) 
   );
 
 // A photo the browser already sent to the API, as the form holds it.
+// Photos the browser already sent to the API, from the several-photos picker.
+const sentPhotos = (value: FormDataEntryValue | null): UploadedPhoto[] => {
+  if (typeof value !== 'string' || !value.startsWith('[')) return [];
+  try {
+    return (JSON.parse(value) as Partial<UploadedPhoto>[]).flatMap((photo) =>
+      typeof photo.url === 'string' && photo.url.startsWith('/media/')
+        ? [{ url: photo.url, width: photo.width ?? 1200, height: photo.height ?? 900 }]
+        : [],
+    );
+  } catch {
+    return [];
+  }
+};
+
 const sentPhotoUrl = (value: FormDataEntryValue | null) => {
   if (typeof value !== 'string' || !value) return null;
   try {
@@ -140,8 +154,10 @@ export function productFromForm(
     if (Number.isNaN(weight) || Number.isNaN(coverage)) {
       problems.push(`Enter the weight and coverage of ${title} as numbers`);
     }
-    if (Number.isNaN(pieces)) problems.push(`Enter the pieces per pack of ${title} as a whole number`);
-    if (Number.isNaN(thickness)) problems.push(`Enter the thickness of ${title} in millimetres, like 20`);
+    if (Number.isNaN(pieces))
+      problems.push(`Enter the pieces per pack of ${title} as a whole number`);
+    if (Number.isNaN(thickness))
+      problems.push(`Enter the thickness of ${title} in millimetres, like 20`);
     return {
       title,
       options,
@@ -181,22 +197,32 @@ export function productFromForm(
 
   // A photo left without a description is described by the product's name, so it never blocks a save.
   const photoAlt = text(form, 'title') ?? current.title;
+  const placeOf = (index: number) => {
+    const place = Number(text(form, `image.${index}.position`));
+    return Number.isFinite(place) && text(form, `image.${index}.position`) !== null ? place : index;
+  };
   const images = current.images
     .map((image, index) => ({
-      ...image,
-      alt: text(form, `image.${index}.alt`) ?? photoAlt,
-      shows: photoShowsFrom(form, `image.${index}.shows`),
+      image: {
+        ...image,
+        alt: text(form, `image.${index}.alt`) ?? photoAlt,
+        shows: photoShowsFrom(form, `image.${index}.shows`),
+      },
+      place: placeOf(index),
+      removed: form.get(`image.${index}.remove`) === 'on',
     }))
-    .filter((_, index) => form.get(`image.${index}.remove`) !== 'on');
-  if (uploaded) {
-    images.push({
-      url: uploaded.url,
-      width: uploaded.width,
-      height: uploaded.height,
-      alt: text(form, 'newPhotoAlt') ?? photoAlt,
-      shows: photoShowsFrom(form, 'newPhotoShows'),
-    });
-  }
+    .filter(({ removed }) => !removed)
+    .sort((a, b) => a.place - b.place)
+    .map(({ image }) => image);
+  const newPhoto = (photo: UploadedPhoto) => ({
+    url: photo.url,
+    width: photo.width,
+    height: photo.height,
+    alt: text(form, 'newPhotoAlt') ?? photoAlt,
+    shows: photoShowsFrom(form, 'newPhotoShows'),
+  });
+  if (uploaded) images.push(newPhoto(uploaded));
+  images.push(...sentPhotos(form.get('newPhotos')).map(newPhoto));
 
   const minDays = whole(form, 'leadTimeMinDays');
   const maxDays = whole(form, 'leadTimeMaxDays');

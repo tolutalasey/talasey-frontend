@@ -60,6 +60,13 @@ const snapshotOf = (form: HTMLFormElement) =>
     ),
   );
 
+// Sent from inside a form after it changes what the form will send.
+export const FORM_CHANGED = 'staff-form-changed';
+
+// Tells the form around an element that what it will send has changed.
+export const announceFormChange = (element: Element | null) =>
+  element?.dispatchEvent(new Event(FORM_CHANGED, { bubbles: true }));
+
 const nameOf = (target: EventTarget) =>
   target instanceof HTMLInputElement ||
   target instanceof HTMLSelectElement ||
@@ -271,9 +278,14 @@ export function StaffForm({
         noticeOutside(element, target);
       }
     };
+    // A part of the form that changes what it sends without a field event, such as photos
+    // dragged into a new order, says so with this event.
+    const announced = (event: Event) => noticeOutside(element, event.target ?? element);
+    element.addEventListener(FORM_CHANGED, announced);
     document.addEventListener('change', outside);
     document.addEventListener('input', outside);
     return () => {
+      element.removeEventListener(FORM_CHANGED, announced);
       document.removeEventListener('change', outside);
       document.removeEventListener('input', outside);
     };

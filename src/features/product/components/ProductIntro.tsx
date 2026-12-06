@@ -14,7 +14,7 @@ interface Props {
 
 // Under the name, as on the current site: what the product is, then its sizes and where it sits.
 export function ProductIntro({ description, sizes, tags }: Props) {
-  const paragraphs = paragraphsOf(description);
+  const paragraphs = [...new Set(paragraphsOf(description))];
   return (
     <>
       {paragraphs.map((paragraph) => (

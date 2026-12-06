@@ -18,11 +18,13 @@ export interface SearchRecord {
   // The was price of the cheapest option when that option is reduced.
   wasFrom: number | null;
   clearance: boolean;
+  // Off when it is only bought from a stockist.
+  sellOnline: boolean;
   hasOptions: boolean;
   availability: Availability[];
   thumbnail: string | null;
   updatedAt: string | null;
-  // Lower first when sorted by Recommended.
+  // Lower first when sorted by Recommended; a product with no set place (0) comes after the rest.
   position: number;
   // One entry per colour for a product sold in several, so listings can show each colour.
   colours: ColourRecord[];
@@ -54,12 +56,16 @@ function coloursOf(product: Product): ColourRecord[] {
     const prices = variants.flatMap((variant) =>
       variant.priceIncVat ? [variant.priceIncVat.amount] : [],
     );
+    // Listings show each colour by its swatch, a close-up of the colour itself, when it has one.
+    const swatch = product.options.find((option) => option.title === COLOUR_OPTION)?.swatches?.[
+      name
+    ];
     const image = product.images?.find(
       (photo) => photo.shows?.option === COLOUR_OPTION && photo.shows.value === name,
     );
     return {
       name,
-      image: image?.url ?? null,
+      image: swatch ?? image?.url ?? null,
       priceFrom: prices.length > 0 ? Math.min(...prices) : null,
       availability: availabilityOf({ ...product, variants }),
     };
@@ -73,6 +79,9 @@ function cheapestWas(product: Product): number | null {
   );
   return cheapest?.wasPriceIncVat?.amount ?? null;
 }
+
+// Larger than any place staff would set, so it also sorts last in Algolia's ranking.
+const UNPLACED = 1_000_000;
 
 export function toSearchRecord(product: Product): SearchRecord {
   return {
@@ -88,11 +97,12 @@ export function toSearchRecord(product: Product): SearchRecord {
     priceFrom: lowestPrice(product)?.amount ?? null,
     wasFrom: cheapestWas(product),
     clearance: onClearance(product),
+    sellOnline: product.sellOnline,
     hasOptions: product.variants.length > 1,
     availability: availabilityOf(product),
     thumbnail: product.thumbnail,
     updatedAt: product.updatedAt,
-    position: product.position,
+    position: product.position > 0 ? product.position : UNPLACED,
     colours: coloursOf(product),
   };
 }

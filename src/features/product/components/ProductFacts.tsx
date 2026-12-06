@@ -1,7 +1,7 @@
 import type { Product, ProductVariant } from '@/api-client';
-import type { ReactNode } from 'react';
 import { formatPrice } from '@/lib/format';
 import type { ProductContent } from '../content';
+import { FactsTabs, type FactsTab } from './FactsTabs';
 import styles from './ProductPage.module.css';
 
 interface ProductFactsProps {
@@ -13,11 +13,7 @@ interface ProductFactsProps {
   colour?: string | null;
 }
 
-interface Section {
-  id: string;
-  title: string;
-  body: ReactNode;
-}
+type Section = FactsTab;
 
 const paragraphsOf = (text: string | null | undefined) =>
   (text ?? '')
@@ -55,7 +51,6 @@ function specsOf({ variant, brand, content }: Omit<ProductFactsProps, 'product' 
     ...(variant?.weightKg ? [['Weight', `${variant.weightKg} kg`]] : []),
     ...(content.suits.length > 0 ? [['Suits', content.suits.join(', ')]] : []),
     ...(content.warranty ? [['Guarantee', content.warranty]] : []),
-    ...(variant?.sku ? [['Product code', variant.sku]] : []),
   ] as [string, string][];
 }
 
@@ -173,32 +168,13 @@ function sectionsOf({ product, variant, brand, content, colour }: ProductFactsPr
 }
 
 // Everything about the product in plain HTML, for people and for search and AI crawlers
-// (PRD section 14), with a short menu to jump to each part. Only parts that have content show.
+// (PRD section 14), shown one part at a time. Only parts that have content show.
 export function ProductFacts(props: ProductFactsProps) {
   const sections = sectionsOf(props);
   if (sections.length === 0) return null;
   return (
     <div className={`frame ${styles.facts}`}>
-      {sections.length > 2 && (
-        <nav aria-label="On this page" className={styles.factsNav}>
-          {sections.map((section) => (
-            <a key={section.id} href={`#${section.id}`}>
-              {section.title}
-            </a>
-          ))}
-        </nav>
-      )}
-      {sections.map((section) => (
-        <section
-          key={section.id}
-          id={section.id}
-          aria-labelledby={`${section.id}-title`}
-          className={styles.factsSection}
-        >
-          <h2 id={`${section.id}-title`}>{section.title}</h2>
-          {section.body}
-        </section>
-      ))}
+      <FactsTabs tabs={sections} />
     </div>
   );
 }

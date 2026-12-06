@@ -194,7 +194,7 @@ export class LocalProductSearch implements ProductSearch {
     if (queryWords.length === 0) {
       const ranked = entries
         .map((entry) => entry.record)
-        .sort((a, b) => a.position - b.position || a.title.localeCompare(b.title));
+        .sort((a, b) => placeOf(a) - placeOf(b) || a.title.localeCompare(b.title));
       return { ranked, partialMatch: false };
     }
     const rows = entries.map((entry) => ({
@@ -220,10 +220,14 @@ export class LocalProductSearch implements ProductSearch {
       .sort(
         (a, b) =>
           b.total - a.total ||
-          a.entry.record.position - b.entry.record.position ||
+          placeOf(a.entry.record) - placeOf(b.entry.record) ||
           a.entry.title.localeCompare(b.entry.title),
       )
       .map(({ entry }) => entry.record);
     return { ranked, partialMatch };
   }
 }
+
+// A listing position of 1 comes first; 0 means none was set, so those follow in name order.
+const placeOf = ({ position }: { position: number }) =>
+  position > 0 ? position : Number.MAX_SAFE_INTEGER;

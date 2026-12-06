@@ -5,6 +5,7 @@ export { EmptyState } from './components/EmptyState';
 export * from './components/icons';
 export { Appear } from './components/Appear';
 export { FilePicker, type FileKind } from './components/FilePicker';
+export { PhotosPicker } from './components/PhotosPicker';
 export { NavBadge } from './components/NavBadge';
 export { NotAllowed } from './components/NotAllowed';
 export { Notice } from './components/Notice';

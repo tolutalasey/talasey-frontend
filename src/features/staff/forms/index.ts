@@ -1,6 +1,6 @@
 export { ConfirmButton } from './ConfirmButton';
 export { SaveButton } from './SaveButton';
-export { StaffForm } from './StaffForm';
+export { announceFormChange, StaffForm } from './StaffForm';
 export { useFormState } from './form-state';
 export { TypeToConfirm } from './TypeToConfirm';
 export { StaffToasts, toast } from './toasts';

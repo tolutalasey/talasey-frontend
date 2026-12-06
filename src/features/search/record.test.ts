@@ -26,4 +26,36 @@ describe('toSearchRecord', () => {
       availability: ['in-stock', 'available'],
     });
   });
+
+  it('puts a product with listing position 1 before one with none', () => {
+    const first = toSearchRecord(testProduct({ position: 1 }));
+    const unset = toSearchRecord(testProduct({ position: 0 }));
+    expect(first.position).toBeLessThan(unset.position);
+  });
+
+  it('shows a colour by its swatch in listings, before any garden photo', () => {
+    const record = toSearchRecord(
+      testProduct({
+        options: [
+          { title: 'Colour', values: ['Grey', 'Buff'], swatches: { Grey: '/media/a/grey.webp' } },
+        ],
+        images: [
+          {
+            url: '/media/b/grey-patio.jpg',
+            alt: '',
+            shows: { option: 'Colour', value: 'Grey' },
+          },
+          { url: '/media/c/buff-patio.jpg', alt: '', shows: { option: 'Colour', value: 'Buff' } },
+        ],
+        variants: [
+          variant({ options: { Colour: 'Grey' } }),
+          variant({ options: { Colour: 'Buff' } }),
+        ],
+      }),
+    );
+    expect(record.colours.map((colour) => colour.image)).toEqual([
+      '/media/a/grey.webp',
+      '/media/c/buff-patio.jpg',
+    ]);
+  });
 });

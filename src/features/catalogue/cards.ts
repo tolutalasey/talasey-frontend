@@ -6,7 +6,11 @@ import { colourPath, colourTitle } from '@/lib/product-colours';
 import { productPath } from '@/lib/urls/keyword-map';
 import { cardImage } from './images';
 
-function stockOf({ availability }: Pick<SearchRecord, 'availability'>): StockStatusProps {
+function stockOf({
+  availability,
+  sellOnline,
+}: Pick<SearchRecord, 'availability' | 'sellOnline'>): StockStatusProps {
+  if (!sellOnline) return { level: 'in-stock', label: 'Available from stockist' };
   if (availability.includes('in-stock')) return { level: 'in-stock', label: 'In stock' };
   if (availability.includes('available')) return { level: 'in-stock', label: 'Available to order' };
   if (availability.includes('made-to-order')) {
@@ -70,7 +74,7 @@ export function colourCards(record: SearchRecord): ListingCard[] {
       image: cardImage(colour.image ?? record.thumbnail, name),
       price,
       priceNote: 'inc. VAT',
-      stock: stockOf(colour),
+      stock: stockOf({ ...colour, sellOnline: record.sellOnline }),
     };
   });
 }
