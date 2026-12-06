@@ -101,6 +101,8 @@ export function LivePreview({ documentId, livePath, src, formId }: Props) {
   const [version, setVersion] = useState(src ? 1 : 0);
   // The version on screen; a newer one loads underneath and fades in once it is ready.
   const [shown, setShown] = useState(version);
+  // A draft the page can't be drawn from yet is never put on screen over the last good one.
+  const [skipped, setSkipped] = useState(0);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [page, setPage] = useState<Document | null>(null);
   const newPhotos = useRef(new Map<string, string>());
@@ -417,7 +419,7 @@ export function LivePreview({ documentId, livePath, src, formId }: Props) {
         ) : version > 0 ? (
           <div className={styles.stack}>
             {[...new Set([shown, version])]
-              .filter((each) => each > 0)
+              .filter((each) => each > 0 && each !== skipped)
               .map((each) => (
                 <iframe
                   ref={each === shown ? frame : undefined}
@@ -430,9 +432,15 @@ export function LivePreview({ documentId, livePath, src, formId }: Props) {
                   tabIndex={each !== shown ? -1 : undefined}
                   onLoad={(event) => {
                     if (each !== version) return;
+                    const page = event.currentTarget.contentDocument;
+                    if (shown > 0 && page?.querySelector('[data-preview-not-ready]')) {
+                      setSkipped(each);
+                      setState('ready');
+                      return;
+                    }
                     setShown(each);
                     setState((current) => (current === 'failed' ? current : 'ready'));
-                    setPage(event.currentTarget.contentDocument);
+                    setPage(page);
                   }}
                   style={frameStyle}
                 />
