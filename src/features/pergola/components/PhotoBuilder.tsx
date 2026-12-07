@@ -616,7 +616,13 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
                 : `${dressed} ${dressed === 1 ? 'side' : 'sides'} dressed`}
             </p>
             <p className={styles.total}>
-              {pounds(summary.totalPence)} <small>inc. VAT</small>
+              {summary.ready ? (
+                <>
+                  {pounds(summary.totalPence)} <small>inc. VAT</small>
+                </>
+              ) : (
+                'Not on sale yet'
+              )}
             </p>
             <button
               type="button"
@@ -624,7 +630,7 @@ export function PhotoBuilder({ rules, catalogue, others, start, head }: Props) {
               disabled={!summary.ready || pending}
               onClick={addToBag}
             >
-              {pending ? 'Adding…' : 'Add to bag'}
+              {pending ? 'Adding…' : summary.ready ? 'Add to bag' : 'Not on sale yet'}
             </button>
             {message && (
               <p role="alert" className={styles.alert}>
