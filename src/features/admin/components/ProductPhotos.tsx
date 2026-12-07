@@ -75,7 +75,9 @@ export function ProductPhotos({ images, showsChoices, showsValue }: Props) {
           {images.length} {images.length === 1 ? 'photo' : 'photos'}
         </span>
       </div>
+      {/* Drawn afresh after each save, so the new order and photos show and nothing is added twice. */}
       <PhotoOrder
+        key={images.map((photo) => photo.url).join('|')}
         cards={images.map((photo, index) => ({
           key: photo.url,
           card: (
