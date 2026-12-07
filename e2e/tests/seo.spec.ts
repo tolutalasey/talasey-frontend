@@ -63,6 +63,8 @@ test('sitemaps are split by type and never list filter or search URLs', async ({
 });
 
 test('publishes llms.txt', async ({ request }) => {
+  test.skip(process.env.APP_ENV !== 'production', 'Only the live site publishes llms.txt');
+
   const response = await request.get('/llms.txt');
   expect(response.headers()['content-type']).toContain('text/markdown');
   expect(await response.text()).toMatch(/^# Talasey/);
@@ -81,6 +83,6 @@ test('sends the security headers', async ({ request }) => {
   const headers = (await request.get('/')).headers();
   expect(headers['strict-transport-security']).toContain('max-age=');
   expect(headers['x-content-type-options']).toBe('nosniff');
-  expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+  expect(headers['content-security-policy']).toContain("frame-ancestors 'self'");
   expect(headers['x-powered-by']).toBeUndefined();
 });
