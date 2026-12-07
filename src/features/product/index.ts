@@ -11,4 +11,4 @@ export {
 } from './loaders.server';
 export { productDescription, productPath, productStructuredData } from './seo';
 export { getProductView, leadTimeText, type ProductView } from './view.server';
-export { MERGED_PRODUCTS } from './merged-products';
+export { MERGED_PRODUCTS } from '@/lib/merged-products';

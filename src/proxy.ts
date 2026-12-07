@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { getCatalog } from '@/lib/commerce';
 import { env } from '@/lib/env';
 import { withoutFeedback } from '@/lib/feedback-cookie';
 import { paymentMode } from '@/lib/payment';
+import { productRedirects, type ProductOptions } from '@/lib/product-redirects';
 import { publishedContent } from '@/lib/content';
 import { cachedRedirectLookup, redirectSource, type RedirectSource } from '@/lib/redirects';
 import { securityHeaders } from '@/lib/security-headers';
@@ -16,14 +18,29 @@ function redirectUrl(to: string, request: NextRequest) {
   return url;
 }
 
-export function createProxy(source: RedirectSource, headers: Record<string, string>) {
+async function respond(
+  request: NextRequest,
+  findRedirect: ReturnType<typeof cachedRedirectLookup>,
+  findProductRedirect: ReturnType<typeof productRedirects>,
+) {
+  const redirect = await findRedirect(request.nextUrl.pathname);
+  if (redirect) {
+    return NextResponse.redirect(redirectUrl(redirect.to, request), redirect.permanent ? 301 : 302);
+  }
+  const product = await findProductRedirect(new URL(request.url));
+  return product ? NextResponse.redirect(product, 301) : withoutFeedback(request);
+}
+
+export function createProxy(
+  source: RedirectSource,
+  headers: Record<string, string>,
+  optionsOf: ProductOptions = async () => null,
+) {
   const findRedirect = cachedRedirectLookup(source);
+  const findProductRedirect = productRedirects(optionsOf);
 
   return async function handle(request: NextRequest): Promise<NextResponse> {
-    const redirect = await findRedirect(request.nextUrl.pathname);
-    const response = redirect
-      ? NextResponse.redirect(redirectUrl(redirect.to, request), redirect.permanent ? 301 : 302)
-      : withoutFeedback(request);
+    const response = await respond(request, findRedirect, findProductRedirect);
     for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
     if (isStaffPath(request.nextUrl.pathname)) {
       response.headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -39,6 +56,7 @@ const handle = createProxy(
     cardPayments: paymentMode(env).kind === 'card',
     apiOrigin: env.API_URL && new URL(env.API_URL).origin,
   }),
+  async (handle) => (await getCatalog().getProductByHandle(handle))?.options ?? null,
 );
 
 export function proxy(request: NextRequest) {

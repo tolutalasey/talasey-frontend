@@ -9,6 +9,10 @@ const handle = createProxy(
     { from: '/winter-sale', to: '/offers/', permanent: false },
   ]),
   { 'X-Content-Type-Options': 'nosniff' },
+  async (handle) =>
+    handle === 'anno-lite-porcelain-paving'
+      ? [{ title: 'Colour', values: ['Pearl', 'Grey', 'Buff'] }]
+      : null,
 );
 
 const get = (path: string) => handle(new NextRequest(`http://localhost:3000${path}`));
@@ -32,5 +36,26 @@ describe('proxy', () => {
     expect(response.headers.get('location')).toBeNull();
     expect(response.headers.get('x-middleware-next')).toBe('1');
     expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+  });
+
+  it('sends ?colour= on a range page to that colour page, keeping the rest of the query', async () => {
+    const response = await get('/products/anno-lite-porcelain-paving/?colour=grey&size=600');
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe(
+      'http://localhost:3000/products/anno-lite-porcelain-paving/grey/?size=600',
+    );
+  });
+
+  it('leaves a colour the product does not come in to the page', async () => {
+    const response = await get('/products/anno-lite-porcelain-paving/?colour=purple');
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('sends a merged listing to the colour page it became', async () => {
+    const response = await get('/products/rok-white-porcelain-cladding/');
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe(
+      'http://localhost:3000/products/rok-porcelain-cladding/white/',
+    );
   });
 });
