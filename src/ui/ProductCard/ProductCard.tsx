@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StockStatus, type StockStatusProps } from '../StockStatus/StockStatus';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden';
 import styles from './ProductCard.module.css';
 
 export interface ProductCardImage {
@@ -104,7 +105,8 @@ export function ProductCard({
 function Swatches({ swatches }: { swatches: ProductCardSwatch[] }) {
   const more = swatches.length - SHOWN_SWATCHES;
   return (
-    <p className={styles.swatches} aria-label={`Available in ${swatches.length} colours`}>
+    <p className={styles.swatches}>
+      <VisuallyHidden>Available in {swatches.length} colours</VisuallyHidden>
       {swatches.slice(0, SHOWN_SWATCHES).map((swatch) => (
         <span
           key={swatch.name}

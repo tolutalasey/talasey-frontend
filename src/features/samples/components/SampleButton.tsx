@@ -6,7 +6,7 @@ export function SampleButton({ offerId, name }: { offerId: string; name: string 
     <form action={addSampleToBasket}>
       <input type="hidden" name="offerId" value={offerId} />
       <input type="hidden" name="next" value="/basket/" />
-      <button type="submit" aria-label={`Order a sample of ${name}`}>
+      <button type="submit" aria-label={`Order sample of ${name}`}>
         Order sample
       </button>
     </form>
