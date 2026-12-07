@@ -2,7 +2,6 @@
 
 import '@/tokens/tokens.css';
 import './globals.css';
-import '@/ui/Button/button.css';
 import { useEffect } from 'react';
 import { reportProblem } from '@/lib/report-problem';
 import { AppToasts, appToast } from '@/ui/Toast/app-toasts';

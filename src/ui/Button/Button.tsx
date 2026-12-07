@@ -4,24 +4,10 @@ import { useFormStatus } from 'react-dom';
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react-aria-components';
 import styles from './Button.module.css';
 
-export type ButtonVariant =
-  'primary' | 'secondary' | 'quiet' | 'danger' | 'onDark' | 'outlineOnDark';
-
-export type ButtonSize = 'regular' | 'compact';
-
-export const buttonClass: Record<ButtonVariant, string> = {
-  primary: 'button',
-  secondary: 'button-secondary',
-  quiet: 'button-quiet',
-  danger: 'button-danger',
-  onDark: 'button-on-dark',
-  outlineOnDark: 'button-outline-on-dark',
-};
+export type ButtonVariant = 'primary' | 'secondary';
 
 export interface ButtonProps extends Omit<AriaButtonProps, 'className' | 'style'> {
   variant?: ButtonVariant;
-  size?: ButtonSize;
-  block?: boolean;
   className?: string;
 }
 
@@ -36,8 +22,6 @@ function useSending(type: ButtonProps['type'], name?: string, value?: string) {
 
 export function Button({
   variant = 'primary',
-  size = 'regular',
-  block = false,
   className,
   isPending,
   isDisabled,
@@ -53,15 +37,7 @@ export function Button({
       {...props}
       isPending={isPending || sending}
       isDisabled={isDisabled || waiting}
-      className={[
-        styles.button,
-        buttonClass[variant],
-        size === 'compact' && 'button-compact',
-        block && 'button-block',
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      className={[styles.button, styles[variant], className].filter(Boolean).join(' ')}
     />
   );
 }

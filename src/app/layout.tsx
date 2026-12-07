@@ -1,6 +1,5 @@
 import '@/tokens/tokens.css';
 import './globals.css';
-import '@/ui/Button/button.css';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { Suspense, type ReactNode } from 'react';

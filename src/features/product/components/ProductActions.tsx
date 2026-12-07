@@ -18,17 +18,13 @@ export function ProductActions({ title, handle, path, hasSamples, spec }: Props)
     <ul className={styles.actions} aria-label="More ways to buy">
       {hasSamples && (
         <li>
-          <a href="#samples" className="button-secondary button-compact button-block">
+          <a href="#samples" className={styles.action}>
             Order sample
           </a>
         </li>
       )}
       <li>
-        <ShareButton
-          title={title}
-          path={path}
-          className="button-secondary button-compact button-block"
-        />
+        <ShareButton title={title} path={path} className={styles.action} />
       </li>
       <li>
         <EnquiryPopup
@@ -36,7 +32,7 @@ export function ProductActions({ title, handle, path, hasSamples, spec }: Props)
           label="Find an installer"
           productHandle={handle}
           products={spec ?? title}
-          className="button-secondary button-compact button-block"
+          className={styles.action}
         />
       </li>
     </ul>
