@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect, redirect } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { RelatedProducts } from '@/features/catalogue';
 import { AddToBasket, CoverageCalculator, MadeToMeasure } from '@/features/checkout';
 import { getInspirationFor, InGardens } from '@/features/content';
@@ -137,18 +137,20 @@ export async function ProductRoute({
   ]);
   const colourNames = pergola || fence ? [] : pageColours(view.product.options);
 
-  // A product in several colours is one page per colour, picked on the page; its own address
-  // opens the colour asked for, or the first, so there is no separate page listing the colours.
+  // A product in several colours has a page per colour. Its own address shows the range, with
+  // the range's words and its first colour picked; ?colour= goes to that colour's page.
   if (colourNames.length > 0 && !colour) {
     const asked = colourFromSlug(view.product.options, first(query.colour) ?? '');
-    const { colour: _colour, ...rest } = query;
-    const others = new URLSearchParams(
-      Object.entries(rest).flatMap(([key, value]) => (value ? [[key, String(value)]] : [])),
-    ).toString();
-    const target = `${colourPath(handle, asked ?? colourNames[0] ?? '')}${others ? `?${others}` : ''}`;
-    if (asked) permanentRedirect(target);
-    redirect(target);
+    if (asked) {
+      const { colour: _colour, ...rest } = query;
+      const others = new URLSearchParams(
+        Object.entries(rest).flatMap(([key, value]) => (value ? [[key, String(value)]] : [])),
+      ).toString();
+      permanentRedirect(`${colourPath(handle, asked)}${others ? `?${others}` : ''}`);
+    }
   }
+  const opening = colourNames.length > 0 && !colour;
+  const shownColour = colour ?? (opening ? (variant?.options.Colour ?? colourNames[0]) : null);
 
   const product = colour
     ? { ...view.product, title: colourTitle(view.product.title, colour) }
@@ -183,7 +185,8 @@ export async function ProductRoute({
         product={product}
         path={path}
         breadcrumbs={breadcrumbs}
-        colour={colour}
+        colour={shownColour}
+        opening={opening}
         colourPaths={colourPaths}
         spec={spec}
         samples={samples}

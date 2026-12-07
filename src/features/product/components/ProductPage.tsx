@@ -56,6 +56,8 @@ export interface ProductPageProps {
   // The range's own name for the heading, so a colour's page keeps it, like Anno Lite Porcelain
   // Paving; the colour shows beside the colour choice.
   heading?: string;
+  // On the range's own address, before a colour is chosen: the range's words, not a colour's.
+  opening?: boolean;
 }
 
 export function ProductPage({
@@ -80,6 +82,7 @@ export function ProductPage({
   colourPaths,
   spec,
   heading,
+  opening = false,
 }: ProductPageProps) {
   const range = breadcrumbs.length > 2 ? breadcrumbs[1]?.name : null;
   // On a colour's own page the colours show as photo swatches instead of plain buttons.
@@ -105,7 +108,8 @@ export function ProductPage({
   const colourWords = colour
     ? content.colours.find((entry) => entry.colour.toLowerCase() === colour.toLowerCase())
     : undefined;
-  const features = colourWords?.features.length ? colourWords.features : content.features;
+  const features =
+    !opening && colourWords?.features.length ? colourWords.features : content.features;
   // The categories under the name, leaving out the range already shown above it and repeats that
   // differ only in capitals, such as "Garden furniture" and "Garden Furniture".
   const seen = new Set([(range ?? brand ?? '').toLowerCase()]);
@@ -132,9 +136,11 @@ export function ProductPage({
               <h1>{heading ?? product.title}</h1>
               {product.subtitle && <p className={styles.subtitle}>{product.subtitle}</p>}
               <ProductIntro
-                description={[content.description || product.description, colourWords?.description]
-                  .filter(Boolean)
-                  .join('\n\n')}
+                description={
+                  (!opening && colourWords?.description) ||
+                  content.description ||
+                  product.description
+                }
                 sizes={sizes}
                 tags={tags}
               />
