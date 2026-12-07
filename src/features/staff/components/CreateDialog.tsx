@@ -25,6 +25,8 @@ interface Props {
   description?: ReactNode;
   // Shown beside the fields in a full dialog, like a checklist or a preview.
   aside?: ReactNode;
+  // A menu down the side of a full dialog: each label and the CSS selector of its part.
+  sections?: { label: string; target: string }[];
   // What is being added, for the question when closing with typed work: "Discard this new post?".
   noun?: string;
   // The question instead, where the dialog changes something that exists: "Discard your changes?".
@@ -51,6 +53,7 @@ export function CreateDialog({
   eyebrow,
   description,
   aside,
+  sections = [],
   noun = 'item',
   discardQuestion,
   icon,
@@ -64,6 +67,30 @@ export function CreateDialog({
   const savesWhenOpened = useRef(saves);
   const body = useRef<HTMLDivElement>(null);
   const beside = useBesideSideMenu(open);
+  const [current, setCurrent] = useState(0);
+  const targets = sections.map((section) => section.target).join('\n');
+
+  // The menu shows the part of the form in view.
+  useEffect(() => {
+    const scroller = body.current;
+    if (!open || !targets || !scroller) return;
+    const parts = targets.split('\n');
+    const follow = () => {
+      const top = scroller.getBoundingClientRect().top + 120;
+      let reached = 0;
+      parts.forEach((target, index) => {
+        const part = scroller.querySelector(target);
+        if (part && part.getBoundingClientRect().top <= top) reached = index;
+      });
+      setCurrent(reached);
+    };
+    follow();
+    scroller.addEventListener('scroll', follow, { passive: true });
+    return () => scroller.removeEventListener('scroll', follow);
+  }, [open, targets]);
+
+  const goTo = (target: string) =>
+    body.current?.querySelector(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   useEffect(() => {
     if (open && saves !== savesWhenOpened.current) {
@@ -144,7 +171,25 @@ export function CreateDialog({
 
             <div ref={body} className={full ? styles.fullBody : styles.body}>
               {full ? (
-                <div className={aside ? styles.withAside : styles.single}>
+                <div
+                  className={aside ? styles.withAside : styles.single}
+                  data-sections={sections.length > 0 || undefined}
+                >
+                  {sections.length > 0 && (
+                    <nav className={styles.sections} aria-label="Parts of the form">
+                      {sections.map((section, index) => (
+                        <button
+                          key={section.target}
+                          type="button"
+                          className={styles.section}
+                          aria-current={index === current ? 'true' : undefined}
+                          onClick={() => goTo(section.target)}
+                        >
+                          {section.label}
+                        </button>
+                      ))}
+                    </nav>
+                  )}
                   <div className={styles.main}>
                     {description && <p className={styles.fullDescription}>{description}</p>}
                     {children}

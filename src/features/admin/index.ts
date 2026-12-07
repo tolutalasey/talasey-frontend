@@ -12,7 +12,12 @@ export { EnquiryDetail, EnquiryList } from './components/EnquiriesAdmin';
 export { CatalogueTransfer } from './components/CatalogueTransfer';
 export { ChangeLog, LOG_SUBJECTS } from './components/ChangeLog';
 export { CategoryEditor } from './components/CategoryEditor';
-export { NEW_PRODUCT_FORM, NewProductForm } from './components/NewProductForm';
+export { NewProductAside } from './components/NewProductAside';
+export {
+  NEW_PRODUCT_FORM,
+  NEW_PRODUCT_SECTIONS,
+  NewProductForm,
+} from './components/NewProductForm';
 export {
   NEW_FORMS,
   NewCategoryForm,

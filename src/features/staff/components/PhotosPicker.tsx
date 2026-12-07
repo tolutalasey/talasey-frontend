@@ -78,10 +78,7 @@ export function PhotosPicker({ name, label, maxMegabytes, hint }: Props) {
     return () => form?.removeEventListener('reset', cleared);
   }, []);
 
-  useEffect(
-    () => () => chosen.forEach((photo) => URL.revokeObjectURL(photo.preview)),
-    [chosen],
-  );
+  useEffect(() => () => chosen.forEach((photo) => URL.revokeObjectURL(photo.preview)), [chosen]);
 
   const take = (files: FileList | null) => {
     const list = [...(files ?? [])];

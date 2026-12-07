@@ -312,6 +312,50 @@
   grid-template-columns: minmax(0, 1fr) 20rem;
 }
 
+.single[data-sections] {
+  grid-template-columns: 12rem minmax(0, 1fr);
+  max-width: 66rem;
+}
+
+.withAside[data-sections] {
+  grid-template-columns: 12rem minmax(0, 1fr) 20rem;
+  max-width: 86rem;
+}
+
+.sections {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.section {
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.section:hover {
+  background: rgb(255 255 255 / 0.7);
+}
+
+.section[aria-current] {
+  background: var(--color-brand50);
+  color: var(--color-brand600);
+  font-weight: var(--font-weight-semibold);
+}
+
+.section:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
 .main {
   display: flex;
   flex-direction: column;
@@ -365,9 +409,30 @@
   margin-top: var(--space-6);
 }
 
+@media (max-width: 80rem) {
+  .withAside[data-sections] {
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+
+  .withAside[data-sections] .aside {
+    grid-column: 2;
+    position: static;
+  }
+}
+
 @media (max-width: 52rem) {
-  .withAside {
+  .withAside,
+  .single[data-sections],
+  .withAside[data-sections] {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .withAside[data-sections] .aside {
+    grid-column: auto;
+  }
+
+  .sections {
+    display: none;
   }
 
   .aside {

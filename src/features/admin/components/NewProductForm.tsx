@@ -9,13 +9,24 @@ import { PAGE_TYPES, type Category } from '../types';
 
 export const NEW_PRODUCT_FORM = 'new-product';
 
+export const NEW_PRODUCT_SECTIONS = [
+  { label: 'Details', target: '#new-product-details' },
+  { label: 'Photos', target: '#new-product-photos' },
+  { label: 'Price', target: '#new-product-option' },
+  { label: 'How it sells', target: '#new-product-sells' },
+];
+
 // The New product dialog: enough to make a real product in one go. More options, swatches,
 // page words and the rest are on the product's own page afterwards.
 export function NewProductForm({ categories }: { categories: Category[] }) {
   return (
     <StaffForm id={NEW_PRODUCT_FORM} action={createProduct} className={styles.stack}>
-      <section className={styles.panel} aria-labelledby="new-product-details">
-        <h2 id="new-product-details">Details</h2>
+      <section
+        id="new-product-details"
+        className={styles.panel}
+        aria-labelledby="new-product-details-title"
+      >
+        <h2 id="new-product-details-title">Details</h2>
         <div className={styles.fields}>
           <TextField label="Product name" name="title" isRequired />
           <SelectField
@@ -39,8 +50,12 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
         </div>
       </section>
 
-      <section className={styles.panel} aria-labelledby="new-product-photos">
-        <h2 id="new-product-photos">Photos</h2>
+      <section
+        id="new-product-photos"
+        className={styles.panel}
+        aria-labelledby="new-product-photos-title"
+      >
+        <h2 id="new-product-photos-title">Photos</h2>
         <PhotosPicker
           name="newPhotos"
           label="Add photos"
@@ -49,8 +64,12 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
         />
       </section>
 
-      <section className={styles.panel} aria-labelledby="new-product-option">
-        <h2 id="new-product-option">Price</h2>
+      <section
+        id="new-product-option"
+        className={styles.panel}
+        aria-labelledby="new-product-option-title"
+      >
+        <h2 id="new-product-option-title">Price</h2>
         <p>
           Prices include VAT. Leave the price empty if you don&rsquo;t have it yet: the shop shows
           &ldquo;Price on request&rdquo; until you add it. Add more options on the product&rsquo;s
@@ -63,8 +82,12 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
         </div>
       </section>
 
-      <section className={styles.panel} aria-labelledby="new-product-sells">
-        <h2 id="new-product-sells">How it sells</h2>
+      <section
+        id="new-product-sells"
+        className={styles.panel}
+        aria-labelledby="new-product-sells-title"
+      >
+        <h2 id="new-product-sells-title">How it sells</h2>
         <div className={styles.fields}>
           <div className={styles.wide}>
             <SelectField

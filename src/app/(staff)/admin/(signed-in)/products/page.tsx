@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import {
   NEW_PRODUCT_FORM,
+  NEW_PRODUCT_SECTIONS,
+  NewProductAside,
   NewProductForm,
   PRODUCT_VIEWS,
   ProductList,
@@ -52,6 +54,8 @@ export default async function Products({ searchParams }: Props) {
             form={NEW_PRODUCT_FORM}
             submitLabel="Create product"
             noun="product"
+            sections={NEW_PRODUCT_SECTIONS}
+            aside={<NewProductAside form={NEW_PRODUCT_FORM} />}
           >
             <NewProductForm categories={categories} />
           </CreateDialog>

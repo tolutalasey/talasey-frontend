@@ -5267,6 +5267,8 @@ export interface operations {
                         fields: {
                             [key: string]: unknown;
                         }[];
+                        /** @description Fields that must be filled before publishing */
+                        required: string[];
                     }[];
                 };
             };
