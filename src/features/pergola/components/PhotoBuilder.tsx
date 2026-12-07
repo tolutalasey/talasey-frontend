@@ -33,7 +33,7 @@ import {
 import { PERGOLA_PHOTOS } from '../pergola-photos';
 import { BiggerSize, type OtherBuilder } from './BiggerSize';
 import { LayeredPhoto } from './LayeredPhoto';
-import { lookOf, type SceneSide } from './PergolaScene3D';
+import { lookOf, type SceneSide } from './scene-model';
 import { pounds, usePergolaBuild } from './usePergolaBuild';
 import styles from './PhotoBuilder.module.css';
 

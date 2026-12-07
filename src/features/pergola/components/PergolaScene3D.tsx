@@ -13,34 +13,8 @@ import {
   type MeshBasicMaterial,
   type SpriteMaterial,
 } from 'three';
-import { PANELS, type Slat } from '../rules';
-
-export type CameraView = 'corner' | 'front' | 'top';
-type SideId = 'back' | 'left' | 'right' | 'front';
-
-export interface SceneSide {
-  id: SideId;
-  look: 'screen' | 'panels' | 'solid' | 'glass' | 'doors' | null;
-  slats: Slat[];
-}
-
-export interface SceneProps {
-  width: number;
-  depth: number;
-  wallMounted: boolean;
-  sides: SceneSide[];
-  led: boolean;
-  heaters: number;
-  evening: boolean;
-  louvreAngle: number;
-  view: CameraView;
-  viewKey: number;
-  photoMode: boolean;
-  onCanvas: (canvas: HTMLCanvasElement) => void;
-  studio?: boolean;
-  highlight?: SideId | null;
-  names?: Partial<Record<SideId, string>>;
-}
+import { type Slat } from '../rules';
+import type { CameraView, SceneProps, SceneSide, SideId } from './scene-model';
 
 const ALUMINIUM = '#6A6D73';
 const POST = 0.14;
@@ -49,15 +23,6 @@ const BEAM = 0.24;
 const LIGHT = '#FFCB85';
 const PURPLE = '#7C3AED';
 const RAIL = 0.06;
-
-export const lookOf = (name: string, kind: string): SceneSide['look'] => {
-  if (kind === PANELS) return 'panels';
-  const lower = name.toLowerCase();
-  if (lower.includes('wind')) return 'screen';
-  if (lower.includes('glass')) return 'glass';
-  if (lower.includes('door')) return 'doors';
-  return 'solid';
-};
 
 type Vec = [number, number, number];
 
