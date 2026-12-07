@@ -157,7 +157,12 @@ export function ProductPage({
                   survey.
                 </p>
               ) : (
-                <PriceSummary pricing={pricing} stock={stock} unit={profile.unit.one} />
+                <PriceSummary
+                  pricing={pricing}
+                  stock={stock}
+                  unit={profile.unit.one}
+                  from={product.madeToMeasure}
+                />
               )}
               {swatches.length > 0 && (
                 <ColourSwitch colours={swatches} current={colour ?? undefined} />

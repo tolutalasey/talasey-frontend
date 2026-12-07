@@ -7,10 +7,13 @@ export function PriceSummary({
   pricing,
   stock,
   unit,
+  from = false,
 }: {
   pricing: PackPricing | null;
   stock: StockStatusProps;
   unit: string;
+  // A starting price, as for made-to-measure products priced by the sizes entered.
+  from?: boolean;
 }) {
   return (
     <div className={styles.priceSummary}>
@@ -21,6 +24,7 @@ export function PriceSummary({
               <s className={styles.was}>{formatPrice(pricing.wasPerPack)}</s>{' '}
             </>
           )}
+          {from && 'From '}
           {formatPrice(pricing.perPack)}
           {pricing.coverageM2 && <span className={styles.unit}> per {unit}</span>}{' '}
           <span className={styles.vat}>inc. VAT</span>
