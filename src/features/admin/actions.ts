@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import {
   done,
   failed,
@@ -15,6 +15,7 @@ import {
   text,
   whole,
 } from '@/features/staff';
+import { cacheTags } from '@/lib/cache-tags';
 import { newProductFromForm, newProductProblems } from './product-form';
 import { savedText, storeProduct } from './product-store.server';
 import { promotionFromForm } from './promotion-form';
@@ -381,6 +382,7 @@ export const switchAssistant = staffStep('Switch assistant', async (form: FormDa
   const on = text(form, 'on') === 'yes';
   const { error } = await (await staffApi()).PUT('/admin/assistant/switch', { body: { on } });
   if (error) failed(ASSISTANT, messageOf(error));
+  updateTag(cacheTags.assistant);
   revalidatePath(ASSISTANT);
   done(
     ASSISTANT,

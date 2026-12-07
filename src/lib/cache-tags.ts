@@ -21,6 +21,7 @@ export const cacheTags = {
   fenceBuilders: 'content:fence-builder',
   productFinder: 'content:product-finder',
   samples: 'samples',
+  assistant: 'assistant',
   products: 'products',
   product: (handle: string) => `product:${handle}`,
   productContent: (handle: string) => `productContent:${handle}`,

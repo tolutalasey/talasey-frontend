@@ -1,4 +1,5 @@
 import { ApiError, type AssistantProductCard } from '@/api-client';
+import { assistantIsOn } from '@/features/assistant';
 import { getSearchRecords } from '@/features/search';
 import { getAssistantClient } from '@/lib/commerce';
 import { fromThisSite, visitorIp } from '@/lib/visitor-request';
@@ -15,14 +16,12 @@ async function withPhotos(cards: AssistantProductCard[]): Promise<AssistantProdu
   }));
 }
 
-// Whether the chat button shows: only when the backend has the assistant switched on.
+// Whether the chat button shows: only when the backend has the assistant switched on. Not kept
+// by the browser or Vercel's edge, so the switch in /admin takes effect on the next page.
 export async function GET() {
-  const enabled = await getAssistantClient()
-    .enabled()
-    .catch(() => false);
   return Response.json(
-    { enabled },
-    { headers: { 'cache-control': 'public, max-age=0, s-maxage=300' } },
+    { enabled: await assistantIsOn() },
+    { headers: { 'cache-control': 'no-store' } },
   );
 }
 
