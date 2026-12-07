@@ -178,7 +178,7 @@ export function AddToBasket({
             <span className={styles.barTitle}>{bar.title}</span>
             <strong>{bar.price}</strong>
           </p>
-          <button type="submit" form="add-to-bag" className={styles.barButton} disabled={pending}>
+          <button type="submit" form="add-to-bag" className="button" disabled={pending}>
             Add to bag
           </button>
         </div>

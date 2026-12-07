@@ -169,27 +169,8 @@
   white-space: nowrap;
 }
 
-.barButton {
+.bar :global(.button) {
   flex: none;
-  min-height: 3rem;
-  padding: 0 var(--space-6);
-  border: 0;
-  border-radius: 999px;
-  background: var(--color-brand950);
-  color: var(--color-stone);
-  font: inherit;
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-}
-
-.barButton:hover {
-  background: var(--color-brand600);
-  color: var(--color-white);
-}
-
-.barButton:disabled {
-  opacity: 0.7;
-  cursor: progress;
 }
 
 @media (min-width: 48rem) {

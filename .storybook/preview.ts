@@ -1,5 +1,6 @@
 import '@/tokens/tokens.css';
 import '@/tokens/fonts/fonts.css';
+import '@/ui/Button/button.css';
 import './preview.css';
 import type { Preview } from '@storybook/react-vite';
 
