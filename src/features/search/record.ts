@@ -98,7 +98,7 @@ export function toSearchRecord(product: Product): SearchRecord {
     wasFrom: cheapestWas(product),
     clearance: onClearance(product),
     sellOnline: product.sellOnline,
-    hasOptions: product.variants.length > 1,
+    hasOptions: product.variants.length > 1 || product.madeToMeasure,
     availability: availabilityOf(product),
     thumbnail: product.thumbnail,
     updatedAt: product.updatedAt,
