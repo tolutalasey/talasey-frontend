@@ -97,7 +97,7 @@ export function ShellFrame({ sidebar, bar, children }: Props) {
         />
       )}
       <div className={styles.body}>
-        <header className={styles.bar}>
+        <header className={styles.bar} data-staff-bar="">
           <button
             type="button"
             className={styles.menu}

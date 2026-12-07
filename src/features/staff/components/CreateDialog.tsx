@@ -5,7 +5,8 @@ import { Button, Dialog, Heading, Modal, ModalOverlay } from 'react-aria-compone
 import { SaveButton } from '../forms/SaveButton';
 import { setFormState, useFormState } from '../forms/form-state';
 import { CloseIcon } from '@/ui/icons';
-import { PlusIcon } from './icons';
+import { ChevronLeftIcon, PlusIcon } from './icons';
+import staff from './Staff.module.css';
 import { useBesideSideMenu } from './side-menu';
 import styles from './CreateDialog.module.css';
 
@@ -121,6 +122,8 @@ export function CreateDialog({
   const askToClose = () => (dirty ? setAsking(true) : close());
 
   const full = size === 'full';
+  // Back to the list the dialog was opened from: the last part of the eyebrow, like Products.
+  const backLabel = eyebrow?.split(' / ').pop() ?? 'Back';
 
   return (
     <>
@@ -140,77 +143,95 @@ export function CreateDialog({
       >
         <Modal className={full ? styles.fullModal : styles.modal}>
           <Dialog className={styles.dialog}>
-            <header className={full ? styles.fullHeader : styles.header}>
-              {full && (
-                <Button className={styles.closeBoxed} aria-label="Close" onPress={askToClose}>
-                  <CloseIcon />
-                </Button>
-              )}
-              {!full && icon && <span className={styles.icon}>{icon}</span>}
-              <div className={styles.heading}>
-                {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
-                <Heading slot="title" className={styles.title}>
-                  {title}
-                </Heading>
-                {description && !full && <p className={styles.description}>{description}</p>}
-              </div>
-              {full ? (
-                <div className={styles.headerActions}>
-                  {dirty && <span className={styles.unsaved}>Unsaved changes</span>}
-                  <Button className={styles.cancel} onPress={askToClose}>
-                    Cancel
-                  </Button>
-                  <SaveButton form={form} label={submitLabel} busyLabel={busyLabel} />
-                </div>
-              ) : (
-                <Button className={styles.close} aria-label="Close" onPress={askToClose}>
-                  <CloseIcon />
-                </Button>
-              )}
-            </header>
-
-            <div ref={body} className={full ? styles.fullBody : styles.body}>
-              {full ? (
-                <div
-                  className={aside ? styles.withAside : styles.single}
-                  data-sections={sections.length > 0 || undefined}
-                >
-                  {sections.length > 0 && (
-                    <nav className={styles.sections} aria-label="Parts of the form">
-                      {sections.map((section, index) => (
-                        <button
-                          key={section.target}
-                          type="button"
-                          className={styles.section}
-                          aria-current={index === current ? 'true' : undefined}
-                          onClick={() => goTo(section.target)}
-                        >
-                          {section.label}
-                        </button>
-                      ))}
-                    </nav>
-                  )}
-                  <div className={styles.main}>
-                    {description && <p className={styles.fullDescription}>{description}</p>}
-                    {children}
+            {full ? (
+              <div ref={body} className={styles.fullBody}>
+                <div className={styles.page}>
+                  <header className={staff.pageHeader}>
+                    <Button className={`${staff.back} ${styles.backButton}`} onPress={askToClose}>
+                      <ChevronLeftIcon />
+                      {backLabel}
+                    </Button>
+                    <div className={staff.headRow}>
+                      <div className={staff.headText}>
+                        <Heading slot="title" className={staff.pageTitle}>
+                          {title}
+                        </Heading>
+                        {description && <p className={staff.pageLead}>{description}</p>}
+                      </div>
+                      <div className={staff.headActions}>
+                        <Button className={styles.cancel} onPress={askToClose}>
+                          Cancel
+                        </Button>
+                        <SaveButton form={form} label={submitLabel} busyLabel={busyLabel} />
+                      </div>
+                    </div>
+                  </header>
+                  <div
+                    className={aside ? styles.withAside : styles.single}
+                    data-sections={sections.length > 0 || undefined}
+                  >
+                    {sections.length > 0 && (
+                      <nav className={styles.sections} aria-label="Parts of the form">
+                        {sections.map((section, index) => (
+                          <button
+                            key={section.target}
+                            type="button"
+                            className={styles.section}
+                            aria-current={index === current ? 'true' : undefined}
+                            onClick={() => goTo(section.target)}
+                          >
+                            {section.label}
+                          </button>
+                        ))}
+                      </nav>
+                    )}
+                    <div className={styles.main}>
+                      {children}
+                      <div className={staff.saveBar} data-dirty={dirty || undefined}>
+                        <p className={staff.saveState} aria-live="polite">
+                          <span className={staff.saveDot} aria-hidden="true" />
+                          {dirty ? 'Unsaved changes' : 'Nothing saved yet'}
+                        </p>
+                        <div className={staff.saveActions}>
+                          <Button className={styles.cancel} onPress={askToClose}>
+                            Cancel
+                          </Button>
+                          <SaveButton form={form} label={submitLabel} busyLabel={busyLabel} />
+                        </div>
+                      </div>
+                    </div>
+                    {aside && <aside className={styles.aside}>{aside}</aside>}
                   </div>
-                  {aside && <aside className={styles.aside}>{aside}</aside>}
                 </div>
-              ) : (
-                children
-              )}
-            </div>
-
-            {!full && (
-              <footer className={styles.footer}>
-                <span className={styles.hint}>Esc to close</span>
-                <div className={styles.footerActions}>
-                  <Button className={styles.cancel} onPress={askToClose}>
-                    Cancel
+              </div>
+            ) : (
+              <>
+                <header className={styles.header}>
+                  {icon && <span className={styles.icon}>{icon}</span>}
+                  <div className={styles.heading}>
+                    {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
+                    <Heading slot="title" className={styles.title}>
+                      {title}
+                    </Heading>
+                    {description && <p className={styles.description}>{description}</p>}
+                  </div>
+                  <Button className={styles.close} aria-label="Close" onPress={askToClose}>
+                    <CloseIcon />
                   </Button>
-                  <SaveButton form={form} label={submitLabel} busyLabel={busyLabel} />
+                </header>
+                <div ref={body} className={styles.body}>
+                  {children}
                 </div>
-              </footer>
+                <footer className={styles.footer}>
+                  <span className={styles.hint}>Esc to close</span>
+                  <div className={styles.footerActions}>
+                    <Button className={styles.cancel} onPress={askToClose}>
+                      Cancel
+                    </Button>
+                    <SaveButton form={form} label={submitLabel} busyLabel={busyLabel} />
+                  </div>
+                </footer>
+              </>
             )}
 
             {asking && (
