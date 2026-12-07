@@ -28,6 +28,8 @@ const messageOf = (error: unknown) =>
 
 const id = (form: FormData) => text(form, 'id') ?? '';
 
+// Made to measure (2) is set by the pricing page when the price formula is saved, so a new
+// product chosen as one goes there next.
 export const createProduct = staffAction(
   'Create product',
   async (_: FormResult | null, form: FormData): Promise<FormResult> => {
@@ -38,20 +40,25 @@ export const createProduct = staffAction(
       body: { title: text(form, 'title') ?? '' },
     });
     if (!data) return refused(messageOf(error), { title: messageOf(error) });
-    const page = `/admin/products/${data.id}/`;
+    const path = { params: { path: { id: data.id } } };
+    const madeToMeasure = text(form, 'pageType') === '2';
     const { input } = newProductFromForm(data, form);
     const filled = await api.PUT('/admin/products/{id}', {
-      params: { path: { id: data.id } },
-      body: input,
+      ...path,
+      body: madeToMeasure ? { ...input, pageType: null } : input,
     });
     if (filled.error) {
-      return saved(
-        `Product created, but its details weren't saved: ${messageOf(filled.error)}`,
-        ['/admin/products/'],
-        page,
-      );
+      await api.DELETE('/admin/products/{id}', path);
+      return refused(messageOf(filled.error));
     }
-    return saved('Product created. It stays hidden until you show it.', ['/admin/products/'], page);
+    const page = `/admin/products/${data.id}/`;
+    return madeToMeasure
+      ? saved(
+          'Product created. Set its sizes and price formula to make it Made to measure.',
+          ['/admin/products/'],
+          `${page}pricing/`,
+        )
+      : saved('Product created. It stays hidden until you show it.', ['/admin/products/'], page);
   },
 );
 

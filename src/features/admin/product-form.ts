@@ -302,9 +302,17 @@ export function newProductFromForm(
     pricePence: Number.isNaN(price) ? null : price,
     weightKg: Number.isNaN(weight) ? null : weight,
   };
+  const {
+    id: _id,
+    attributes: _attributes,
+    pimSku: _pimSku,
+    updatedAt: _updatedAt,
+    problems: _checks,
+    ...editable
+  } = created;
   return {
     input: {
-      ...created,
+      ...editable,
       title,
       description: text(form, 'description'),
       categoryId: text(form, 'categoryId'),

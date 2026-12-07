@@ -73,6 +73,7 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
               defaultValue="1A"
               emptyLabel="Not set up yet"
               options={PAGE_TYPES}
+              description="Made to measure takes you to its sizes and price formula next"
             />
           </div>
           <div className={styles.wide}>
