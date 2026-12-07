@@ -88,16 +88,27 @@ function matchesFilters(record: SearchRecord, filters: FilterValues, skip?: stri
   );
 }
 
+// "800 × 800 mm" reads better than "800 x 800 mm".
+const neaterSpelling = (kept: string, other: string) =>
+  !kept.includes('×') && other.includes('×') ? other : kept;
+
 // Each facet is counted against the other facets' filters, so people can see what choosing
 // another value of the same facet would give them.
 function countFacets(records: SearchRecord[], filters: FilterValues): FacetCount[] {
   return FACETS.flatMap((facet) => {
     const selected = filters[facet.id] ?? [];
-    const counts = new Map<string, number>();
+    // Values that only differ in spelling, such as "800 × 800 mm" and "800 x 800 mm", share a
+    // slug and are counted as one.
+    const counts = new Map<string, { value: string; count: number }>();
     for (const record of records) {
       if (!matchesFilters(record, filters, facet.id)) continue;
-      for (const value of new Set(facet.valuesOf(record))) {
-        counts.set(value, (counts.get(value) ?? 0) + 1);
+      const bySlug = new Map(facet.valuesOf(record).map((value) => [valueSlug(value), value]));
+      for (const [slug, value] of bySlug) {
+        const seen = counts.get(slug);
+        counts.set(slug, {
+          value: seen ? neaterSpelling(seen.value, value) : value,
+          count: (seen?.count ?? 0) + 1,
+        });
       }
     }
     if (counts.size === 0) return [];
@@ -106,12 +117,12 @@ function countFacets(records: SearchRecord[], filters: FilterValues): FacetCount
         id: facet.id,
         label: facet.label,
         values: [...counts]
-          .map(([value, count]) => ({
+          .map(([slug, { value, count }]) => ({
             value,
-            slug: valueSlug(value),
+            slug,
             label: facet.labelFor?.(value) ?? value,
             count,
-            selected: selected.includes(valueSlug(value)),
+            selected: selected.includes(slug),
           }))
           .sort(
             facet.id === 'price'

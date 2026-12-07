@@ -93,6 +93,18 @@ describe('LocalProductSearch: ranges and filters', () => {
     ]);
   });
 
+  it('counts sizes written in different ways as one value', async () => {
+    const tiles = new LocalProductSearch([
+      searchRecord({ title: 'Grey tile', options: { Size: ['800 × 800 mm'] } }),
+      searchRecord({ title: 'Beige tile', options: { Size: ['800 x 800 mm'] } }),
+    ]);
+    const result = await tiles.search({});
+    const size = result.facets.find((facet) => facet.id === 'size');
+    expect(size?.values.map((value) => [value.label, value.count])).toEqual([['800 × 800 mm', 2]]);
+    const chosen = await tiles.search({ filters: { size: ['800-x-800-mm'] } });
+    expect(chosen.total).toBe(2);
+  });
+
   it('filters by price band and availability', async () => {
     const cheap = await search.search({ filters: { price: ['under-50'] } });
     expect(cheap.hits.map((hit) => hit.title)).toEqual(['Pavetuf jointing compound']);
