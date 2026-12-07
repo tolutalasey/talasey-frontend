@@ -63,7 +63,7 @@
 
 .overlay {
   position: fixed;
-  inset: 0;
+  inset: 0 0 0 var(--side-menu, 0px);
   z-index: 100;
   display: grid;
   place-items: center;
@@ -223,7 +223,7 @@
 
 .fullOverlay {
   position: fixed;
-  inset: 0;
+  inset: 0 0 0 var(--side-menu, 0px);
   z-index: 100;
   background: rgb(43 3 55 / 0.42);
 }
@@ -234,7 +234,7 @@
 
 .fullModal {
   position: fixed;
-  inset: 0;
+  inset: 0 0 0 var(--side-menu, 0px);
   overflow: hidden;
   background: #f6f2ef;
   outline: none;
@@ -242,6 +242,11 @@
 
 .fullModal[data-entering] {
   animation: rise var(--motion-medium) var(--motion-ease);
+}
+
+.fullModal {
+  border-left: 1px solid var(--color-line);
+  box-shadow: -12px 0 32px rgb(43 3 55 / 0.12);
 }
 
 .fullModal .dialog {

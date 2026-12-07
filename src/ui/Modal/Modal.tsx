@@ -17,7 +17,12 @@ type Content = ReactNode | ((close: () => void) => ReactNode);
 
 export interface ModalProps extends Pick<
   ModalOverlayProps,
-  'isOpen' | 'defaultOpen' | 'onOpenChange' | 'isDismissable' | 'isKeyboardDismissDisabled'
+  | 'isOpen'
+  | 'defaultOpen'
+  | 'onOpenChange'
+  | 'isDismissable'
+  | 'isKeyboardDismissDisabled'
+  | 'style'
 > {
   title: string;
   children: Content;

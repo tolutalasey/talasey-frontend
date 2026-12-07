@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Modal } from '@/ui/Modal/Modal';
 import { TrashIcon } from '../components/icons';
+import { useBesideSideMenu } from '../components/side-menu';
 import staff from '../components/Staff.module.css';
 import styles from './ConfirmButton.module.css';
 
@@ -20,6 +21,7 @@ interface Props {
 export function ConfirmButton({ label, title, children, confirm }: Props) {
   const [open, setOpen] = useState(false);
   const holder = useRef<HTMLSpanElement>(null);
+  const beside = useBesideSideMenu(open);
   const go = () => {
     const form = holder.current?.closest('form');
     setOpen(false);
@@ -32,7 +34,7 @@ export function ConfirmButton({ label, title, children, confirm }: Props) {
         <TrashIcon />
         {label}
       </button>
-      <Modal title={title} isOpen={open} onOpenChange={setOpen}>
+      <Modal title={title} isOpen={open} onOpenChange={setOpen} style={beside}>
         <div className={styles.body}>
           {children}
           <div className={styles.actions}>

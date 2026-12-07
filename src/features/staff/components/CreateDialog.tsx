@@ -6,6 +6,7 @@ import { SaveButton } from '../forms/SaveButton';
 import { setFormState, useFormState } from '../forms/form-state';
 import { CloseIcon } from '@/ui/icons';
 import { PlusIcon } from './icons';
+import { useBesideSideMenu } from './side-menu';
 import styles from './CreateDialog.module.css';
 
 interface Props {
@@ -62,6 +63,7 @@ export function CreateDialog({
   const { dirty, saves } = useFormState(form);
   const savesWhenOpened = useRef(saves);
   const body = useRef<HTMLDivElement>(null);
+  const beside = useBesideSideMenu(open);
 
   useEffect(() => {
     if (open && saves !== savesWhenOpened.current) {
@@ -107,6 +109,7 @@ export function CreateDialog({
         isDismissable={!full}
         onOpenChange={(next) => (next ? show() : askToClose())}
         className={full ? styles.fullOverlay : styles.overlay}
+        style={beside}
       >
         <Modal className={full ? styles.fullModal : styles.modal}>
           <Dialog className={styles.dialog}>
