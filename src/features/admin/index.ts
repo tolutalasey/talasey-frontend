@@ -12,6 +12,14 @@ export { EnquiryDetail, EnquiryList } from './components/EnquiriesAdmin';
 export { CatalogueTransfer } from './components/CatalogueTransfer';
 export { ChangeLog, LOG_SUBJECTS } from './components/ChangeLog';
 export { CategoryEditor } from './components/CategoryEditor';
+export { NEW_PRODUCT_FORM, NewProductForm } from './components/NewProductForm';
+export {
+  NEW_FORMS,
+  NewCategoryForm,
+  NewColourSetForm,
+  NewSampleForm,
+  NewZoneForm,
+} from './components/NewForms';
 export { CategoryList } from './components/CategoryList';
 export { ColourSetEditor } from './components/ColourSetEditor';
 export { ColourSetList } from './components/ColourSetList';
@@ -21,10 +29,14 @@ export { OrderList } from './components/OrderList';
 export { ProductEditor } from './components/ProductEditor';
 export { PRODUCT_VIEWS, ProductList, type ProductView } from './components/ProductList';
 export { PhotosFromFolder } from './components/PhotosFromFolder';
-export { PromotionsAdmin } from './components/PromotionsAdmin';
+export {
+  NEW_PROMOTION_FORM,
+  NewPromotionForm,
+  PromotionsAdmin,
+} from './components/PromotionsAdmin';
 export { SamplesAdmin } from './components/SamplesAdmin';
 export { SkuChecks } from './components/SkuChecks';
-export { AddStaffForm, StaffAccounts } from './components/StaffAccounts';
+export { ADD_STAFF_FORM, AddStaffForm, StaffAccounts } from './components/StaffAccounts';
 export * from './types';
 export { uploadDocument, uploadPhoto } from './upload.server';
 export { problemOf, savedText, storeProduct } from './product-store.server';

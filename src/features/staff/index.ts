@@ -1,6 +1,6 @@
 export { AccountPage } from './components/AccountPage';
 export { Badge, type BadgeTone } from './components/Badge';
-export { CreateMenu } from './components/CreateMenu';
+export { CreateDialog } from './components/CreateDialog';
 export { EmptyState } from './components/EmptyState';
 export * from './components/icons';
 export { Appear } from './components/Appear';

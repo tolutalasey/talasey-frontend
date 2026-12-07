@@ -15,6 +15,7 @@ import {
   text,
   whole,
 } from '@/features/staff';
+import { newProductFromForm, newProductProblems } from './product-form';
 import { savedText, storeProduct } from './product-store.server';
 import { promotionFromForm } from './promotion-form';
 
@@ -30,16 +31,27 @@ const id = (form: FormData) => text(form, 'id') ?? '';
 export const createProduct = staffAction(
   'Create product',
   async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const problems = newProductProblems(form);
+    if (problems.length > 0) return refused(problems);
     const api = await staffApi();
     const { data, error } = await api.POST('/admin/products', {
       body: { title: text(form, 'title') ?? '' },
     });
     if (!data) return refused(messageOf(error), { title: messageOf(error) });
-    return saved(
-      'Product created. Add its details, then publish it.',
-      ['/admin/products/'],
-      `/admin/products/${data.id}/`,
-    );
+    const page = `/admin/products/${data.id}/`;
+    const { input } = newProductFromForm(data, form);
+    const filled = await api.PUT('/admin/products/{id}', {
+      params: { path: { id: data.id } },
+      body: input,
+    });
+    if (filled.error) {
+      return saved(
+        `Product created, but its details weren't saved: ${messageOf(filled.error)}`,
+        ['/admin/products/'],
+        page,
+      );
+    }
+    return saved('Product created. It stays hidden until you show it.', ['/admin/products/'], page);
   },
 );
 
@@ -95,6 +107,18 @@ export const saveColourSet = staffStep('Save colour set', async (form: FormData)
   done(`/admin/colour-sets/${result.data.id}/`, 'Colour set saved.');
 });
 
+export const addColourSet = staffAction(
+  'Add colour set',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const name = text(form, 'name') ?? '';
+    const { data, error } = await (
+      await staffApi()
+    ).POST('/admin/colour-sets', { body: { name, colours: coloursFrom(form) } });
+    if (!data) return refused(messageOf(error));
+    return saved(`${name} added.`, ['/admin/colour-sets/'], `/admin/colour-sets/${data.id}/`);
+  },
+);
+
 export const deleteColourSet = staffStep('Delete colour set', async (form: FormData) => {
   const api = await staffApi();
   const { error } = await api.DELETE('/admin/colour-sets/{id}', {
@@ -124,6 +148,17 @@ export const saveCategory = staffStep('Save category', async (form: FormData) =>
   done('/admin/categories/', categoryId ? 'Category saved.' : `${result.data.name} added.`);
 });
 
+export const addCategory = staffAction(
+  'Add category',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const { data, error } = await (
+      await staffApi()
+    ).POST('/admin/categories', { body: categoryBody(form) });
+    if (!data) return refused(messageOf(error), { name: messageOf(error) });
+    return saved(`${data.name} added.`, ['/admin/categories/', '/admin/products/']);
+  },
+);
+
 export const deleteCategory = staffStep('Delete category', async (form: FormData) => {
   const api = await staffApi();
   const { error } = await api.DELETE('/admin/categories/{id}', {
@@ -149,32 +184,41 @@ export const refundOrder = staffStep('Refund order', async (form: FormData) => {
   done(page, 'Refunded.');
 });
 
-export const saveZone = staffStep('Save zone', async (form: FormData) => {
-  const zone = text(form, 'zone') ?? '';
-  const page = `/admin/delivery/${zone}/`;
-  const rates = lines(text(form, 'rates')).map((line) => {
+const zoneBody = (form: FormData) => ({
+  areas: (text(form, 'areas') ?? '').split(/[\s,]+/).filter(Boolean),
+  rates: lines(text(form, 'rates')).map((line) => {
     const [shipment = '', maxWeight = '', price = ''] = line.split(',').map((part) => part.trim());
     return {
       shipment: shipment.toLowerCase() as 'pallet' | 'parcel',
       maxWeightKg: Number(maxWeight),
       pricePence: Math.round(Number(price.replace(/[£,]/g, '')) * 100),
     };
-  });
-  const palletsPerDay = whole(form, 'palletsPerDay');
-  const leadTimeDays = whole(form, 'leadTimeDays');
-  const api = await staffApi();
-  const { error } = await api.PUT('/admin/delivery/zones/{zone}', {
-    params: { path: { zone } },
-    body: {
-      areas: (text(form, 'areas') ?? '').split(/[\s,]+/).filter(Boolean),
-      rates,
-      palletsPerDay,
-      leadTimeDays,
-    },
-  });
+  }),
+  palletsPerDay: whole(form, 'palletsPerDay'),
+  leadTimeDays: whole(form, 'leadTimeDays'),
+});
+
+export const saveZone = staffStep('Save zone', async (form: FormData) => {
+  const zone = text(form, 'zone') ?? '';
+  const page = `/admin/delivery/${zone}/`;
+  const { error } = await (
+    await staffApi()
+  ).PUT('/admin/delivery/zones/{zone}', { params: { path: { zone } }, body: zoneBody(form) });
   if (error) failed(text(form, 'existing') ? page : '/admin/delivery/', messageOf(error));
   done(page, 'Delivery zone saved. New quotes use it straight away.');
 });
+
+export const addZone = staffAction(
+  'Add zone',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const zone = text(form, 'zone') ?? '';
+    const { error } = await (
+      await staffApi()
+    ).PUT('/admin/delivery/zones/{zone}', { params: { path: { zone } }, body: zoneBody(form) });
+    if (error) return refused(messageOf(error));
+    return saved('Delivery zone added. New quotes use it straight away.', ['/admin/delivery/']);
+  },
+);
 
 export const deleteZone = staffStep('Delete zone', async (form: FormData) => {
   const zone = text(form, 'zone') ?? '';
@@ -196,20 +240,24 @@ export const restoreChange = staffStep('Restore change', async (form: FormData) 
   done(back, 'Put back as it was before that change.');
 });
 
-export const createStaff = staffStep('Create staff', async (form: FormData) => {
-  const api = await staffApi();
-  const { error } = await api.POST('/admin/users', {
-    body: {
-      email: text(form, 'email') ?? '',
-      name: text(form, 'name') ?? '',
-      role: (text(form, 'role') ?? 'contributor') as
-        'owner' | 'editor' | 'contributor' | 'catalogue',
-      password: text(form, 'password') ?? '',
-    },
-  });
-  if (error) failed('/admin/users/', messageOf(error));
-  done('/admin/users/', 'Account created. Give them their password in person.');
-});
+export const addStaff = staffAction(
+  'Add staff',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const { error } = await (
+      await staffApi()
+    ).POST('/admin/users', {
+      body: {
+        email: text(form, 'email') ?? '',
+        name: text(form, 'name') ?? '',
+        role: (text(form, 'role') ?? 'contributor') as
+          'owner' | 'editor' | 'contributor' | 'catalogue',
+        password: text(form, 'password') ?? '',
+      },
+    });
+    if (error) return refused(messageOf(error));
+    return saved('Account created. Give them their password in person.', ['/admin/users/']);
+  },
+);
 
 export const updateStaff = staffStep('Update staff', async (form: FormData) => {
   const api = await staffApi();
@@ -238,15 +286,18 @@ export const markSamplesSent = staffStep('Mark samples sent', async (form: FormD
   done(SAMPLES, 'Marked as sent. The customer has an email to say they are on their way.');
 });
 
-export const addSampleOffer = staffStep('Add sample offer', async (form: FormData) => {
-  const { error } = await (
-    await staffApi()
-  ).POST('/admin/samples/offers', {
-    body: { productHandle: text(form, 'productHandle') ?? '', label: text(form, 'label') ?? '' },
-  });
-  if (error) failed(SAMPLES, messageOf(error));
-  done(SAMPLES, 'Sample added. The shop offers it now.');
-});
+export const addSample = staffAction(
+  'Add sample',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const { error } = await (
+      await staffApi()
+    ).POST('/admin/samples/offers', {
+      body: { productHandle: text(form, 'productHandle') ?? '', label: text(form, 'label') ?? '' },
+    });
+    if (error) return refused(messageOf(error));
+    return saved('Sample added. The shop offers it now.', [SAMPLES]);
+  },
+);
 
 export const changeSampleOffer = staffStep('Change sample offer', async (form: FormData) => {
   const api = await staffApi();
@@ -280,6 +331,17 @@ export const savePromotion = staffStep('Save promotion', async (form: FormData) 
   if (error) failed(PROMOTIONS, messageOf(error));
   done(PROMOTIONS, promotionId ? 'Promotion saved.' : `${promotion.name} added.`);
 });
+
+export const addPromotion = staffAction(
+  'Add promotion',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const { promotion, problems } = promotionFromForm(form);
+    if (problems.length > 0) return refused(problems);
+    const { error } = await (await staffApi()).POST('/admin/promotions', { body: promotion });
+    if (error) return refused(messageOf(error));
+    return saved(`${promotion.name} added.`, [PROMOTIONS]);
+  },
+);
 
 export const deletePromotion = staffStep('Delete promotion', async (form: FormData) => {
   const { error } = await (

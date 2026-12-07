@@ -1,17 +1,12 @@
 import { Button } from '@/ui/Button/Button';
-import {
-  Badge,
-  CreateMenu,
-  Notice,
-  PageHeader,
-  staffApi,
-  staffStyles as styles,
-} from '@/features/staff';
+import { Badge, Notice, PageHeader, staffApi, staffStyles as styles } from '@/features/staff';
 import { loadBuiltIn } from '../actions';
 import { unsavedEntries } from '../live-content';
 import { typeMeta } from '../type-meta';
 import type { ContentTypeInfo } from '../types';
-import { ContentList, NewContentForm, type ContentView } from './ContentList';
+import { ContentList, type ContentView } from './ContentList';
+import { NewEntryDialog } from './NewEntryDialog';
+import { picksProducts, type Field } from '../fields';
 
 interface Props {
   type: ContentTypeInfo;
@@ -48,6 +43,12 @@ export async function ContentTypeView({ type, view, message, error, part }: Prop
       )
     : live;
   const canAdd = !type.singleton || (all.length === 0 && live.length === 0);
+  const { data: shop } = picksProducts(type.fields as Field[])
+    ? await (await staffApi()).GET('/admin/products')
+    : { data: undefined };
+  const products = shop
+    ?.map(({ handle, title }) => ({ handle, title }))
+    .sort((a, b) => a.title.localeCompare(b.title));
   return (
     <>
       <PageHeader
@@ -58,9 +59,7 @@ export async function ContentTypeView({ type, view, message, error, part }: Prop
         actions={
           canAdd &&
           documents.length + unsaved.length > 0 && (
-            <CreateMenu label="New entry">
-              <NewContentForm type={type} />
-            </CreateMenu>
+            <NewEntryDialog type={type} label={part?.label} products={products} />
           )
         }
       />
@@ -86,6 +85,7 @@ export async function ContentTypeView({ type, view, message, error, part }: Prop
         documents={documents}
         unsaved={unsaved}
         view={view}
+        products={products}
       />
     </>
   );

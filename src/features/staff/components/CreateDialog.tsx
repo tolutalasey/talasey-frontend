@@ -1,0 +1,198 @@
+'use client';
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Button, Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
+import { SaveButton } from '../forms/SaveButton';
+import { setFormState, useFormState } from '../forms/form-state';
+import { CloseIcon } from '@/ui/icons';
+import { PlusIcon } from './icons';
+import styles from './CreateDialog.module.css';
+
+interface Props {
+  // The button that opens it, like "Add product".
+  label: string;
+  // The dialog's heading, like "New product".
+  title: string;
+  // The id of the StaffForm inside, which the footer's button sends.
+  form: string;
+  submitLabel: string;
+  busyLabel?: string;
+  // Compact for a few fields; full for something with its own page of fields.
+  size?: 'compact' | 'full';
+  // A small line above the title: the area in compact, the path in full.
+  eyebrow?: string;
+  description?: ReactNode;
+  // Shown beside the fields in a full dialog, like a checklist or a preview.
+  aside?: ReactNode;
+  // What is being added, for the question when closing with typed work: "Discard this new post?".
+  noun?: string;
+  // The question instead, where the dialog changes something that exists: "Discard your changes?".
+  discardQuestion?: string;
+  // Beside the title in a compact dialog.
+  icon?: ReactNode;
+  // On the button that opens it; a plus unless given.
+  triggerIcon?: ReactNode;
+  variant?: 'primary' | 'secondary';
+  children: ReactNode;
+}
+
+const FIELDS = 'input:not([type=hidden]):not([disabled]), textarea, select';
+
+// Every Add button on the dashboard opens one of these, so they all look and behave the same:
+// the same header and buttons, Esc to close, and a question before typed work is thrown away.
+export function CreateDialog({
+  label,
+  title,
+  form,
+  submitLabel,
+  busyLabel = 'Creating…',
+  size = 'compact',
+  eyebrow,
+  description,
+  aside,
+  noun = 'item',
+  discardQuestion,
+  icon,
+  triggerIcon = <PlusIcon />,
+  variant = 'primary',
+  children,
+}: Props) {
+  const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const { dirty, saves } = useFormState(form);
+  const savesWhenOpened = useRef(saves);
+  const body = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (open && saves !== savesWhenOpened.current) {
+      setOpen(false);
+      setAsking(false);
+    }
+  }, [open, saves]);
+
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setTimeout(() =>
+      body.current?.querySelector<HTMLElement>(FIELDS)?.focus(),
+    );
+    return () => window.clearTimeout(timer);
+  }, [open]);
+
+  const show = () => {
+    savesWhenOpened.current = saves;
+    setOpen(true);
+  };
+
+  const close = () => {
+    setFormState(form, { dirty: false, problems: { fields: {}, general: [] } });
+    setAsking(false);
+    setOpen(false);
+  };
+
+  const askToClose = () => (dirty ? setAsking(true) : close());
+
+  const full = size === 'full';
+
+  return (
+    <>
+      <Button
+        className={variant === 'primary' ? styles.trigger : styles.triggerSecondary}
+        onPress={show}
+      >
+        {triggerIcon}
+        {label}
+      </Button>
+      <ModalOverlay
+        isOpen={open}
+        isDismissable={!full}
+        onOpenChange={(next) => (next ? show() : askToClose())}
+        className={full ? styles.fullOverlay : styles.overlay}
+      >
+        <Modal className={full ? styles.fullModal : styles.modal}>
+          <Dialog className={styles.dialog}>
+            <header className={full ? styles.fullHeader : styles.header}>
+              {full && (
+                <Button className={styles.closeBoxed} aria-label="Close" onPress={askToClose}>
+                  <CloseIcon />
+                </Button>
+              )}
+              {!full && icon && <span className={styles.icon}>{icon}</span>}
+              <div className={styles.heading}>
+                {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
+                <Heading slot="title" className={styles.title}>
+                  {title}
+                </Heading>
+                {description && !full && <p className={styles.description}>{description}</p>}
+              </div>
+              {full ? (
+                <div className={styles.headerActions}>
+                  {dirty && <span className={styles.unsaved}>Unsaved changes</span>}
+                  <Button className={styles.cancel} onPress={askToClose}>
+                    Cancel
+                  </Button>
+                  <SaveButton form={form} label={submitLabel} busyLabel={busyLabel} />
+                </div>
+              ) : (
+                <Button className={styles.close} aria-label="Close" onPress={askToClose}>
+                  <CloseIcon />
+                </Button>
+              )}
+            </header>
+
+            <div ref={body} className={full ? styles.fullBody : styles.body}>
+              {full ? (
+                <div className={aside ? styles.withAside : styles.single}>
+                  <div className={styles.main}>
+                    {description && <p className={styles.fullDescription}>{description}</p>}
+                    {children}
+                  </div>
+                  {aside && <aside className={styles.aside}>{aside}</aside>}
+                </div>
+              ) : (
+                children
+              )}
+            </div>
+
+            {!full && (
+              <footer className={styles.footer}>
+                <span className={styles.hint}>Esc to close</span>
+                <div className={styles.footerActions}>
+                  <Button className={styles.cancel} onPress={askToClose}>
+                    Cancel
+                  </Button>
+                  <SaveButton form={form} label={submitLabel} busyLabel={busyLabel} />
+                </div>
+              </footer>
+            )}
+
+            {asking && (
+              <div className={styles.askLayer}>
+                <div
+                  className={styles.ask}
+                  role="alertdialog"
+                  aria-labelledby={`${form}-discard`}
+                  aria-describedby={`${form}-discard-text`}
+                >
+                  <h3 id={`${form}-discard`} className={styles.askTitle}>
+                    {discardQuestion ?? `Discard this new ${noun}?`}
+                  </h3>
+                  <p id={`${form}-discard-text`} className={styles.description}>
+                    What you&apos;ve typed isn&apos;t saved anywhere yet.
+                  </p>
+                  <div className={styles.footerActions}>
+                    <Button className={styles.cancel} autoFocus onPress={() => setAsking(false)}>
+                      Keep editing
+                    </Button>
+                    <Button className={styles.discard} onPress={close}>
+                      Discard
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </Dialog>
+        </Modal>
+      </ModalOverlay>
+    </>
+  );
+}

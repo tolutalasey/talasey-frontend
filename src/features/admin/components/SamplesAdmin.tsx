@@ -1,5 +1,4 @@
 import { Button } from '@/ui/Button/Button';
-import { TextField } from '@/ui/TextField/TextField';
 import NextLink from 'next/link';
 import {
   Badge,
@@ -8,7 +7,7 @@ import {
   SampleIcon,
   staffStyles as styles,
 } from '@/features/staff';
-import { addSampleOffer, changeSampleOffer, markSamplesSent } from '../actions';
+import { changeSampleOffer, markSamplesSent } from '../actions';
 import type { SampleOfferAdmin, SampleRequest } from '../types';
 
 const when = (iso: string) =>
@@ -125,16 +124,6 @@ function Offered({ offers }: { offers: SampleOfferAdmin[] }) {
           ))}
         </ul>
       )}
-      <form action={addSampleOffer} className={`${styles.inlineCreate} ${styles.panelFoot}`}>
-        <TextField
-          label="Product"
-          name="productHandle"
-          description="The end of its web address, like silver-grey-porcelain-paving"
-          isRequired
-        />
-        <TextField label="Sample" name="label" description="Like the colour: Buff" isRequired />
-        <Button type="submit">Add sample</Button>
-      </form>
     </section>
   );
 }

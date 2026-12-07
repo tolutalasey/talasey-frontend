@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
-import { NewReleaseForm, ReleaseList } from '@/features/content-editor';
+import { NEW_RELEASE_FORM, NewReleaseForm, ReleaseList } from '@/features/content-editor';
 import {
-  CreateMenu,
+  CreateDialog,
   NotAllowed,
   Notice,
   PageHeader,
+  RocketIcon,
   requireStaff,
   staffApi,
 } from '@/features/staff';
@@ -28,9 +29,19 @@ export default async function Releases({ searchParams }: Props) {
         title="Releases"
         description="A release puts several changes live at the same moment, like a sale’s pages and questions. Everything in it publishes together, or nothing does."
         actions={
-          <CreateMenu label="New release">
+          <CreateDialog
+            label="New release"
+            title="New release"
+            eyebrow="Releases"
+            description="Name it, then add drafts to it from their edit pages."
+            form={NEW_RELEASE_FORM}
+            submitLabel="Start the release"
+            busyLabel="Starting…"
+            noun="release"
+            icon={<RocketIcon />}
+          >
             <NewReleaseForm />
-          </CreateMenu>
+          </CreateDialog>
         }
       />
       <Notice message={message} error={error} />

@@ -268,3 +268,58 @@ export function productFromForm(
     },
   };
 }
+
+const PAGE_TYPE_VALUES = new Set(['1A', '1B', '2', '3', '4']);
+
+// What stops the New product form being saved, checked before anything is created.
+export function newProductProblems(form: FormData): string[] {
+  const problems: string[] = [];
+  if (Number.isNaN(pence(form, 'price'))) {
+    problems.push('Enter the price in pounds, like 89.99, or leave it empty');
+  }
+  if (Number.isNaN(decimal(form, 'weight'))) {
+    problems.push('Enter the weight in kilograms, like 22.5, or leave it empty');
+  }
+  return problems;
+}
+
+// A product just created from its name, filled in from the New product form: the basics, its
+// first option and any photos sent. Everything else keeps the new product's defaults.
+export function newProductFromForm(
+  created: AdminProduct,
+  form: FormData,
+): { input: ProductInput; problems: string[] } {
+  const problems = newProductProblems(form);
+  const price = pence(form, 'price');
+  const weight = decimal(form, 'weight');
+  const pageType = text(form, 'pageType');
+  const title = text(form, 'title') ?? created.title;
+  const [first, ...others] = created.variants;
+  const variant = first && {
+    ...first,
+    title,
+    sku: text(form, 'sku'),
+    pricePence: Number.isNaN(price) ? null : price,
+    weightKg: Number.isNaN(weight) ? null : weight,
+  };
+  return {
+    input: {
+      ...created,
+      title,
+      description: text(form, 'description'),
+      categoryId: text(form, 'categoryId'),
+      pageType: pageType && PAGE_TYPE_VALUES.has(pageType) ? (pageType as ProductPageType) : null,
+      sellOnline: form.get('sellOnline') === 'on',
+      variants: variant ? [variant, ...others] : others,
+      images: [
+        ...created.images,
+        ...sentPhotos(form.get('newPhotos')).map((photo) => ({
+          ...photo,
+          alt: title,
+          shows: null,
+        })),
+      ],
+    },
+    problems,
+  };
+}

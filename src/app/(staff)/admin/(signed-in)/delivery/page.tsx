@@ -1,6 +1,14 @@
 import type { Metadata } from 'next';
-import { ZoneEditor, ZoneList } from '@/features/admin';
-import { NotAllowed, Notice, PageHeader, requireStaff, staffApi } from '@/features/staff';
+import { NEW_FORMS, NewZoneForm, ZoneList } from '@/features/admin';
+import {
+  CreateDialog,
+  DeliveryIcon,
+  NotAllowed,
+  Notice,
+  PageHeader,
+  requireStaff,
+  staffApi,
+} from '@/features/staff';
 
 export const metadata: Metadata = { title: 'Delivery' };
 
@@ -17,11 +25,24 @@ export default async function Delivery({ searchParams }: Props) {
       <PageHeader
         title="Delivery"
         description="Postcode areas, what delivery costs in each, and the days pallets go out."
+        actions={
+          <CreateDialog
+            label="Add zone"
+            title="New delivery zone"
+            eyebrow="Delivery"
+            description="New quotes use it as soon as it's added."
+            form={NEW_FORMS.zone}
+            submitLabel="Add zone"
+            busyLabel="Adding…"
+            noun="zone"
+            icon={<DeliveryIcon />}
+          >
+            <NewZoneForm />
+          </CreateDialog>
+        }
       />
       <Notice message={message} error={error} />
       <ZoneList zones={zones} />
-      <h2>Add a zone</h2>
-      <ZoneEditor />
     </>
   );
 }

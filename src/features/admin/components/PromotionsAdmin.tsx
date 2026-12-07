@@ -7,13 +7,14 @@ import {
   Badge,
   EmptyState,
   PencilIcon,
+  StaffForm,
   staffStyles as styles,
   TagIcon,
   TrashIcon,
   type BadgeTone,
 } from '@/features/staff';
 import { londonLabel, toLondonTime } from '@/lib/london-time';
-import { deletePromotion, savePromotion } from '../actions';
+import { addPromotion, deletePromotion, savePromotion } from '../actions';
 import {
   PROMOTION_KINDS,
   describePromotion,
@@ -96,7 +97,9 @@ function PromotionFields({ values }: { values: PromotionFormValues }) {
   );
 }
 
-export function PromotionsAdmin({ promotions, now }: { promotions: Promotion[]; now: Date }) {
+export const NEW_PROMOTION_FORM = 'new-promotion';
+
+export function NewPromotionForm({ now }: { now: Date }) {
   const blank: PromotionFormValues = {
     name: '',
     code: '',
@@ -108,7 +111,16 @@ export function PromotionsAdmin({ promotions, now }: { promotions: Promotion[]; 
     maxUses: '',
     active: true,
   };
+  return (
+    <StaffForm id={NEW_PROMOTION_FORM} action={addPromotion}>
+      <section className={`${styles.panel} ${styles.stack}`} aria-label="The promotion">
+        <PromotionFields values={blank} />
+      </section>
+    </StaffForm>
+  );
+}
 
+export function PromotionsAdmin({ promotions, now }: { promotions: Promotion[]; now: Date }) {
   return (
     <div className={styles.stack}>
       <section className={`${styles.panel} ${styles.flush}`} aria-labelledby="promotions">
@@ -128,7 +140,7 @@ export function PromotionsAdmin({ promotions, now }: { promotions: Promotion[]; 
         </div>
         {promotions.length === 0 ? (
           <EmptyState icon={<TagIcon />} title="No promotions yet">
-            Add one below. It can start now or at a time you choose.
+            Add one with Add promotion. It can start now or at a time you choose.
           </EmptyState>
         ) : (
           <ul className={styles.list}>
@@ -177,14 +189,6 @@ export function PromotionsAdmin({ promotions, now }: { promotions: Promotion[]; 
           </ul>
         )}
       </section>
-
-      <form action={savePromotion} className={`${styles.panel} ${styles.stack}`}>
-        <h2>Add a promotion</h2>
-        <PromotionFields values={blank} />
-        <div className={styles.actions}>
-          <Button type="submit">Add promotion</Button>
-        </div>
-      </form>
     </div>
   );
 }

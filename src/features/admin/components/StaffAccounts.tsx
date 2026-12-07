@@ -2,8 +2,8 @@ import { Button } from '@/ui/Button/Button';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextField } from '@/ui/TextField/TextField';
-import { Badge, PencilIcon, staffStyles as styles } from '@/features/staff';
-import { createStaff, updateStaff } from '../actions';
+import { Badge, PencilIcon, StaffForm, staffStyles as styles } from '@/features/staff';
+import { addStaff, updateStaff } from '../actions';
 import type { StaffAccount } from '../types';
 
 const ROLES = [
@@ -28,9 +28,11 @@ const initials = (name: string) =>
     .map((part) => part[0]?.toUpperCase())
     .join('');
 
+export const ADD_STAFF_FORM = 'new-staff';
+
 export function AddStaffForm() {
   return (
-    <form action={createStaff}>
+    <StaffForm id={ADD_STAFF_FORM} action={addStaff} className={styles.stack}>
       <TextField label="Name" name="name" isRequired />
       <TextField label="Email" name="email" type="email" isRequired />
       <SelectField label="Role" name="role" defaultValue="contributor" options={ROLES} />
@@ -41,8 +43,7 @@ export function AddStaffForm() {
         description="At least 10 characters. Give it to them in person."
         isRequired
       />
-      <Button type="submit">Add account</Button>
-    </form>
+    </StaffForm>
   );
 }
 

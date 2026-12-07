@@ -4,15 +4,15 @@ import { Button } from '@/ui/Button/Button';
 import { TextField } from '@/ui/TextField/TextField';
 import { VisuallyHidden } from '@/ui/VisuallyHidden/VisuallyHidden';
 import {
-  CreateMenu,
+  CreateDialog,
   EmptyState,
   FilePicker,
   FolderIcon,
   GridIcon,
+  ImageIcon,
   ListIcon,
-  Pager,
   pageOf,
-  SaveButton,
+  Pager,
   SearchIcon,
   StaffForm,
   staffStyles,
@@ -47,7 +47,17 @@ const VIEWS = [
 
 export function AddMediaMenu({ folder, back }: { folder?: MediaFolder; back: string }) {
   return (
-    <CreateMenu label="Add a file">
+    <CreateDialog
+      label="Add a file"
+      title="Add a file"
+      eyebrow="Media library"
+      description={folder ? `It goes in ${folder.name}.` : 'It goes at the top of the library.'}
+      form="add-media"
+      submitLabel={folder ? `Add to ${folder.name}` : 'Add to the library'}
+      busyLabel="Adding…"
+      noun="file"
+      icon={<ImageIcon />}
+    >
       <StaffForm id="add-media" action={addMedia} className={staffStyles.stack}>
         <input type="hidden" name="back" value={back} />
         {folder && <input type="hidden" name="folderId" value={folder.id} />}
@@ -62,13 +72,8 @@ export function AddMediaMenu({ folder, back }: { folder?: MediaFolder; back: str
           required
         />
         <TextField label="Name" name="name" description="Leave empty to use the file's own name" />
-        <SaveButton
-          form="add-media"
-          label={folder ? `Add to ${folder.name}` : 'Add to the library'}
-          busyLabel="Adding…"
-        />
       </StaffForm>
-    </CreateMenu>
+    </CreateDialog>
   );
 }
 

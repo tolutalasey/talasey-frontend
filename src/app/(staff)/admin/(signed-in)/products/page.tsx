@@ -1,16 +1,19 @@
 import type { Metadata } from 'next';
-import { createProduct, PRODUCT_VIEWS, ProductList, type ProductView } from '@/features/admin';
 import {
-  CreateMenu,
+  NEW_PRODUCT_FORM,
+  NewProductForm,
+  PRODUCT_VIEWS,
+  ProductList,
+  type ProductView,
+} from '@/features/admin';
+import {
+  CreateDialog,
   NotAllowed,
   Notice,
   PageHeader,
   requireStaff,
-  SaveButton,
-  StaffForm,
   staffApi,
 } from '@/features/staff';
-import { TextField } from '@/ui/TextField/TextField';
 
 export const metadata: Metadata = { title: 'Products' };
 
@@ -40,12 +43,18 @@ export default async function Products({ searchParams }: Props) {
         title="Products"
         description="Everything on the shop. Hidden products stay off the shop until you show them."
         actions={
-          <CreateMenu label="Add product">
-            <StaffForm id="new-product" action={createProduct}>
-              <TextField label="Product name" name="title" isRequired autoFocus />
-              <SaveButton form="new-product" label="Create and edit" busyLabel="Creating…" />
-            </StaffForm>
-          </CreateMenu>
+          <CreateDialog
+            size="full"
+            label="Add product"
+            title="New product"
+            eyebrow="Shop / Products"
+            description="It starts hidden, so nothing reaches the shop until you show it. Its page opens next, for more options, swatches and the words under the photos."
+            form={NEW_PRODUCT_FORM}
+            submitLabel="Create product"
+            noun="product"
+          >
+            <NewProductForm categories={categories} />
+          </CreateDialog>
         }
       />
       <Notice message={message} error={error} />

@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
-import { AddStaffForm, StaffAccounts } from '@/features/admin';
+import { ADD_STAFF_FORM, AddStaffForm, StaffAccounts } from '@/features/admin';
 import {
-  CreateMenu,
+  CreateDialog,
   NotAllowed,
   Notice,
   PageHeader,
   requireStaff,
   staffApi,
+  TeamIcon,
 } from '@/features/staff';
 
 export const metadata: Metadata = { title: 'Staff' };
@@ -25,9 +26,19 @@ export default async function Users({ searchParams }: Props) {
         title="Staff"
         description="Who can sign in, what each person can do, and their passwords."
         actions={
-          <CreateMenu label="Add someone">
+          <CreateDialog
+            label="Add someone"
+            title="Add someone"
+            eyebrow="Staff"
+            description="They sign in with this email and password."
+            form={ADD_STAFF_FORM}
+            submitLabel="Add account"
+            busyLabel="Adding…"
+            noun="account"
+            icon={<TeamIcon />}
+          >
             <AddStaffForm />
-          </CreateMenu>
+          </CreateDialog>
         }
       />
       <Notice message={message} error={error} />

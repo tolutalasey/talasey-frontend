@@ -7,10 +7,11 @@ import {
   DocumentIcon,
   EmptyState,
   RocketIcon,
+  StaffForm,
   staffStyles as styles,
   type BadgeTone,
 } from '@/features/staff';
-import { changeRelease, createRelease, removeFromRelease } from '../actions';
+import { changeRelease, removeFromRelease, startRelease } from '../actions';
 import { londonLabel, toLondonTime } from '@/lib/london-time';
 import type { ContentRelease } from '../types';
 
@@ -21,12 +22,13 @@ const STATUS: Record<ContentRelease['status'], { label: string; tone: BadgeTone 
   failed: { label: 'Did not go live', tone: 'bad' },
 };
 
+export const NEW_RELEASE_FORM = 'new-release';
+
 export function NewReleaseForm() {
   return (
-    <form action={createRelease}>
+    <StaffForm id={NEW_RELEASE_FORM} action={startRelease}>
       <TextField label="Release name" name="name" description="Like Spring sale" isRequired />
-      <Button type="submit">Start a release</Button>
-    </form>
+    </StaffForm>
   );
 }
 

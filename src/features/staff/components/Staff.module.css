@@ -1350,39 +1350,6 @@ ul.grid {
   height: 1rem;
 }
 
-/* The header button that opens a small create form */
-.createMenu {
-  position: relative;
-}
-
-.createMenu summary {
-  cursor: pointer;
-  list-style: none;
-}
-
-.createMenu summary::-webkit-details-marker {
-  display: none;
-}
-
-.createPanel {
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  right: 0;
-  z-index: 15;
-  width: min(24rem, calc(100vw - 2rem));
-  padding: var(--space-4);
-  border: 1px solid var(--color-line);
-  border-radius: 6px;
-  background: var(--color-white);
-  box-shadow: 0 16px 40px rgb(42 40 44 / 0.16);
-  animation: arrive var(--motion-medium) var(--motion-ease) both;
-}
-
-.createPanel form {
-  display: grid;
-  gap: var(--space-3);
-}
-
 /* A switch built on a checkbox, so it posts with the form */
 .switchRow {
   display: flex;

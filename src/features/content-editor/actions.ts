@@ -57,18 +57,25 @@ async function formData(fields: Field[], form: FormData): Promise<Built> {
   return { ok: true, data: dataFromForm(fields, form, uploaded) };
 }
 
-export const createContent = staffStep('Create content', async (form: FormData) => {
-  const type = text(form, 'type') ?? '';
-  const info = await typeInfo(type);
-  if (!info) failed('/content/', 'Unknown content type');
-  const { data, error } = await (
-    await staffApi()
-  ).POST('/content/documents', {
-    body: { type, data: { [info.fields[0]?.name ?? 'title']: text(form, 'name') ?? 'Untitled' } },
-  });
-  if (!data) failed(`/content/${type}/`, problemText(error));
-  redirect(`/content/edit/${data.id}/`);
-});
+// A new entry filled in from its type's own fields in the New entry dialog, saved as a draft.
+export const createEntry = staffAction(
+  'Create entry',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const info = await typeInfo(text(form, 'type') ?? '');
+    if (!info) return refused('Unknown content type');
+    const built = await formData(info.fields, form);
+    if (!built.ok) return refused(built.problem, { [built.field]: built.problem });
+    const { data, error } = await (
+      await staffApi()
+    ).POST('/content/documents', { body: { type: info.type, data: built.data } });
+    if (!data) return refused(problemText(error));
+    return saved(
+      'Draft created. Nothing reaches the site until you publish it.',
+      [`/content/${info.type}/`],
+      `/content/edit/${data.id}/`,
+    );
+  },
+);
 
 // Opens a page the site shows but nobody has saved in /content: its entry starts from what
 // shoppers see now and is published straight away, so the editor and the site agree.
@@ -212,13 +219,16 @@ const RELEASES = '/content/releases/';
 
 const releaseId = (form: FormData) => text(form, 'releaseId') ?? '';
 
-export const createRelease = staffStep('Create release', async (form: FormData) => {
-  const { error } = await (
-    await staffApi()
-  ).POST('/content/releases', { body: { name: text(form, 'name') ?? '' } });
-  if (error) failed(RELEASES, problemText(error));
-  done(RELEASES, 'Release started. Add drafts to it from their edit pages.');
-});
+export const startRelease = staffAction(
+  'Start release',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const { error } = await (
+      await staffApi()
+    ).POST('/content/releases', { body: { name: text(form, 'name') ?? '' } });
+    if (error) return refused(problemText(error), { name: problemText(error) });
+    return saved('Release started. Add drafts to it from their edit pages.', [RELEASES]);
+  },
+);
 
 // One form per release, several buttons: schedule, publish now, unschedule or delete.
 export const changeRelease = staffStep('Change release', async (form: FormData) => {

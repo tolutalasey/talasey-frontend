@@ -1,5 +1,3 @@
-import { Button } from '@/ui/Button/Button';
-import { TextField } from '@/ui/TextField/TextField';
 import { FormButton } from '@/ui/Button/FormButton';
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
@@ -11,10 +9,12 @@ import {
   staffStyles as styles,
   type BadgeTone,
 } from '@/features/staff';
-import { createContent, deleteContent, editLiveContent } from '../actions';
+import { deleteContent, editLiveContent } from '../actions';
+import type { ProductChoice } from '../fields';
 import type { LiveEntry } from '../live-content';
 import { typeMeta } from '../type-meta';
 import type { ContentSummary, ContentTypeInfo } from '../types';
+import { NewEntryDialog } from './NewEntryDialog';
 
 export const CONTENT_STATUS: Record<ContentSummary['status'], { label: string; tone: BadgeTone }> =
   {
@@ -49,20 +49,6 @@ export const savedAt = (iso: string) =>
     timeZone: 'Europe/London',
   }).format(new Date(iso));
 
-export function NewContentForm({ type }: { type: ContentTypeInfo }) {
-  return (
-    <form action={createContent} className={styles.inlineCreate}>
-      <input type="hidden" name="type" value={type.type} />
-      <TextField
-        label={type.singleton ? 'Its main heading' : 'Name or title'}
-        name="name"
-        isRequired
-      />
-      <Button type="submit">Start a draft</Button>
-    </form>
-  );
-}
-
 interface Props {
   type: ContentTypeInfo;
   // The list's own address and name, when it shows part of a type, like Category pages.
@@ -72,6 +58,7 @@ interface Props {
   // Pages the site shows that have not been saved here yet.
   unsaved: LiveEntry[];
   view: ContentView;
+  products?: ProductChoice[];
 }
 
 function UnsavedRow({ type, entry, icon }: { type: string; entry: LiveEntry; icon: ReactNode }) {
@@ -98,7 +85,7 @@ function UnsavedRow({ type, entry, icon }: { type: string; entry: LiveEntry; ico
   );
 }
 
-export function ContentList({ type, basePath, label, documents, unsaved, view }: Props) {
+export function ContentList({ type, basePath, label, documents, unsaved, view, products }: Props) {
   const path = basePath ?? `/content/${type.type}/`;
   const name = label ?? type.label;
   const shown = documents.filter((document) => view === 'all' || document.status === view);
@@ -111,7 +98,7 @@ export function ContentList({ type, basePath, label, documents, unsaved, view }:
         <EmptyState
           icon={meta.icon}
           title={type.singleton ? `${name} has no draft yet` : `No ${name.toLowerCase()} yet`}
-          action={<NewContentForm type={type} />}
+          action={<NewEntryDialog type={type} label={label} products={products} />}
         >
           Start a draft. Nothing reaches the site until it is published.
         </EmptyState>

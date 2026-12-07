@@ -3,11 +3,10 @@ export { ContentEditor } from './components/ContentEditor';
 export {
   CONTENT_STATUS,
   ContentList,
-  NewContentForm,
   savedAt,
   type ContentView,
 } from './components/ContentList';
-export { NewReleaseForm, ReleaseList } from './components/ReleaseList';
+export { NEW_RELEASE_FORM, NewReleaseForm, ReleaseList } from './components/ReleaseList';
 export { typeMeta } from './type-meta';
 export {
   contentMenu,
@@ -17,6 +16,7 @@ export {
   type PageLevel,
 } from './content-menu';
 export { ContentTypeView } from './components/ContentTypeView';
+export { NewEntryDialog } from './components/NewEntryDialog';
 export type { ContentDocument, ContentRelease, ContentSummary, ContentTypeInfo } from './types';
 export { liveEntries, unsavedEntries, withPhotoDefaults, type LiveEntry } from './live-content';
 export { ContentFields } from './components/ContentFields';
