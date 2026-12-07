@@ -186,8 +186,11 @@ test('8. an editor publishes a page a contributor drafted, and a contributor can
     .getByRole('navigation', { name: 'Talasey content' })
     .getByRole('link', { name: 'Guides' })
     .click();
-  await page.getByRole('textbox', { name: /New entry/ }).fill('How to lay a porcelain patio');
-  await page.getByRole('button', { name: 'Start a draft' }).click();
+  await page.getByRole('button', { name: 'New entry' }).click();
+  const create = page.getByRole('dialog', { name: 'New entry' });
+  await create.getByRole('textbox', { name: 'Title' }).fill('How to lay a porcelain patio');
+  await create.getByRole('button', { name: 'Create draft' }).first().click();
+  await page.waitForURL(/\/content\/edit\//);
 
   await page.getByRole('textbox', { name: 'Web address' }).fill(slug);
   await page.getByRole('combobox', { name: 'Topic' }).selectOption('Laying');

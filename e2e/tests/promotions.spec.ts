@@ -28,7 +28,8 @@ test.describe.configure({ mode: 'serial' });
 test('staff add a discount code', async ({ page }) => {
   await signIn(page);
   await page.getByRole('link', { name: 'Promotions' }).click();
-  const add = page.locator('form', { has: page.getByRole('heading', { name: 'Add a promotion' }) });
+  await page.getByRole('button', { name: 'Add promotion' }).click();
+  const add = page.getByRole('dialog', { name: 'New promotion' });
   await add.getByRole('textbox', { name: 'Name' }).fill(`Test ${code}`);
   await add.getByRole('textbox', { name: 'Code' }).fill(code.toLowerCase());
   await add.getByRole('textbox', { name: 'How much off' }).fill('10');

@@ -12,12 +12,18 @@ test('an editor adds a download and a "complete the job" product, and the produc
   await expect(page).toHaveURL(/\/content\/$/);
 
   await page.goto('/content/product-extras/');
-  await page.getByRole('textbox', { name: 'New entry: its name or title' }).fill(PRODUCT_HANDLE);
-  await page.getByRole('button', { name: 'Start a draft' }).click();
-  await page.waitForURL(/\/content\/(edit\/|product-extras\/\?error)/);
+  await page.getByRole('button', { name: 'New entry' }).click();
+  const create = page.getByRole('dialog', { name: 'New entry' });
+  await create.getByRole('textbox', { name: 'Product' }).first().fill(PRODUCT_HANDLE);
+  await create.getByRole('button', { name: 'Create draft' }).first().click();
+  await expect(page.getByText(/already uses/).or(page.getByRole('dialog'))).toBeVisible();
   // A run against the same database already made it: open that one instead.
-  if (await page.getByText('already uses').count())
+  if (await create.getByText('already uses').count()) {
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Discard' }).click();
     await page.getByRole('link', { name: PRODUCT_HANDLE, exact: true }).click();
+  }
+  await page.waitForURL(/\/content\/edit\//);
 
   const job = page.getByRole('group', { name: 'Complete the job' });
   await job.getByRole('textbox', { name: 'Product' }).first().fill('silver-grey-porcelain-paving');

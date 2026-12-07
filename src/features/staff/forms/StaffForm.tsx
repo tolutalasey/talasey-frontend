@@ -240,7 +240,8 @@ export function StaffForm({
   }, [shown.fields]);
 
   // Through React's own events, so they run after the field has taken the new value.
-  const changed = (event: FormEvent<HTMLFormElement>) => noticeChange(event.currentTarget, event.target);
+  const changed = (event: FormEvent<HTMLFormElement>) =>
+    noticeChange(event.currentTarget, event.target);
 
   const noticeChange = (element: HTMLFormElement, target: EventTarget) => {
     const name = nameOf(target);

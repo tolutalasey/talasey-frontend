@@ -60,7 +60,10 @@ export function leadTimeText(leadTime: Product['leadTime']): string | null {
 }
 
 // Something we don't sell online is bought from a stockist, so it is never "out of stock" here.
-export const FROM_STOCKIST: StockStatusProps = { level: 'in-stock', label: 'Available from stockist' };
+export const FROM_STOCKIST: StockStatusProps = {
+  level: 'in-stock',
+  label: 'Available from stockist',
+};
 
 function stockOf(
   variant: ProductVariant | null,

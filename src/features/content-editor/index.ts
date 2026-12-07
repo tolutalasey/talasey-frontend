@@ -1,11 +1,6 @@
 export * from './actions';
 export { ContentEditor } from './components/ContentEditor';
-export {
-  CONTENT_STATUS,
-  ContentList,
-  savedAt,
-  type ContentView,
-} from './components/ContentList';
+export { CONTENT_STATUS, ContentList, savedAt, type ContentView } from './components/ContentList';
 export { NEW_RELEASE_FORM, NewReleaseForm, ReleaseList } from './components/ReleaseList';
 export { typeMeta } from './type-meta';
 export {

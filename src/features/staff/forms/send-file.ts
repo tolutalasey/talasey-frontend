@@ -57,7 +57,8 @@ const post = (file: File, to: SendTo, pass: Ticket, progress: (fraction: number)
   });
 
 // No answer, or the server was restarting for a deploy: the file never reached the API.
-const passing = (status: number) => status === 0 || status === 502 || status === 503 || status === 504;
+const passing = (status: number) =>
+  status === 0 || status === 502 || status === 503 || status === 504;
 
 const WAITS = [2_000, 5_000];
 

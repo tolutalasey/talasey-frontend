@@ -226,10 +226,7 @@ export async function ProductRoute({
         related={
           <Section area="shop" label="Related products" hideWhenFailed>
             <InGardens items={gardens} />
-            <RelatedProducts
-              heading="You may also need"
-              products={related.products}
-            />
+            <RelatedProducts heading="You may also need" products={related.products} />
           </Section>
         }
       >

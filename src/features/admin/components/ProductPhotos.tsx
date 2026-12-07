@@ -66,8 +66,8 @@ export function ProductPhotos({ images, showsChoices, showsValue }: Props) {
         <div>
           <h2 id="photos">Photos</h2>
           <p>
-            The main photo leads on the shop. Drag photos into the order you want; the first is
-            the main photo. Photos tagged with a size, finish or colour show when a customer picks
+            The main photo leads on the shop. Drag photos into the order you want; the first is the
+            main photo. Photos tagged with a size, finish or colour show when a customer picks
             those.
           </p>
         </div>

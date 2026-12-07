@@ -43,8 +43,10 @@ test('an editor puts two drafts live together through a release', async ({ page,
 
   const releaseName = `Spring sale ${run}`;
   await page.goto('/content/releases/');
-  await page.getByRole('textbox', { name: 'New release name' }).fill(releaseName);
-  await page.getByRole('button', { name: 'Start a release' }).click();
+  await page.getByRole('button', { name: 'New release' }).click();
+  const create = page.getByRole('dialog', { name: 'New release' });
+  await create.getByRole('textbox', { name: 'Release name' }).fill(releaseName);
+  await create.getByRole('button', { name: 'Start the release' }).click();
   await expect(page.getByRole('heading', { name: releaseName })).toBeVisible();
 
   for (const slug of slugs) {
