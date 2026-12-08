@@ -72,6 +72,7 @@ export const addBuildToBasket = shopAction(
 export interface MadeToMeasureChoice {
   dimensions: Record<string, number>;
   choices: Record<string, string>;
+  colourId?: string;
 }
 
 export type QuoteResult = { ok: true; pricePence: number } | { ok: false; message: string };
@@ -111,12 +112,7 @@ export const addMadeToMeasureToBasket = shopAction(
       basketId = (await client.create()).id;
       await rememberBasket(basketId);
     }
-    const added = await client.addMadeToMeasure(
-      basketId,
-      variantId,
-      choice.dimensions,
-      choice.choices,
-    );
+    const added = await client.addMadeToMeasure(basketId, variantId, choice);
     if (!added.ok) return { message: added.message };
     refresh();
     return { added: Date.now() };

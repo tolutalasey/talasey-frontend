@@ -264,6 +264,8 @@ export async function ProductRoute({
             handle={product.handle}
             variantId={product.variants[0].id}
             measurements={product.measurements}
+            colours={colours}
+            coloursWhen={product.colourChoice}
             leadTime={`Made to order${
               leadTimeText(product.leadTime)
                 ? `, dispatched in ${leadTimeText(product.leadTime)}`

@@ -6,6 +6,7 @@ import { useEffect, useState, useTransition } from 'react';
 import type { Measurements } from '@/api-client';
 import { formatPrice } from '@/lib/format';
 import { addMadeToMeasureToBasket, quoteMadeToMeasure } from '../actions';
+import { ColourSwatches, type ColourChoiceProps } from './ColourSwatches';
 import styles from './MadeToMeasure.module.css';
 
 interface Props {
@@ -14,6 +15,10 @@ interface Props {
   measurements: Measurements;
   // "Made to order, dispatched in 3–4 weeks" from the product's lead time.
   leadTime: string;
+  colours?: ColourChoiceProps | null;
+  // The choice and answer that bring up the colours, such as Finish: Powder coated; none means
+  // the colours show for every finish.
+  coloursWhen?: { option: string | null; value: string | null } | null;
 }
 
 type Quote =
@@ -53,13 +58,37 @@ function litres(sizes: Record<string, number>, unit: Measurements['unit']) {
   return Math.round(((sizes.W ?? 0) * toCm * (sizes.D ?? 0) * toCm * (sizes.H ?? 0) * toCm) / 1000);
 }
 
+const sameAnswer = (picked: string | undefined, wanted: string | null) =>
+  picked !== undefined && picked.trim().toLowerCase() === (wanted ?? '').trim().toLowerCase();
+
+function offersColours(
+  choices: Measurements['choices'],
+  picked: Record<string, string>,
+  when: Props['coloursWhen'],
+) {
+  if (!when?.option) return true;
+  return choices.some(
+    (choice) =>
+      (choice.label === when.option || choice.name === when.option) &&
+      sameAnswer(picked[choice.name], when.value),
+  );
+}
+
 // Template 2: the shopper picks the choices and types the sizes; the price comes from the server
 // once everything is valid, and again when the item goes into the basket.
-export function MadeToMeasure({ handle, variantId, measurements, leadTime }: Props) {
+export function MadeToMeasure({
+  handle,
+  variantId,
+  measurements,
+  leadTime,
+  colours,
+  coloursWhen,
+}: Props) {
   const router = useRouter();
   const { unit, dimensions, choices } = measurements;
   const [values, setValues] = useState<Record<string, string>>({});
   const [picked, setPicked] = useState<Record<string, string>>({});
+  const [colourId, setColourId] = useState<string | null>(colours?.selected ?? null);
   const [quote, setQuote] = useState<Quote>({ state: 'idle' });
   const [message, setMessage] = useState<string | null>(null);
   const [adding, startAdding] = useTransition();
@@ -76,6 +105,11 @@ export function MadeToMeasure({ handle, variantId, measurements, leadTime }: Pro
       return value && !problems[dimension.key] ? [[dimension.key, Number(value)]] : [];
     }),
   );
+  const colourShown =
+    colours && colours.options.length > 0 && offersColours(choices, picked, coloursWhen)
+      ? colours
+      : null;
+  const colourMissing = Boolean(colourShown?.required && !colourId);
   const ready =
     Object.keys(sizes).length === dimensions.length &&
     choices.every((choice) => picked[choice.name]);
@@ -108,6 +142,7 @@ export function MadeToMeasure({ handle, variantId, measurements, leadTime }: Pro
       const result = await addMadeToMeasureToBasket(variantId, {
         dimensions: sizes,
         choices: picked,
+        ...(colourShown && colourId && { colourId }),
       });
       if (result.added) router.push('/basket/', { scroll: false });
       else setMessage(result.message ?? 'We could not add that to your bag. Please try again.');
@@ -116,7 +151,9 @@ export function MadeToMeasure({ handle, variantId, measurements, leadTime }: Pro
   const fill = litres(sizes, unit);
   const missing = !choices.every((choice) => picked[choice.name])
     ? `Choose ${choices.find((choice) => !picked[choice.name])?.label.toLowerCase()}`
-    : 'Enter your sizes';
+    : colourMissing
+      ? `Choose a ${colourShown?.label.toLowerCase()}`
+      : 'Enter your sizes';
 
   return (
     <div className={styles.form}>
@@ -142,6 +179,8 @@ export function MadeToMeasure({ handle, variantId, measurements, leadTime }: Pro
           </div>
         </fieldset>
       ))}
+
+      {colourShown && <ColourSwatches {...colourShown} selected={colourId} onPick={setColourId} />}
 
       <fieldset className={styles.choice}>
         <legend>Your sizes, outside measurements in {unit}</legend>
@@ -203,10 +242,10 @@ export function MadeToMeasure({ handle, variantId, measurements, leadTime }: Pro
       <button
         type="button"
         className="button"
-        disabled={!ready || quote.state !== 'priced' || adding}
+        disabled={!ready || colourMissing || quote.state !== 'priced' || adding}
         onClick={add}
       >
-        {adding ? 'Adding…' : ready ? 'Add to bag' : missing}
+        {adding ? 'Adding…' : ready && !colourMissing ? 'Add to bag' : missing}
       </button>
       {message && (
         <p className={styles.problem} role="alert">

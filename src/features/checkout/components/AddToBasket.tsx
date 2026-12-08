@@ -7,24 +7,12 @@ import { useRouter } from 'next/navigation';
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { salesProfile, type SalesProfile } from '@/lib/sold-as';
 import { addToBasket } from '../actions';
+import { ColourSwatches, type ColourChoiceProps } from './ColourSwatches';
 import { CoverageCalculator } from './CoverageCalculator';
 import type { FormState } from '../forms';
 import styles from './AddToBasket.module.css';
 import { FormMessage } from './FormMessage';
 import { KitExtras, type BasketExtra } from './KitExtras';
-
-export interface ColourOption {
-  id: string;
-  name: string;
-  hex: string;
-}
-
-export interface ColourChoiceProps {
-  label: string;
-  required: boolean;
-  options: ColourOption[];
-  selected: string | null;
-}
 
 export interface AddToBasketProps {
   variantId: string | null;
@@ -53,47 +41,6 @@ function useOutOfView() {
     return () => observer.disconnect();
   }, []);
   return [target, out] as const;
-}
-
-// Swatches are plain radio buttons, so the colour can be chosen without JavaScript.
-function ColourSwatches({
-  label,
-  required,
-  options,
-  selected,
-  error,
-}: ColourChoiceProps & { error?: string }) {
-  return (
-    <fieldset className={styles.colours} aria-describedby={error ? 'colour-error' : undefined}>
-      <legend>
-        {label.charAt(0).toUpperCase() + label.slice(1)}
-        {required && <span className={styles.required}> (required)</span>}
-      </legend>
-      <input type="hidden" name="colourRequired" value={String(required)} />
-      <input type="hidden" name="colourLabel" value={label.toLowerCase()} />
-      {error && (
-        <p id="colour-error" className={styles.error}>
-          {error}
-        </p>
-      )}
-      <div className={styles.swatches}>
-        {options.map((colour) => (
-          <label key={colour.id} className={styles.swatch}>
-            <input
-              type="radio"
-              name="colourId"
-              value={colour.id}
-              defaultChecked={colour.id === selected}
-              required={required}
-            />
-            <span className={styles.chip} style={{ backgroundColor: colour.hex }} aria-hidden />
-            <span>{colour.name}</span>
-            <input type="hidden" name={`colourName:${colour.id}`} value={colour.name} />
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
 }
 
 // Once the page has JavaScript, adding to the bag slides the bag drawer open over the product

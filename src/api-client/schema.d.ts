@@ -7568,6 +7568,8 @@ export interface operations {
                     choices?: {
                         [key: string]: string;
                     };
+                    /** Format: uuid */
+                    colourId?: string;
                     /** @description The price the shopper saw. Accepted so a form can send it, never used. */
                     unitPricePence?: number;
                 };

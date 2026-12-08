@@ -87,6 +87,15 @@ function stockOf(
 // A colour set opens on the colour asked for with ?colour=. When a colour must be chosen,
 // nothing is picked for the shopper, so nobody orders a colour by accident; otherwise it opens
 // on the first colour.
+// A made-to-measure product's finish is picked in its calculator, not as an option, so its
+// colours are fetched for the finish that offers them and shown once that finish is picked.
+function colourQuery(product: Product, variant: { options: Record<string, string> }) {
+  const choice = product.colourChoice;
+  return product.madeToMeasure && choice?.option && choice.value
+    ? { [choice.option]: choice.value }
+    : variant.options;
+}
+
 function colourView(
   offer: ColourOffer | null,
   product: Product,
@@ -127,7 +136,7 @@ export async function getProductView(
   const selection = resolveSelection(product, params);
   const { variant } = selection;
   const [offer, companions, samples] = await Promise.all([
-    product.colourChoice && variant ? getColours(product, variant.options) : null,
+    product.colourChoice && variant ? getColours(product, colourQuery(product, variant)) : null,
     getCompanions(content),
     getProductSampleOffers(handle),
   ]);

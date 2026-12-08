@@ -230,14 +230,21 @@ export function createBasketClient(options: ApiClientOptions) {
     addMadeToMeasure: (
       basketId: string,
       variantId: string,
-      dimensions: Record<string, number>,
-      choices: Record<string, string>,
+      {
+        dimensions,
+        choices,
+        colourId,
+      }: {
+        dimensions: Record<string, number>;
+        choices: Record<string, string>;
+        colourId?: string;
+      },
     ) =>
       attempt(async () => {
         await unwrap(
           api.POST('/store/baskets/{id}/bespoke-items', {
             ...path(basketId),
-            body: { variantId, quantity: 1, dimensions, choices },
+            body: { variantId, quantity: 1, dimensions, choices, colourId },
           }),
         );
       }),

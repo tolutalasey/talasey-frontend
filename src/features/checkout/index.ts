@@ -1,9 +1,5 @@
-export {
-  AddToBasket,
-  type AddToBasketProps,
-  type ColourChoiceProps,
-  type ColourOption,
-} from './components/AddToBasket';
+export { AddToBasket, type AddToBasketProps } from './components/AddToBasket';
+export type { ColourChoiceProps, ColourOption } from './components/ColourSwatches';
 export type { BasketExtra, ExtraChoice } from './components/KitExtras';
 export { BagDrawer } from './components/BagDrawer';
 export { BagPanel, BagPanelLoading } from './components/BagPanel';
