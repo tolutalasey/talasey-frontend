@@ -239,10 +239,6 @@ export function StaffForm({
     }
   }, [shown.fields]);
 
-  // Through React's own events, so they run after the field has taken the new value.
-  const changed = (event: FormEvent<HTMLFormElement>) =>
-    noticeChange(event.currentTarget, event.target);
-
   const noticeChange = (element: HTMLFormElement, target: EventTarget) => {
     const name = nameOf(target);
     setFormState(id, {
@@ -261,34 +257,34 @@ export function StaffForm({
     );
   };
 
-  // Fields that belong to the form from elsewhere on the page, such as the "Show on the shop"
-  // switch in the side column, count as changes to it too.
-  const noticeOutside = useEffectEvent(noticeChange);
+  // Caught on the way down, before any field can stop the event: checkboxes stop their change
+  // events from bubbling. Fields placed elsewhere on the page, such as the "Show on the shop"
+  // switch in the side column, belong to the form too.
+  const noticeField = useEffectEvent(noticeChange);
   useEffect(() => {
     const element = form.current;
     if (!element) return;
-    const outside = (event: Event) => {
+    const field = (event: Event) => {
       const target = event.target;
       if (
         (target instanceof HTMLInputElement ||
           target instanceof HTMLSelectElement ||
           target instanceof HTMLTextAreaElement) &&
-        target.form === element &&
-        !element.contains(target)
+        target.form === element
       ) {
-        noticeOutside(element, target);
+        noticeField(element, target);
       }
     };
     // A part of the form that changes what it sends without a field event, such as photos
     // dragged into a new order, says so with this event.
-    const announced = (event: Event) => noticeOutside(element, event.target ?? element);
+    const announced = (event: Event) => noticeField(element, event.target ?? element);
     element.addEventListener(FORM_CHANGED, announced);
-    document.addEventListener('change', outside);
-    document.addEventListener('input', outside);
+    document.addEventListener('change', field, true);
+    document.addEventListener('input', field, true);
     return () => {
       element.removeEventListener(FORM_CHANGED, announced);
-      document.removeEventListener('change', outside);
-      document.removeEventListener('input', outside);
+      document.removeEventListener('change', field, true);
+      document.removeEventListener('input', field, true);
     };
   }, []);
 
@@ -340,7 +336,6 @@ export function StaffForm({
           id={id}
           noValidate
           onSubmit={submit}
-          onChange={changed}
           onBlur={left}
           className={className}
           aria-busy={pending || undefined}
