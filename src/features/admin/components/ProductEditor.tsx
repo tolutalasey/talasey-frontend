@@ -34,6 +34,7 @@ import { ColourSwatches } from './ColourSwatches';
 import { ProductPhotos } from './ProductPhotos';
 import { ProductReadiness, type ActivityLine } from './ProductReadiness';
 import { VisibilitySwitch } from './VisibilitySwitch';
+import { questionLabels } from '../bespoke-form';
 import { categoryTree } from '../categories';
 
 interface Props {
@@ -65,6 +66,8 @@ export function ProductEditor({
   activity = [],
 }: Props) {
   const optionNames = product.options.map((option) => option.title);
+  const colourOptionNames =
+    product.pageType === '2' ? questionLabels(product.bespoke) : optionNames;
   const showsChoices = photoShowsChoices(product.options);
   const prices = product.variants
     .map((variant) => variant.pricePence)
@@ -302,7 +305,7 @@ export function ProductEditor({
               name="colourOption"
               defaultValue={product.colourOption ?? ''}
               emptyLabel="Always"
-              options={optionNames}
+              options={colourOptionNames}
             />
             <TextField
               label="is"

@@ -54,6 +54,12 @@ const emptySize = (name: SizeName): SizeRow => ({
   step: '1',
 });
 
+// The calculator's questions, such as Finish, which a colour set can be shown for.
+export function questionLabels(raw: unknown): string[] {
+  const config = (raw ?? {}) as Partial<BespokeConfig>;
+  return (config.choices ?? []).map((choice) => choice.label);
+}
+
 export function formFromConfig(raw: unknown): BespokeFormValues {
   const config = (raw ?? {}) as Partial<BespokeConfig>;
   const sizes = Object.fromEntries(
