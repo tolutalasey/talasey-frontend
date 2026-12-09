@@ -73,6 +73,9 @@ export interface OptionChoice {
   available: boolean;
   // A small picture of it, such as a colour, when one has been added.
   swatch: string | null;
+  // When the chosen colour doesn't come in this value: the colour that does, which choosing it
+  // moves to.
+  colour: string | null;
 }
 
 export interface OptionGroup {
@@ -81,7 +84,6 @@ export interface OptionGroup {
   choices: OptionChoice[];
 }
 
-// With a colour chosen, a size or finish that colour never comes in isn't offered at all.
 const madeIn = (product: Product, colour: string | undefined, title: string, value: string) =>
   !colour ||
   title === COLOUR ||
@@ -89,30 +91,52 @@ const madeIn = (product: Product, colour: string | undefined, title: string, val
     (variant) => variant.options[COLOUR] === colour && variant.options[title] === value,
   );
 
+// With a colour chosen, a size or finish that colour doesn't come in still shows, so shoppers see
+// the whole range; choosing it moves to the best colour that does.
+const colourWith = (product: Product, title: string, value: string) =>
+  best(product.variants.filter((variant) => variant.options[title] === value))?.options[COLOUR] ??
+  null;
+
+// Whether a colour comes in everything else chosen, such as the size.
+export const colourComesIn = (product: Product, colour: string, chosen: Record<string, string>) =>
+  product.variants.some(
+    (variant) =>
+      variant.options[COLOUR] === colour &&
+      Object.entries(chosen).every(
+        ([title, value]) => title === COLOUR || variant.options[title] === value,
+      ),
+  );
+
 export function optionGroups(product: Product, selection: Selection): OptionGroup[] {
   const colour = selection.options[COLOUR];
   return product.options.map((option) => ({
     title: option.title,
     current: selection.options[option.title] ?? null,
-    choices: option.values
-      .filter((value) => madeIn(product, colour, option.title, value))
-      .map((value) => {
-        const wanted = { ...selection.options, [option.title]: value };
-        const params = Object.fromEntries(
-          Object.entries(wanted).map(([title, chosen]) => [optionParam(title), slugify(chosen)]),
-        );
-        if (selection.colourParam) params.colour = selection.colourParam;
-        return {
-          value,
-          params,
-          swatch: option.swatches?.[value] ?? null,
-          current: selection.options[option.title] === value,
-          available: product.variants.some(
-            (variant) =>
-              isAvailable(variant) &&
-              Object.entries(wanted).every(([title, chosen]) => variant.options[title] === chosen),
-          ),
-        };
-      }),
+    choices: option.values.map((value) => {
+      const moveTo = madeIn(product, colour, option.title, value)
+        ? null
+        : colourWith(product, option.title, value);
+      const wanted = {
+        ...selection.options,
+        [option.title]: value,
+        ...(moveTo && { [COLOUR]: moveTo }),
+      };
+      const params = Object.fromEntries(
+        Object.entries(wanted).map(([title, chosen]) => [optionParam(title), slugify(chosen)]),
+      );
+      if (selection.colourParam) params.colour = selection.colourParam;
+      return {
+        value,
+        params,
+        swatch: option.swatches?.[value] ?? null,
+        colour: moveTo,
+        current: selection.options[option.title] === value,
+        available: product.variants.some(
+          (variant) =>
+            isAvailable(variant) &&
+            Object.entries(wanted).every(([title, chosen]) => variant.options[title] === chosen),
+        ),
+      };
+    }),
   }));
 }

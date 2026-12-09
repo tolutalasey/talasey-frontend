@@ -567,7 +567,6 @@
   font-size: var(--font-size-small);
 }
 
-
 .featuresBox {
   display: grid;
   gap: var(--space-3);
@@ -668,6 +667,21 @@
   height: 2.5rem;
   border-radius: 50%;
   background: var(--color-stone);
+}
+
+.switchName {
+  display: grid;
+  line-height: 1.2;
+}
+
+.switchNote {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-regular);
+}
+
+.unavailable .switchPhoto {
+  opacity: 0.5;
 }
 
 .switchPhoto img {

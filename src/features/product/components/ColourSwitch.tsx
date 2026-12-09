@@ -6,10 +6,21 @@ export interface ColourSwatch {
   name: string;
   image: string | null;
   href: string;
+  // Not made in the size, or other choice, picked on this page.
+  faded: boolean;
 }
 
-// The product's colours as photo swatches; each one opens that colour.
-export function ColourSwitch({ colours, current }: { colours: ColourSwatch[]; current?: string }) {
+// The product's colours as photo swatches; each one opens that colour. A colour that doesn't come
+// in the size picked shows faded.
+export function ColourSwitch({
+  colours,
+  current,
+  picked,
+}: {
+  colours: ColourSwatch[];
+  current?: string;
+  picked?: string;
+}) {
   if (colours.length === 0) return null;
   return (
     <div role="group" aria-labelledby="colour-switch-label" className={styles.switch}>
@@ -23,12 +34,21 @@ export function ColourSwitch({ colours, current }: { colours: ColourSwatch[]; cu
               href={colour.href}
               scroll={false}
               aria-current={colour.name === current ? 'true' : undefined}
-              className={styles.switchItem}
+              className={
+                colour.faded ? `${styles.switchItem} ${styles.unavailable}` : styles.switchItem
+              }
             >
               <span className={styles.switchPhoto}>
                 {colour.image && <Image src={colour.image} alt="" width={56} height={56} />}
               </span>
-              {colour.name}
+              <span className={styles.switchName}>
+                {colour.name}
+                {colour.faded && (
+                  <span className={styles.switchNote}>
+                    Not available in {picked || 'this size'}
+                  </span>
+                )}
+              </span>
             </NextLink>
           </li>
         ))}

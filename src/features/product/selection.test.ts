@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { testProduct, testVariant } from '@/test/products';
-import { optionGroups, resolveSelection } from './selection';
+import { colourComesIn, optionGroups, resolveSelection } from './selection';
 
 const stocked = (quantity: number) => ({ managed: true, quantity, backorder: false });
 
@@ -97,6 +97,7 @@ describe('optionGroups', () => {
         value: '600 × 600 mm',
         params: { colour: 'ivory', size: '600-x-600-mm' },
         swatch: null,
+        colour: null,
         current: true,
         available: true,
       },
@@ -104,10 +105,29 @@ describe('optionGroups', () => {
         value: '900 × 600 mm',
         params: { colour: 'ivory', size: '900-x-600-mm' },
         swatch: null,
+        colour: null,
         current: false,
         available: false,
       },
     ]);
+  });
+
+  it('still shows a size the chosen colour does not come in, opening a colour that does', () => {
+    const sizes = optionGroups(paving, resolveSelection(paving, { colour: 'dusk-grey' })).find(
+      (group) => group.title === 'Size',
+    );
+    expect(sizes?.choices.find((choice) => choice.value === '900 × 600 mm')).toMatchObject({
+      colour: 'Charcoal',
+      params: { colour: 'charcoal', size: '900-x-600-mm' },
+      available: true,
+    });
+  });
+});
+
+describe('colourComesIn', () => {
+  it('says whether a colour is made in the size picked', () => {
+    expect(colourComesIn(paving, 'Dusk grey', { Size: '900 × 600 mm' })).toBe(false);
+    expect(colourComesIn(paving, 'Ivory', { Colour: 'Charcoal', Size: '900 × 600 mm' })).toBe(true);
   });
 
   it('carries a swatch picture with its value', () => {

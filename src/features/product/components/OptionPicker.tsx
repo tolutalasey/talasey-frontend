@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import NextLink from 'next/link';
-import type { OptionGroup } from '../selection';
+import { VisuallyHidden } from '@/ui/VisuallyHidden/VisuallyHidden';
+import type { OptionChoice, OptionGroup } from '../selection';
 import styles from './ProductPage.module.css';
 
 interface Props {
@@ -17,6 +18,13 @@ function hrefFor(path: string, params: Record<string, string>, colourPath?: stri
   return query ? `${colourPath}?${query}` : colourPath;
 }
 
+// A value the chosen colour doesn't come in opens the colour that does.
+const colourPathFor = (
+  group: OptionGroup,
+  choice: OptionChoice,
+  colourPaths?: Record<string, string>,
+) => colourPaths?.[group.title === 'Colour' ? choice.value : (choice.colour ?? '')];
+
 // Each option value is a link to the page with that option chosen, so choosing works without
 // JavaScript and every combination has its own (noindex) URL.
 export function OptionPicker({ groups, path, colourPaths }: Props) {
@@ -31,16 +39,14 @@ export function OptionPicker({ groups, path, colourPaths }: Props) {
             {group.choices.map((choice) => (
               <li key={choice.value}>
                 <NextLink
-                  href={hrefFor(
-                    path,
-                    choice.params,
-                    group.title === 'Colour' ? colourPaths?.[choice.value] : undefined,
-                  )}
+                  href={hrefFor(path, choice.params, colourPathFor(group, choice, colourPaths))}
                   replace
                   scroll={false}
                   aria-current={choice.current ? 'true' : undefined}
                   className={
-                    choice.available ? styles.choice : `${styles.choice} ${styles.unavailable}`
+                    choice.available && !choice.colour
+                      ? styles.choice
+                      : `${styles.choice} ${styles.unavailable}`
                   }
                 >
                   {choice.swatch && (
@@ -54,6 +60,7 @@ export function OptionPicker({ groups, path, colourPaths }: Props) {
                     />
                   )}
                   {choice.value}
+                  {choice.colour && <VisuallyHidden>, comes in {choice.colour}</VisuallyHidden>}
                 </NextLink>
               </li>
             ))}

@@ -11,7 +11,7 @@ import type { BreadcrumbItem } from '@/lib/seo';
 import type { SalesProfile } from '@/lib/sold-as';
 import type { ProductContent, ProductPhoto } from '../content';
 import type { PackPricing } from '../pricing';
-import type { OptionGroup } from '../selection';
+import { colourComesIn, type OptionGroup } from '../selection';
 import { toSearchRecord } from '@/features/search';
 import { colourPhoto } from '../gallery';
 import { ColourSwitch } from './ColourSwitch';
@@ -98,11 +98,15 @@ export function ProductPage({
                     image ??
                     colourPhoto(content.photos, product.handle, name),
                   href: colourPaths[name],
+                  faded: Boolean(variant) && !colourComesIn(product, name, variant?.options ?? {}),
                 },
               ]
             : [],
         )
       : [];
+  const pickedBesidesColour = Object.entries(variant?.options ?? {})
+    .flatMap(([title, value]) => (title === 'Colour' ? [] : [value]))
+    .join(', ');
   const pickers =
     swatches.length > 0 ? options.filter((group) => group.title !== 'Colour') : options;
   const colourWords = colour
@@ -163,7 +167,11 @@ export function ProductPage({
                 />
               )}
               {swatches.length > 0 && (
-                <ColourSwitch colours={swatches} current={colour ?? undefined} />
+                <ColourSwitch
+                  colours={swatches}
+                  current={colour ?? undefined}
+                  picked={pickedBesidesColour}
+                />
               )}
               {pickers.length > 0 && (
                 <OptionPicker groups={pickers} path={path} colourPaths={colourPaths} />
