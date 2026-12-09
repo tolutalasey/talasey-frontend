@@ -116,7 +116,6 @@ export function ProductPage({
   const tags = product.categories
     .map((category) => category.name)
     .filter((name) => !seen.has(name.toLowerCase()) && seen.add(name.toLowerCase()));
-  const sizes = product.options.find((option) => option.title === 'Size')?.values ?? [];
   return (
     <>
       <article className={styles.product}>
@@ -141,7 +140,6 @@ export function ProductPage({
                   content.description ||
                   product.description
                 }
-                sizes={sizes}
                 tags={tags}
               />
               <ProductActions

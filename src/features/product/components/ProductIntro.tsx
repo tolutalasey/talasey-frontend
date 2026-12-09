@@ -8,12 +8,11 @@ const paragraphsOf = (text: string | null | undefined) =>
 
 interface Props {
   description: string | null;
-  sizes: string[];
   tags: string[];
 }
 
-// Under the name, as on the current site: what the product is, then its sizes and where it sits.
-export function ProductIntro({ description, sizes, tags }: Props) {
+// Under the name: what the product is, then where it sits. Its sizes are in the size picker.
+export function ProductIntro({ description, tags }: Props) {
   const paragraphs = [...new Set(paragraphsOf(description))];
   return (
     <>
@@ -22,12 +21,7 @@ export function ProductIntro({ description, sizes, tags }: Props) {
           {paragraph}
         </p>
       ))}
-      {(sizes.length > 0 || tags.length > 0) && (
-        <p className={styles.tags}>
-          {sizes.length > 0 && <span>{sizes.join(', ')}</span>}
-          {tags.length > 0 && <span>{tags.join(', ')}</span>}
-        </p>
-      )}
+      {tags.length > 0 && <p className={styles.tags}>{tags.join(', ')}</p>}
     </>
   );
 }

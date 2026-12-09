@@ -567,10 +567,6 @@
   font-size: var(--font-size-small);
 }
 
-.tags span + span {
-  padding-left: var(--space-3);
-  border-left: 1px solid var(--color-line);
-}
 
 .featuresBox {
   display: grid;
