@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import type { Measurements } from '@/api-client';
 import { formatPrice } from '@/lib/format';
+import { slugify } from '@/lib/slug';
 import { addMadeToMeasureToBasket, quoteMadeToMeasure } from '../actions';
 import { ColourSwatches, type ColourChoiceProps } from './ColourSwatches';
 import styles from './MadeToMeasure.module.css';
@@ -136,6 +137,16 @@ export function MadeToMeasure({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handle, ready, request]);
 
+  // The colour goes in the address too, so the photos switch to that colour.
+  const pickColour = (id: string) => {
+    setColourId(id);
+    const name = colours?.options.find((colour) => colour.id === id)?.name;
+    if (!name) return;
+    const query = new URLSearchParams(window.location.search);
+    query.set('colour', slugify(name));
+    router.replace(`${window.location.pathname}?${query}`, { scroll: false });
+  };
+
   const add = () =>
     startAdding(async () => {
       setMessage(null);
@@ -180,7 +191,7 @@ export function MadeToMeasure({
         </fieldset>
       ))}
 
-      {colourShown && <ColourSwatches {...colourShown} selected={colourId} onPick={setColourId} />}
+      {colourShown && <ColourSwatches {...colourShown} selected={colourId} onPick={pickColour} />}
 
       <fieldset className={styles.choice}>
         <legend>Your sizes, outside measurements in {unit}</legend>

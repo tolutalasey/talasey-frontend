@@ -54,6 +54,14 @@ interface Props {
 const FORM = 'product-form';
 
 // Everything staff change day to day on one page. Fields left blank mean "not set".
+// A product without a Colour option of its own, such as a made-to-measure planter, can tag photos
+// with the colours of its colour set.
+const setColoursAsOption = (product: AdminProduct, colourSets: ColourSet[]) => {
+  if (product.options.some((option) => option.title === 'Colour')) return [];
+  const set = colourSets.find((each) => each.id === product.colourSetId);
+  return set ? [{ title: 'Colour', values: set.colours.map((colour) => colour.name) }] : [];
+};
+
 export function ProductEditor({
   product,
   categories,
@@ -68,7 +76,10 @@ export function ProductEditor({
   const optionNames = product.options.map((option) => option.title);
   const colourOptionNames =
     product.pageType === '2' ? questionLabels(product.bespoke) : optionNames;
-  const showsChoices = photoShowsChoices(product.options);
+  const showsChoices = photoShowsChoices([
+    ...product.options,
+    ...setColoursAsOption(product, colourSets),
+  ]);
   const prices = product.variants
     .map((variant) => variant.pricePence)
     .filter((price): price is number => price !== null);

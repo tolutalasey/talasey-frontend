@@ -12,8 +12,13 @@ export interface PhotoChoice {
 
 const KEYS = ['size', 'finish', 'colour'] as const;
 
-const showsChosen = (photo: ProductPhoto, chosen: PhotoChoice) =>
-  !photo.shows || chosen.options?.[photo.shows.option] === photo.shows.value;
+// A photo of one option value shows once that value is chosen, or while nothing is chosen for that
+// option yet, such as a planter's colours before the shopper picks one.
+const showsChosen = (photo: ProductPhoto, chosen: PhotoChoice) => {
+  if (!photo.shows) return true;
+  const value = chosen.options?.[photo.shows.option];
+  return value === undefined || value === photo.shows.value;
+};
 
 const matches = (photo: ProductPhoto, chosen: PhotoChoice) =>
   KEYS.every((key) => !photo[key] || photo[key] === chosen[key]) && showsChosen(photo, chosen);
