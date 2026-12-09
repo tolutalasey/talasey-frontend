@@ -29,7 +29,6 @@
 }
 
 .body {
-  max-width: 52rem;
   padding: var(--space-8) var(--space-6);
 }
 
