@@ -23,8 +23,12 @@ const showsChosen = (photo: ProductPhoto, chosen: PhotoChoice) => {
 const matches = (photo: ProductPhoto, chosen: PhotoChoice) =>
   KEYS.every((key) => !photo[key] || photo[key] === chosen[key]) && showsChosen(photo, chosen);
 
-const specificity = (photo: ProductPhoto) =>
-  KEYS.filter((key) => photo[key]).length + (photo.shows ? 1 : 0);
+// A photo of the option value chosen ranks above general photos; one of a value not chosen yet
+// ranks below them.
+const specificity = (photo: ProductPhoto, chosen: PhotoChoice) => {
+  const fromShows = !photo.shows ? 0 : chosen.options?.[photo.shows.option] ? 1 : -1;
+  return KEYS.filter((key) => photo[key]).length + fromShows;
+};
 
 // Photos for the size, finish and colour chosen: the closest matches first, then the photos that
 // suit every option. The option's own photo, if there is one, leads.
@@ -36,7 +40,7 @@ export function photosFor(
 ): ProductPhoto[] {
   const ranked = photos
     .filter((photo) => matches(photo, chosen))
-    .sort((a, b) => specificity(b) - specificity(a));
+    .sort((a, b) => specificity(b, chosen) - specificity(a, chosen));
   const lead: ProductPhoto[] = variant.thumbnail
     ? [{ src: variant.thumbnail, alt: `${name}, ${variant.title}`, width: 800, height: 600 }]
     : [];
