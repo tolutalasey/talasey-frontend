@@ -10,8 +10,8 @@ export interface ColourSwatch {
   faded: boolean;
 }
 
-// The product's colours as photo swatches; each one opens that colour. A colour that doesn't come
-// in the size picked shows faded.
+// The product's colours as photo swatches; each one opens that colour, loaded ahead so the switch
+// is instant. A colour that doesn't come in the size picked shows faded.
 export function ColourSwitch({
   colours,
   current,
@@ -32,6 +32,7 @@ export function ColourSwitch({
           <li key={colour.name}>
             <NextLink
               href={colour.href}
+              prefetch
               scroll={false}
               aria-current={colour.name === current ? 'true' : undefined}
               className={

@@ -40,6 +40,7 @@ export function OptionPicker({ groups, path, colourPaths }: Props) {
               <li key={choice.value}>
                 <NextLink
                   href={hrefFor(path, choice.params, colourPathFor(group, choice, colourPaths))}
+                  prefetch
                   replace
                   scroll={false}
                   aria-current={choice.current ? 'true' : undefined}
