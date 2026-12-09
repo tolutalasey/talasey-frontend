@@ -1,5 +1,5 @@
 export { KnowledgeHub } from './components/KnowledgeHub';
-export { ProductResources } from './components/ProductResources';
+export { ProductVideos } from './components/ProductVideos';
 export { VideoLibrary } from './components/VideoLibrary';
 export { VideoPage } from './components/VideoPage';
 export { parseHubFilters } from './filters';

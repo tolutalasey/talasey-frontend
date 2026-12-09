@@ -20,6 +20,7 @@ import {
   StockAlertForm,
   productPath,
   productStructuredData,
+  withDownloads,
 } from '@/features/product';
 import type { Product } from '@/api-client';
 import { areaFrom } from '@/lib/coverage';
@@ -37,7 +38,7 @@ import {
   startFromSku,
 } from '@/features/pergola';
 import { FenceProduct, getFenceForProduct } from '@/features/fencing';
-import { getProductResources, ProductResources } from '@/features/knowledge-hub';
+import { getProductResources, ProductVideos } from '@/features/knowledge-hub';
 import { pageMetadata } from '@/lib/seo';
 import { offerFor } from '@/features/samples';
 import {
@@ -176,11 +177,16 @@ export async function ProductRoute({
   const oneSize = sizeInWords(view.content.description, product.description, product.subtitle);
   const spec = specOf(product.title, variant?.options ?? {}, oneSize);
   const outOfStock = Boolean(variant?.priceIncVat) && stock.level === 'out-of-stock';
+  const content = withDownloads(
+    view.content,
+    resources.documents.map((document) => ({ title: document.title, url: document.file })),
+  );
 
   return (
     <>
       <ProductPage
         {...view}
+        content={content}
         heading={view.product.title}
         product={product}
         path={path}
@@ -219,8 +225,8 @@ export async function ProductRoute({
           )
         }
         resources={
-          <Section area="shop" label="Guides and videos" hideWhenFailed>
-            <ProductResources {...resources} />
+          <Section area="shop" label="Videos" hideWhenFailed>
+            <ProductVideos videos={resources.videos} />
           </Section>
         }
         related={
