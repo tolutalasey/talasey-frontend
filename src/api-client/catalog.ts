@@ -1,5 +1,5 @@
 import { createApiClient, unwrap, unwrapOrNull, type ApiClientOptions } from './client';
-import type { ColourOffer, Price, Product } from './product';
+import { photoShowsList, type ColourOffer, type Price, type Product } from './product';
 import type { paths } from './schema';
 
 type StoreProduct =
@@ -31,7 +31,7 @@ export function toProduct(product: StoreProduct): Product {
     categories: product.categories,
     options: product.options,
     colourChoice: product.colourChoice,
-    images: product.images,
+    images: product.images.map((image) => ({ ...image, shows: photoShowsList(image.shows) })),
     leadTime: product.leadTime,
     variants: product.variants.map((variant) => ({
       id: variant.id,

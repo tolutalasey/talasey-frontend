@@ -54,6 +54,7 @@ export {
   isInStock,
   lowestPrice,
   onClearance,
+  photoShowsList,
   type Colour,
   type ColourChoice,
   type ColourOffer,

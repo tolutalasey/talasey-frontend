@@ -65,6 +65,16 @@ export interface ProductImage {
   colour?: string | null;
 }
 
+export type PhotoShows = NonNullable<ProductImage['shows']>;
+
+const isTag = (value: unknown): value is PhotoShows[number] =>
+  typeof (value as PhotoShows[number] | null)?.option === 'string' &&
+  typeof (value as PhotoShows[number] | null)?.value === 'string';
+
+// A photo's tags as a list. A single tag, as saved before a photo could show several, is a list of one.
+export const photoShowsList = (value: unknown): PhotoShows =>
+  (Array.isArray(value) ? value : [value]).filter(isTag);
+
 export type OfflineAction = 'stockist' | 'installer' | 'showroom';
 
 // What a made-to-measure product asks for. The price comes from the server.

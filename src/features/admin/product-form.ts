@@ -1,3 +1,4 @@
+import { photoShowsList } from '@/api-client';
 import { decimal, pence, range, text, whole } from '@/features/staff';
 import type { AdminProduct, ProductInput } from './types';
 
@@ -28,8 +29,8 @@ export const photoShowsChoices = (options: { title: string; values: string[] }[]
 type PhotoShows = { option: string; value: string }[];
 
 // The boxes ticked for what a photo shows, one per option value.
-export const photoShowsValues = (shows: PhotoShows | null | undefined) =>
-  (shows ?? []).map(({ option, value }) => `${option}${SHOWS_SEPARATOR}${value}`);
+export const photoShowsValues = (shows: unknown) =>
+  photoShowsList(shows).map(({ option, value }) => `${option}${SHOWS_SEPARATOR}${value}`);
 
 const photoShowsFrom = (form: FormData, name: string): PhotoShows =>
   form.getAll(name).flatMap((ticked) => {

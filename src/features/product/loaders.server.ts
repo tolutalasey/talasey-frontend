@@ -1,5 +1,11 @@
 import 'server-only';
-import { isAvailable, type ColourOffer, type Product, type ProductVariant } from '@/api-client';
+import {
+  isAvailable,
+  photoShowsList,
+  type ColourOffer,
+  type Product,
+  type ProductVariant,
+} from '@/api-client';
 import { cacheLife, cacheTag } from 'next/cache';
 import { cacheTags } from '@/lib/cache-tags';
 import { getCatalog, orEmpty } from '@/lib/commerce';
@@ -54,7 +60,7 @@ export async function getProductContent(handle: string): Promise<ProductContent>
     alt: image.alt,
     width: image.width ?? 1200,
     height: image.height ?? 900,
-    shows: image.shows ?? [],
+    shows: photoShowsList(image.shows),
     size: image.size ?? null,
     finish: image.finish ?? null,
     colour: image.colour ?? null,
