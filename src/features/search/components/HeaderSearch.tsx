@@ -243,6 +243,7 @@ export function HeaderSearch({
             {suggestions.total > 0 && (
               <ListBoxSection className={styles.footer}>
                 <ListBoxItem
+                  key={searchHref(found.query)}
                   id={searchHref(found.query)}
                   textValue={`See all ${suggestions.total} results`}
                   className={`${styles.item} ${styles.all}`}

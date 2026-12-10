@@ -1,10 +1,36 @@
 'use client';
 
-import { useRef, useState, type ComponentType } from 'react';
+import { Component, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { reportProblem } from '@/lib/report-problem';
 import type { HeaderSearch as HeaderSearchType } from './HeaderSearch';
 import styles from './SearchLauncher.module.css';
 
 type HeaderSearchComponent = typeof HeaderSearchType;
+
+// If the suggestions box ever fails, the plain search box takes its place and the problem is
+// logged: the search sits in the header, so it must never take the page down with it.
+class PlainOnFailure extends Component<
+  { children: ReactNode; plain: ReactNode },
+  { failed: boolean }
+> {
+  override state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  override componentDidCatch(error: Error) {
+    reportProblem({
+      area: 'shop',
+      message: `Header search: ${error.message}`,
+      detail: error.stack,
+    });
+  }
+
+  override render() {
+    return this.state.failed ? this.props.plain : this.props.children;
+  }
+}
 
 // The header search starts as a plain GET form, which is all a visitor without JavaScript needs.
 // The suggestions box and its code load only once someone reaches for the field, which keeps
@@ -29,9 +55,7 @@ export function SearchLauncher() {
     });
   };
 
-  if (Search) return <Search defaultQuery={typed} autoFocus={hadFocus} />;
-
-  return (
+  const plain = (
     <form role="search" action="/search/" method="get" className={styles.search}>
       <div className={styles.box}>
         <input
@@ -53,5 +77,12 @@ export function SearchLauncher() {
         </button>
       </div>
     </form>
+  );
+
+  if (!Search) return plain;
+  return (
+    <PlainOnFailure plain={plain}>
+      <Search defaultQuery={typed} autoFocus={hadFocus} />
+    </PlainOnFailure>
   );
 }
