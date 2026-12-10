@@ -16,7 +16,6 @@ export interface HomePageProps {
   season: Block | null;
   featured: SearchRecord[];
   news: NewsItem[];
-  rangeNames: string[];
 }
 
 const ICONS = ['truck', 'samples', 'ruler', 'chat'] as const;
@@ -30,10 +29,10 @@ const reasonsOf = (content: HomeContent): TrustPoint[] =>
   }));
 
 // In the order of the current talasey.co.uk homepage, with the shop's own sections added.
-export function HomePage({ content, season, featured, news, rangeNames }: HomePageProps) {
+export function HomePage({ content, season, featured, news }: HomePageProps) {
   return (
     <>
-      <HomeHero content={content} rangeNames={rangeNames} />
+      <HomeHero content={content} />
       {!content.hideTrust && (
         <TrustStrip points={reasonsOf(content)} label="Why buy from Talasey" />
       )}

@@ -2,18 +2,17 @@ import Image from 'next/image';
 import NextLink from 'next/link';
 import { MotionToggle } from '@/ui/MotionToggle/MotionToggle';
 import { heroScenes } from '../brand';
-import type { HomeContent } from '../content';
+import { defaultRibbonWords, type HomeContent } from '../content';
 import styles from './HomeHero.module.css';
 
 interface Props {
   content: HomeContent;
-  rangeNames: string[];
 }
 
-export function HomeHero({ content, rangeNames }: Props) {
+export function HomeHero({ content }: Props) {
   const [primary, secondary] = content.heroActions;
   const scenes = content.heroScenes.length > 0 ? content.heroScenes : heroScenes;
-  const words = content.ribbonWords.length > 0 ? content.ribbonWords : rangeNames;
+  const words = content.ribbonWords.length > 0 ? content.ribbonWords : defaultRibbonWords;
   return (
     <section className={styles.hero} aria-labelledby="home-title" data-motion="">
       <div className={styles.frame}>

@@ -164,6 +164,20 @@ const step = z.object({ title: z.string().min(1), links: z.array(link).default([
 const reason = z.object({ title: z.string().min(1), text: z.string().min(1), href: z.string() });
 const hidden = z.boolean().default(false);
 
+// The moving words under the homepage photo until staff set their own.
+export const defaultRibbonWords = [
+  'Porcelain Paving',
+  'Natural Stone Paving',
+  'Composite Decking',
+  'Composite Cladding',
+  'Composite Fencing',
+  'Pergolas',
+  'Garden Rooms',
+  'Planters',
+  'Fire Pits',
+  'Outdoor Lighting',
+];
+
 export const homeContentSchema = z.object({
   heroEyebrow: orDefault(z.string().min(1), DEFAULTS.heroEyebrow),
   h1: z.string().min(1),
@@ -259,7 +273,7 @@ export const fallbackHomeContent: HomeContent = {
   ],
   heroScenes: [],
   ...DEFAULTS,
-  ribbonWords: [],
+  ribbonWords: defaultRibbonWords,
   hideRibbon: false,
   hideTrust: false,
   hideProjects: false,

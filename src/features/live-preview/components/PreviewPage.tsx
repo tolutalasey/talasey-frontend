@@ -2,7 +2,6 @@ import type { z } from 'zod';
 import {
   getProductsByHandle,
   getRangeListing,
-  getRanges,
   rangeFromContent,
   RangePage,
   withCurrentSiteWords,
@@ -82,9 +81,8 @@ export async function PreviewPage({ type, data: draft }: Props) {
       const parsed = homeContentSchema.safeParse(data);
       if (!parsed.success) return <NotReady problems={problemsOf(parsed.error)} />;
       const content = parsed.data;
-      const [featured, ranges, news] = await Promise.all([
+      const [featured, news] = await Promise.all([
         getProductsByHandle(content.products),
-        getRanges(),
         getLatestNews(),
       ]);
       return (
@@ -93,7 +91,6 @@ export async function PreviewPage({ type, data: draft }: Props) {
           season={seasonalBlockFor(content, new Date())}
           featured={featured}
           news={news}
-          rangeNames={ranges.map((range) => range.name)}
         />
       );
     }

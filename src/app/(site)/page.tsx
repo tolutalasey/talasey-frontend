@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
-import { getFeaturedProducts, getRanges } from '@/features/catalogue';
+import { getFeaturedProducts } from '@/features/catalogue';
 import { getHomeContent, getLatestNews, HomePage, seasonalBlockFor } from '@/features/home';
 import { pageMetadata } from '@/lib/seo';
 
@@ -16,12 +16,7 @@ async function today() {
 }
 
 export default async function Home() {
-  const [content, now, ranges, news] = await Promise.all([
-    getHomeContent(),
-    today(),
-    getRanges(),
-    getLatestNews(),
-  ]);
+  const [content, now, news] = await Promise.all([getHomeContent(), today(), getLatestNews()]);
   const featured = await getFeaturedProducts(content.products);
   return (
     <HomePage
@@ -29,7 +24,6 @@ export default async function Home() {
       season={seasonalBlockFor(content, now)}
       featured={featured}
       news={news}
-      rangeNames={ranges.map((range) => range.name)}
     />
   );
 }
