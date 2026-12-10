@@ -37,7 +37,7 @@ export async function getBasket(): Promise<Basket | null> {
 }
 
 async function firstPicture(handle: string) {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.products, cacheTags.product(handle));
   cacheLife('hours');
 

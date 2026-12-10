@@ -6,7 +6,7 @@ import { getNavigation, getSiteSettings } from '../loaders.server';
 import styles from './SiteChrome.module.css';
 
 async function CurrentYear() {
-  'use cache';
+  'use cache: remote';
   cacheLife('days');
   return new Date().getFullYear();
 }

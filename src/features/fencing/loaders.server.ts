@@ -7,7 +7,7 @@ import { fenceBuilderSchema, type FenceBuilder } from './content';
 import type { FenceCatalogue } from './rules';
 
 export async function getFenceBuilders(): Promise<FenceBuilder[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.fenceBuilders);
   cacheLife('days');
   return (await publishedContent('fence-builder')).flatMap((entry) => {
@@ -33,7 +33,7 @@ const handlesOf = (builder: FenceBuilder) =>
 
 // The builder's products that are on the shop, with every version that has a price.
 export async function getFenceCatalogue(builder: FenceBuilder): Promise<FenceCatalogue> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.products, cacheTags.fenceBuilders);
   cacheLife('hours');
   const wanted = handlesOf(builder);

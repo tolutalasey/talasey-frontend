@@ -11,7 +11,7 @@ import {
 } from './navigation';
 
 export async function getNavigation(): Promise<Navigation> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.navigation);
   cacheLife('days');
   const [published] = await publishedContent('navigation');
@@ -20,7 +20,7 @@ export async function getNavigation(): Promise<Navigation> {
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.siteSettings);
   cacheLife('days');
   const [published] = await publishedContent('site-settings');

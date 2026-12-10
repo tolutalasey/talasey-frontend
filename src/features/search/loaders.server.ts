@@ -9,7 +9,7 @@ import type { ProductSearch, SearchRequest, SearchResult, Suggestion } from './p
 import { toSearchRecord, type SearchRecord } from './record';
 
 export async function getSearchRecords(): Promise<SearchRecord[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.products);
   cacheLife('hours');
 

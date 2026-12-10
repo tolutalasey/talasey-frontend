@@ -10,7 +10,7 @@ import { toFinder, type ProductFinder } from './finder';
 import { recommend, type Recommendation } from './recommend';
 
 export async function getProductFinder(): Promise<ProductFinder> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.productFinder);
   cacheLife('days');
   const [published] = await publishedContent('product-finder');

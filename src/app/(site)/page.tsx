@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function today() {
-  'use cache';
+  'use cache: remote';
   cacheLife('days');
   return new Date();
 }

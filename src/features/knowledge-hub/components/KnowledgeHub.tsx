@@ -1,3 +1,5 @@
+import Form from 'next/form';
+import { SearchAsYouType } from '@/ui/SearchAsYouType/SearchAsYouType';
 import NextLink from 'next/link';
 import { Pagination } from '@/features/catalogue';
 import { PageBreadcrumbs } from '@/features/layout';
@@ -77,15 +79,21 @@ export function KnowledgeHub({ documents, videos, filters }: Props) {
 
       <section className={styles.panel} aria-labelledby="finder-title">
         <h2 id="finder-title">Find a document</h2>
-        <form action="/knowledge-hub/" className={styles.search} role="search">
+        <Form
+          action="/knowledge-hub/"
+          replace
+          scroll={false}
+          className={styles.search}
+          role="search"
+        >
           {filters.range && <input type="hidden" name="range" value={filters.range} />}
           {filters.kind && <input type="hidden" name="type" value={filters.kind} />}
           <label>
             Search by name
-            <input type="search" name="q" defaultValue={filters.query} placeholder="Pavetuf" />
+            <SearchAsYouType name="q" defaultValue={filters.query} placeholder="Pavetuf" />
           </label>
           <button type="submit">Search</button>
-        </form>
+        </Form>
         <FilterGroup id="filter-range" label="Product range" choices={ranges} />
         <FilterGroup id="filter-type" label="Document type" choices={kinds} />
         {filtered && (

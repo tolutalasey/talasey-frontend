@@ -7,7 +7,7 @@ import { fallbackPosts as fallback } from './fallback';
 import { newsPostSchema, type NewsPost } from './schemas';
 
 export async function getNewsPosts(): Promise<NewsPost[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.news);
   cacheLife('days');
   const posts = await contentOr('news-post', newsPostSchema, fallback, bySlug);

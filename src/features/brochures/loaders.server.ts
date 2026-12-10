@@ -12,7 +12,7 @@ import {
 } from './schemas';
 
 export async function getBrochures(): Promise<Brochure[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.brochures);
   cacheLife('days');
   const brochures = await contentOr('brochure', brochureSchema, fallbackBrochures, bySlug);
@@ -20,7 +20,7 @@ export async function getBrochures(): Promise<Brochure[]> {
 }
 
 export async function getAcknowledgements(): Promise<Acknowledgement[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.acknowledgements);
   cacheLife('days');
   return contentOr('acknowledgement', acknowledgementSchema, fallbackAcknowledgements, bySlug);

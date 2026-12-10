@@ -9,7 +9,7 @@ import { asRules, pergolaContentSchema, type PergolaContent } from './content';
 import { builderGuide, type Catalogue } from './rules';
 
 export async function getPergolaBuilders(): Promise<PergolaContent[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.pergolaBuilders);
   cacheLife('days');
   return (await publishedContent('pergola-builder')).flatMap((entry) => {
@@ -24,7 +24,7 @@ export async function getPergolaBuilder(slug: string): Promise<PergolaContent | 
 
 // Every SKU on the shop that has a price, so the builders offer only what can be bought.
 export async function getPergolaCatalogue(): Promise<Catalogue> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.products);
   cacheLife('hours');
   const products = await orEmpty(() => getCatalog().listProducts());
@@ -72,7 +72,7 @@ export interface PergolaPage {
 }
 
 async function handlesBySku(): Promise<Record<string, string>> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.products);
   cacheLife('hours');
   const products = await orEmpty(() => getCatalog().listProducts());

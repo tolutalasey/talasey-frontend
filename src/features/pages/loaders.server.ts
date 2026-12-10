@@ -7,7 +7,7 @@ import { fallbackPages } from './fallback-pages';
 
 // Published pages, then the current site's pages copied in until they're published in /content.
 export async function getPlainPages(): Promise<PlainPage[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.pages);
   cacheLife('days');
   const published = (await publishedContent('page')).flatMap((entry) => {

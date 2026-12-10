@@ -5,7 +5,7 @@ import { useRef, type InputHTMLAttributes } from 'react';
 const PAUSE_MS = 200;
 
 // A search box that sends its form a moment after typing stops, so nobody has to press Enter.
-// For lists the server searches; lists already on the page use LiveList instead.
+// For results the server finds; staff lists already on the page filter themselves instead.
 export function SearchAsYouType(props: InputHTMLAttributes<HTMLInputElement>) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   return (

@@ -1,3 +1,5 @@
+import Form from 'next/form';
+import { SearchAsYouType } from '@/ui/SearchAsYouType/SearchAsYouType';
 import NextLink from 'next/link';
 import { PageBreadcrumbs } from '@/features/layout';
 import { slugify } from '@/lib/slug';
@@ -30,13 +32,13 @@ interface HelpCentreProps {
 
 function FaqSearch({ query }: { query: string }) {
   return (
-    <form action="/help/" method="get" role="search" className={styles.search}>
+    <Form action="/help/" replace scroll={false} role="search" className={styles.search}>
       <label>
         Search the questions
-        <input type="search" name="q" defaultValue={query} autoComplete="off" />
+        <SearchAsYouType name="q" defaultValue={query} autoComplete="off" />
       </label>
       <button type="submit">Search</button>
-    </form>
+    </Form>
   );
 }
 

@@ -10,4 +10,4 @@ export { default as staffStyles } from './components/Staff.module.css';
 export * from './forms';
 export { LiveList, type LiveFilter, type LiveRow, type LiveTab } from './components/LiveList';
 export { useListParams } from './components/useListParams';
-export { SearchAsYouType } from './components/SearchAsYouType';
+export { SearchAsYouType } from '@/ui/SearchAsYouType/SearchAsYouType';

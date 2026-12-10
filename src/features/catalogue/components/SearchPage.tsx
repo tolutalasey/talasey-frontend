@@ -1,3 +1,5 @@
+import Form from 'next/form';
+import { SearchAsYouType } from '@/ui/SearchAsYouType/SearchAsYouType';
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 import { type ListingParams, type SearchResult, withoutFilter } from '@/features/search';
@@ -71,13 +73,12 @@ export function SearchPage({
       />
       <header className={styles.searchHeader}>
         <h1>{heading}</h1>
-        <form role="search" action={PATH} method="get" className={styles.bigSearch}>
+        <Form role="search" action={PATH} replace scroll={false} className={styles.bigSearch}>
           <label htmlFor="search-again" className={styles.visuallyHidden}>
             Search products
           </label>
-          <input
+          <SearchAsYouType
             id="search-again"
-            type="search"
             name="q"
             defaultValue={query}
             placeholder="Paving, decking, planters…"
@@ -86,7 +87,7 @@ export function SearchPage({
           <button type="submit" className="button">
             Search
           </button>
-        </form>
+        </Form>
         {result?.partialMatch && result.total > 0 && (
           <p className={styles.intro}>
             Nothing matched every word, so these products match some of them.

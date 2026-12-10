@@ -7,7 +7,7 @@ import type { NewsItem } from './components/LatestNews';
 import { fallbackHomeContent, homeContentSchema, type HomeContent } from './content';
 
 export async function getHomeContent(): Promise<HomeContent> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.home);
   cacheLife('days');
 

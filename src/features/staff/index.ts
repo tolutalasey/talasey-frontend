@@ -13,7 +13,7 @@ export { NotAllowed } from './components/NotAllowed';
 export { Notice } from './components/Notice';
 export { PageHeader } from './components/PageHeader';
 export { Pager, pageOf } from './components/Pager';
-export { SearchAsYouType } from './components/SearchAsYouType';
+export { SearchAsYouType } from '@/ui/SearchAsYouType/SearchAsYouType';
 export { LiveList, type LiveFilter, type LiveRow, type LiveTab } from './components/LiveList';
 export { RowActions } from './components/RowActions';
 export { SaveBar } from './components/SaveBar';

@@ -101,7 +101,7 @@ const menuOrder = (slug: string) => {
 };
 
 export async function getRanges(): Promise<Range[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.ranges);
   cacheLife('days');
 

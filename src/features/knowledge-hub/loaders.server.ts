@@ -33,14 +33,14 @@ const newestFirst = <T extends { publishedOn: string; title: string }>(entries: 
   );
 
 export async function getHubDocuments(): Promise<HubDocument[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.hubDocuments);
   cacheLife('days');
   return newestFirst(await contentOr('hub-document', hubDocumentSchema, fallbackDocuments, bySlug));
 }
 
 export async function getVideos(): Promise<Video[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.videos);
   cacheLife('days');
   return newestFirst(await contentOr('video', videoSchema, fallbackVideos, bySlug));

@@ -52,7 +52,7 @@ export const storedGuideSchema = guideSchema.extend({
 });
 
 export async function getBrandPages(): Promise<BrandPage[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.brandPages);
   cacheLife('days');
   return contentOr('brand-page', storedPageSchema, fallbackBrands, bySlug);
@@ -64,14 +64,14 @@ export const storedProjectSchema = projectPageSchema.extend({
 });
 
 export async function getProjectPages(): Promise<ProjectPage[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.projectPages);
   cacheLife('days');
   return contentOr('project-page', storedProjectSchema, fallbackProjects, bySlug);
 }
 
 export async function getGuides(): Promise<Guide[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.guides);
   cacheLife('days');
   const guides = await contentOr('guide', storedGuideSchema, fallbackGuides, bySlug);
@@ -79,7 +79,7 @@ export async function getGuides(): Promise<Guide[]> {
 }
 
 export async function getInspiration(): Promise<Inspiration[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.inspiration);
   cacheLife('days');
   return contentOr(
@@ -95,7 +95,7 @@ export async function getInspiration(): Promise<Inspiration[]> {
 }
 
 export async function getFaqs(topic: string): Promise<Faq[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.faqs);
   cacheLife('days');
   return contentOr(

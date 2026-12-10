@@ -10,7 +10,7 @@ import { oldWordingFor, type OldProductPage } from './old-wording';
 import oldPages from './old-product-wording.json';
 
 export async function getProduct(handle: string): Promise<Product | null> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.products, cacheTags.product(handle));
   cacheLife('hours');
 
@@ -18,7 +18,7 @@ export async function getProduct(handle: string): Promise<Product | null> {
 }
 
 export async function getProductHandles(): Promise<string[]> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.products);
   cacheLife('hours');
 
@@ -29,7 +29,7 @@ export async function getColours(
   product: Pick<Product, 'id' | 'handle'>,
   options: Record<string, string>,
 ): Promise<ColourOffer | null> {
-  'use cache';
+  'use cache: remote';
   cacheTag(cacheTags.products, cacheTags.product(product.handle));
   cacheLife('hours');
 
@@ -39,7 +39,7 @@ export async function getColours(
 // Photos come from the product in /admin; "complete the job", documents, features and warranty
 // from its "Product extras" in /content, or else the words copied from the current site.
 export async function getProductContent(handle: string): Promise<ProductContent> {
-  'use cache';
+  'use cache: remote';
   cacheTag(
     cacheTags.products,
     cacheTags.product(handle),
