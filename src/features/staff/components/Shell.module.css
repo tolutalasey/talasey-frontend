@@ -722,12 +722,12 @@
 
 /* A page editor has its own header, so it takes the top bar's place and fills the screen */
 @media (min-width: 64rem) {
-  .body:has([data-studio], [data-own-header]) > .bar {
+  :root[data-own-header] .body > .bar {
     display: none;
   }
 
   /* Fills the screen exactly: only its own panes scroll, never the window */
-  .main:has([data-studio]) {
+  :root[data-fills-screen] .main {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -737,12 +737,12 @@
     overflow: clip;
   }
 
-  .main:has([data-studio]) > :not([data-studio], :has([data-studio])) {
+  :root[data-fills-screen] .main > :not([data-studio], :has([data-studio])) {
     flex: none;
     margin: var(--space-3) var(--space-6) 0;
   }
 
-  .main:has([data-studio]) > :has([data-studio]) {
+  :root[data-fills-screen] .main > :has([data-studio]) {
     display: flex;
     flex: 1;
     flex-direction: column;

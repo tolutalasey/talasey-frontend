@@ -2,7 +2,7 @@
 
 import NextLink from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useFormState } from '@/features/staff/client';
+import { ScreenLayout, useFormState } from '@/features/staff/client';
 import { usePick } from './PickContext';
 import styles from './EditorStudio.module.css';
 
@@ -71,6 +71,8 @@ export function EditorStudio({
 
   return (
     <div className={styles.studio} data-studio="" data-on-page={onPage || undefined}>
+      <ScreenLayout layout="studio" />
+      <ScreenLayout layout="ownHeader" />
       <div className={styles.bar}>
         <NextLink href={back.href} className={styles.back}>
           ‹ {back.label}

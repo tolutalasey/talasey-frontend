@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import NextLink from 'next/link';
 import { ProductEditor, type AdminProduct } from '@/features/admin';
 import { ExternalIcon } from '@/features/staff';
+import { ScreenLayout } from '@/features/staff/client';
 import styles from './ProductStudio.module.css';
 
 const statusOf = (product: AdminProduct) =>
@@ -19,7 +20,8 @@ export function ProductStudio({
   const { product } = props;
   const status = statusOf(product);
   return (
-    <div className={styles.page} data-own-header="">
+    <div className={styles.page}>
+      <ScreenLayout layout="ownHeader" />
       <header className={styles.head}>
         <NextLink href="/admin/products/" className={styles.back}>
           ‹ Products

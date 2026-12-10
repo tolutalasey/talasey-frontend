@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { ScreenLayout } from './ScreenLayout';
 import styles from './Skeleton.module.css';
 
 function Bone({ width, height = '0.875rem' }: { width: string; height?: string }) {
@@ -39,6 +40,8 @@ export function ListSkeleton() {
 export function StudioSkeleton() {
   return (
     <div className={styles.studio} data-studio="" aria-busy="true" aria-label="Loading the editor">
+      <ScreenLayout layout="studio" />
+      <ScreenLayout layout="ownHeader" />
       <div className={styles.studioBar}>
         <Bone width="4rem" />
         <Bone width="10rem" height="1.5rem" />
