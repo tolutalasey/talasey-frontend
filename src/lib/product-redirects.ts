@@ -19,17 +19,21 @@ function withQuery(path: string, from: URL, without?: string) {
 }
 
 // Old product addresses, answered with a real redirect before the page starts to stream: a
-// listing merged into another opens on its colour, and ?colour= on a range's own page goes to
+// listing merged into another opens on its colour, unless the old address has a product of its
+// own again or the combined listing isn't on the shop, and ?colour= on a range's own page goes to
 // that colour's page. The rest of the query string comes along.
 export function productRedirects(optionsOf: ProductOptions) {
   return async (url: URL): Promise<URL | null> => {
     const handle = url.pathname.match(PRODUCT_PAGE)?.[1];
     if (!handle) return null;
+    const options = await optionsOf(handle).catch(() => null);
     const merged = MERGED_PRODUCTS[handle];
-    if (merged) return withQuery(colourPath(merged.handle, merged.colour), url);
+    if (merged && !options) {
+      const combined = await optionsOf(merged.handle).catch(() => null);
+      return combined ? withQuery(colourPath(merged.handle, merged.colour), url) : null;
+    }
     const slug = url.searchParams.get('colour');
     if (!slug) return null;
-    const options = await optionsOf(handle).catch(() => null);
     const colour = options && colourFromSlug(options, slug);
     return colour ? withQuery(colourPath(handle, colour), url, 'colour') : null;
   };

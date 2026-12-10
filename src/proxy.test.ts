@@ -10,9 +10,11 @@ const handle = createProxy(
   ]),
   { 'X-Content-Type-Options': 'nosniff' },
   async (handle) =>
-    handle === 'anno-lite-porcelain-paving'
-      ? [{ title: 'Colour', values: ['Pearl', 'Grey', 'Buff'] }]
-      : null,
+    ({
+      'anno-lite-porcelain-paving': [{ title: 'Colour', values: ['Pearl', 'Grey', 'Buff'] }],
+      'rok-porcelain-cladding': [{ title: 'Colour', values: ['White', 'Grey'] }],
+      'graphite-sandstone-paving': [{ title: 'Size', values: ['600 x 600 mm'] }],
+    })[handle] ?? null,
 );
 
 const get = (path: string) => handle(new NextRequest(`http://localhost:3000${path}`));
@@ -57,5 +59,15 @@ describe('proxy', () => {
     expect(response.headers.get('location')).toBe(
       'http://localhost:3000/products/rok-porcelain-cladding/white/',
     );
+  });
+
+  it('opens an old colour listing that has its own product again', async () => {
+    const response = await get('/products/graphite-sandstone-paving/');
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('opens an old colour listing when the combined listing is not on the shop', async () => {
+    const response = await get('/products/harvest-sandstone-paving/');
+    expect(response.headers.get('location')).toBeNull();
   });
 });

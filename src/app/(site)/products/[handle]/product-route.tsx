@@ -73,15 +73,22 @@ const sizeInWords = (...texts: (string | null | undefined)[]) =>
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
+// An old per-colour listing with no product of its own opens the combined listing on its colour.
+async function redirectIfMerged(handle: string) {
+  const merged = MERGED_PRODUCTS[handle];
+  if (merged && (await getProduct(merged.handle))) {
+    permanentRedirect(colourPath(merged.handle, merged.colour));
+  }
+}
+
 // A colour page's address names the colour; on the product's own page ?colour= picks one.
 export async function productRouteMetadata(
   handle: string,
   query: Query,
   colourSlug?: string,
 ): Promise<Metadata> {
-  const merged = MERGED_PRODUCTS[handle];
-  if (merged) permanentRedirect(colourPath(merged.handle, merged.colour));
   const product = await getProduct(handle);
+  if (!product) await redirectIfMerged(handle);
   if (!product) notFound();
   const colour = colourSlug ? colourFromSlug(product.options, colourSlug) : null;
   if (colourSlug && !colour) notFound();
@@ -112,9 +119,8 @@ export async function ProductRoute({
   // The product as staff see it in the editor's preview, published or not.
   shown?: Product;
 }) {
-  const merged = MERGED_PRODUCTS[handle];
-  if (merged && !shown) permanentRedirect(colourPath(merged.handle, merged.colour));
   const found = shown ?? (await getProduct(handle));
+  if (!found) await redirectIfMerged(handle);
   if (!found) notFound();
   const colour = colourSlug ? colourFromSlug(found.options, colourSlug) : null;
   if (colourSlug && !colour) notFound();
