@@ -99,10 +99,14 @@ export function ProductReadiness({ form, photos, activity, logHref }: Props) {
     if (!(element instanceof HTMLFormElement)) return;
     const update = () => setItems(itemsOf(element, photos));
     const timer = window.setTimeout(update, 0);
+    // After a save the fields are drawn again from what was saved, so they are read again then.
+    const redrawn = new MutationObserver(update);
+    redrawn.observe(element, { childList: true, subtree: true });
     element.addEventListener('input', update);
     element.addEventListener('change', update);
     return () => {
       window.clearTimeout(timer);
+      redrawn.disconnect();
       element.removeEventListener('input', update);
       element.removeEventListener('change', update);
     };

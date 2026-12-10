@@ -74,6 +74,13 @@ const nameOf = (target: EventTarget) =>
     ? target.name
     : '';
 
+const formOf = (target: Element) =>
+  target instanceof HTMLInputElement ||
+  target instanceof HTMLSelectElement ||
+  target instanceof HTMLTextAreaElement
+    ? target.form
+    : null;
+
 const withProblem = (fields: FieldProblems, name: string, problem?: string): FieldProblems => {
   const rest = Object.fromEntries(Object.entries(fields).filter(([key]) => key !== name));
   return problem ? { ...rest, [name]: problem } : rest;
@@ -319,6 +326,12 @@ export function StaffForm({
       return;
     }
     show(NONE, false);
+    // Saved with Ctrl+S, the field being typed in is let go first, so its change is counted now
+    // and not when the saved fields replace it.
+    const typing = document.activeElement;
+    if (typing instanceof HTMLElement && (element.contains(typing) || formOf(typing) === element)) {
+      typing.blur();
+    }
     send(element, (event.nativeEvent as SubmitEvent).submitter);
   };
 
