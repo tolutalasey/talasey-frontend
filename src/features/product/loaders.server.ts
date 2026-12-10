@@ -54,7 +54,7 @@ export async function getProductContent(handle: string): Promise<ProductContent>
     alt: image.alt,
     width: image.width ?? 1200,
     height: image.height ?? 900,
-    shows: image.shows ?? null,
+    shows: image.shows ?? [],
     size: image.size ?? null,
     finish: image.finish ?? null,
     colour: image.colour ?? null,

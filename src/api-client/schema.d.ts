@@ -3361,11 +3361,11 @@ export interface operations {
                             alt: string;
                             width?: number | null;
                             height?: number | null;
-                            /** @description The option this photo shows, such as Colour: Kandla Grey; empty suits every option */
-                            shows?: {
+                            /** @description The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option */
+                            shows: {
                                 option: string;
                                 value: string;
-                            } | null;
+                            }[];
                             /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
                             size?: string | null;
                             /** @description The finish it shows; empty suits every finish */
@@ -3485,11 +3485,11 @@ export interface operations {
                             alt: string;
                             width?: number | null;
                             height?: number | null;
-                            /** @description The option this photo shows, such as Colour: Kandla Grey; empty suits every option */
-                            shows?: {
+                            /** @description The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option */
+                            shows: {
                                 option: string;
                                 value: string;
-                            } | null;
+                            }[];
                             /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
                             size?: string | null;
                             /** @description The finish it shows; empty suits every finish */
@@ -3826,11 +3826,11 @@ export interface operations {
                             alt: string;
                             width?: number | null;
                             height?: number | null;
-                            /** @description The option this photo shows, such as Colour: Kandla Grey; empty suits every option */
-                            shows?: {
+                            /** @description The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option */
+                            shows: {
                                 option: string;
                                 value: string;
-                            } | null;
+                            }[];
                             /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
                             size?: string | null;
                             /** @description The finish it shows; empty suits every finish */
@@ -3843,11 +3843,6 @@ export interface operations {
                             alt: string;
                             width?: number | null;
                             height?: number | null;
-                            /** @description The option this photo shows, such as Colour: Kandla Grey; empty suits every option */
-                            shows?: {
-                                option: string;
-                                value: string;
-                            } | null;
                             size: string;
                             finish: string;
                             /** @description The colour it shows; empty suits every colour */
@@ -3978,11 +3973,11 @@ export interface operations {
                             alt: string;
                             width?: number | null;
                             height?: number | null;
-                            /** @description The option this photo shows, such as Colour: Kandla Grey; empty suits every option */
-                            shows?: {
+                            /** @description The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option */
+                            shows: {
                                 option: string;
                                 value: string;
-                            } | null;
+                            }[];
                             /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
                             size?: string | null;
                             /** @description The finish it shows; empty suits every finish */
@@ -3995,11 +3990,6 @@ export interface operations {
                             alt: string;
                             width?: number | null;
                             height?: number | null;
-                            /** @description The option this photo shows, such as Colour: Kandla Grey; empty suits every option */
-                            shows?: {
-                                option: string;
-                                value: string;
-                            } | null;
                             size: string;
                             finish: string;
                             /** @description The colour it shows; empty suits every colour */
@@ -4128,11 +4118,11 @@ export interface operations {
                         alt: string;
                         width?: number | null;
                         height?: number | null;
-                        /** @description The option this photo shows, such as Colour: Kandla Grey; empty suits every option */
-                        shows?: {
+                        /** @description The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option */
+                        shows: {
                             option: string;
                             value: string;
-                        } | null;
+                        }[];
                         /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
                         size?: string | null;
                         /** @description The finish it shows; empty suits every finish */
@@ -4145,11 +4135,6 @@ export interface operations {
                         alt: string;
                         width?: number | null;
                         height?: number | null;
-                        /** @description The option this photo shows, such as Colour: Kandla Grey; empty suits every option */
-                        shows?: {
-                            option: string;
-                            value: string;
-                        } | null;
                         size: string;
                         finish: string;
                         /** @description The colour it shows; empty suits every colour */
@@ -4237,11 +4222,11 @@ export interface operations {
                             alt: string;
                             width?: number | null;
                             height?: number | null;
-                            /** @description The option this photo shows, such as Colour: Kandla Grey; empty suits every option */
-                            shows?: {
+                            /** @description The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option */
+                            shows: {
                                 option: string;
                                 value: string;
-                            } | null;
+                            }[];
                             /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
                             size?: string | null;
                             /** @description The finish it shows; empty suits every finish */
@@ -4254,11 +4239,6 @@ export interface operations {
                             alt: string;
                             width?: number | null;
                             height?: number | null;
-                            /** @description The option this photo shows, such as Colour: Kandla Grey; empty suits every option */
-                            shows?: {
-                                option: string;
-                                value: string;
-                            } | null;
                             size: string;
                             finish: string;
                             /** @description The colour it shows; empty suits every colour */
@@ -4373,11 +4353,11 @@ export interface operations {
                             alt: string;
                             width?: number | null;
                             height?: number | null;
-                            /** @description The option this photo shows, such as Colour: Kandla Grey; empty suits every option */
-                            shows?: {
+                            /** @description The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option */
+                            shows: {
                                 option: string;
                                 value: string;
-                            } | null;
+                            }[];
                             /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
                             size?: string | null;
                             /** @description The finish it shows; empty suits every finish */

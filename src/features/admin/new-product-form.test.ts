@@ -43,7 +43,7 @@ describe('newProductFromForm', () => {
       pageType: '2',
       sellOnline: false,
       variants: [{ id: 'v1', sku: 'ORTA-1', pricePence: 34999, weightKg: 45 }],
-      images: [{ url: '/media/a/orta.webp', alt: 'Orta Planter', shows: null }],
+      images: [{ url: '/media/a/orta.webp', alt: 'Orta Planter', shows: [] }],
     });
   });
 

@@ -25,13 +25,17 @@ export const photoShowsChoices = (options: { title: string; values: string[] }[]
     })),
   );
 
-export const photoShowsValue = (shows: { option: string; value: string } | null | undefined) =>
-  shows ? `${shows.option}${SHOWS_SEPARATOR}${shows.value}` : '';
+type PhotoShows = { option: string; value: string }[];
 
-const photoShowsFrom = (form: FormData, name: string) => {
-  const [option, value] = (text(form, name) ?? '').split(SHOWS_SEPARATOR);
-  return option && value ? { option, value } : null;
-};
+// The boxes ticked for what a photo shows, one per option value.
+export const photoShowsValues = (shows: PhotoShows | null | undefined) =>
+  (shows ?? []).map(({ option, value }) => `${option}${SHOWS_SEPARATOR}${value}`);
+
+const photoShowsFrom = (form: FormData, name: string): PhotoShows =>
+  form.getAll(name).flatMap((ticked) => {
+    const [option, value] = String(ticked).split(SHOWS_SEPARATOR);
+    return option && value ? [{ option, value }] : [];
+  });
 
 type SwatchedOption = { title: string; values: string[]; swatches?: Record<string, string> };
 
@@ -234,7 +238,7 @@ export function productFromForm(
       width: uploaded.width,
       height: uploaded.height,
       alt: photoAlt,
-      shows: null,
+      shows: [],
     });
   }
   images.push(...sentPhotos(form.get('newPhotos')).map(newPhoto));
@@ -339,7 +343,7 @@ export function newProductFromForm(
         ...sentPhotos(form.get('newPhotos')).map((photo) => ({
           ...photo,
           alt: title,
-          shows: null,
+          shows: [],
         })),
       ],
     },

@@ -1,15 +1,15 @@
-import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextField } from '@/ui/TextField/TextField';
 import { Appear, staffStyles as styles, TrashIcon } from '@/features/staff';
 import type { AdminProduct } from '../types';
 import { NewPhotos } from './NewPhotos';
 import { PhotoOrder } from './PhotoOrder';
+import { ShowsChecklist } from './ShowsChecklist';
 import gallery from './ProductPhotos.module.css';
 
 interface Props {
   images: AdminProduct['images'];
   showsChoices: { value: string; label: string }[];
-  showsValue: (shows: AdminProduct['images'][number]['shows']) => string;
+  showsValues: (shows: AdminProduct['images'][number]['shows']) => string[];
 }
 
 type Photo = AdminProduct['images'][number];
@@ -21,7 +21,7 @@ function PhotoCard({
   photo,
   index,
   showsChoices,
-  showsValue,
+  showsValues,
 }: Omit<Props, 'images'> & {
   photo: Photo;
   index: number;
@@ -46,12 +46,10 @@ function PhotoCard({
       <div className={gallery.fields}>
         <TextField label="What it shows" name={`image.${index}.alt`} defaultValue={photo.alt} />
         {showsChoices.length > 0 && (
-          <SelectField
-            label="Shows"
+          <ShowsChecklist
             name={`image.${index}.shows`}
-            options={showsChoices}
-            defaultValue={showsValue(photo.shows)}
-            emptyLabel="Every option"
+            choices={showsChoices}
+            defaultValues={showsValues(photo.shows)}
           />
         )}
       </div>
@@ -60,7 +58,7 @@ function PhotoCard({
 }
 
 // The product's photos, main one large, then the rest, in the order they are dragged into.
-export function ProductPhotos({ images, showsChoices, showsValue }: Props) {
+export function ProductPhotos({ images, showsChoices, showsValues }: Props) {
   return (
     <section className={`${styles.panel} ${gallery.panel}`} aria-labelledby="photos">
       <div className={gallery.head}>
@@ -86,7 +84,7 @@ export function ProductPhotos({ images, showsChoices, showsValue }: Props) {
               photo={photo}
               index={index}
               showsChoices={showsChoices}
-              showsValue={showsValue}
+              showsValues={showsValues}
             />
           ),
         }))}

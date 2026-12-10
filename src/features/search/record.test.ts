@@ -43,9 +43,9 @@ describe('toSearchRecord', () => {
           {
             url: '/media/b/grey-patio.jpg',
             alt: '',
-            shows: { option: 'Colour', value: 'Grey' },
+            shows: [{ option: 'Colour', value: 'Grey' }],
           },
-          { url: '/media/c/buff-patio.jpg', alt: '', shows: { option: 'Colour', value: 'Buff' } },
+          { url: '/media/c/buff-patio.jpg', alt: '', shows: [{ option: 'Colour', value: 'Buff' }] },
         ],
         variants: [
           variant({ options: { Colour: 'Grey' } }),

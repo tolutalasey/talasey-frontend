@@ -12,13 +12,20 @@ export interface PhotoChoice {
 
 const KEYS = ['size', 'finish', 'colour'] as const;
 
-// A photo of one option value shows once that value is chosen, or while nothing is chosen for that
-// option yet, such as a planter's colours before the shopper picks one.
-const showsChosen = (photo: ProductPhoto, chosen: PhotoChoice) => {
-  if (!photo.shows) return true;
-  const value = chosen.options?.[photo.shows.option];
-  return value === undefined || value === photo.shows.value;
-};
+const tags = (photo: ProductPhoto) => photo.shows ?? [];
+const taggedOptions = (photo: ProductPhoto) => [...new Set(tags(photo).map((each) => each.option))];
+
+// A photo tagged with option values shows once one of them is chosen, or while nothing is chosen
+// for that option yet, such as a planter's colours before the shopper picks one. Tagged with
+// White and Grey, it shows for either.
+const showsChosen = (photo: ProductPhoto, chosen: PhotoChoice) =>
+  taggedOptions(photo).every((option) => {
+    const value = chosen.options?.[option];
+    return (
+      value === undefined ||
+      tags(photo).some((each) => each.option === option && each.value === value)
+    );
+  });
 
 const matches = (photo: ProductPhoto, chosen: PhotoChoice) =>
   KEYS.every((key) => !photo[key] || photo[key] === chosen[key]) && showsChosen(photo, chosen);
@@ -26,7 +33,9 @@ const matches = (photo: ProductPhoto, chosen: PhotoChoice) =>
 // A photo of the option value chosen ranks above general photos; one of a value not chosen yet
 // ranks below them.
 const specificity = (photo: ProductPhoto, chosen: PhotoChoice) => {
-  const fromShows = !photo.shows ? 0 : chosen.options?.[photo.shows.option] ? 1 : -1;
+  const options = taggedOptions(photo);
+  const fromShows =
+    options.length === 0 ? 0 : options.some((option) => chosen.options?.[option]) ? 1 : -1;
   return KEYS.filter((key) => photo[key]).length + fromShows;
 };
 
@@ -51,10 +60,9 @@ export function photosFor(
 // else that colour's photo on the current site.
 export function colourPhoto(photos: ProductPhoto[], handle: string, colour: string): string | null {
   const wanted = colour.toLowerCase();
-  const shown = (photo: ProductPhoto) =>
-    photo.colour ?? (photo.shows?.option === 'Colour' ? photo.shows.value : null);
-  return (
-    photos.find((photo) => shown(photo)?.toLowerCase() === wanted)?.src ??
-    currentSiteColourPhoto(handle, colour)
-  );
+  const shows = (photo: ProductPhoto) =>
+    photo.colour
+      ? photo.colour.toLowerCase() === wanted
+      : tags(photo).some((each) => each.option === 'Colour' && each.value.toLowerCase() === wanted);
+  return photos.find(shows)?.src ?? currentSiteColourPhoto(handle, colour);
 }

@@ -19,7 +19,7 @@ const toImage = ([file, width, height]: Photo, alt: string, colour?: string): Pr
   alt,
   width: width || null,
   height: height || null,
-  shows: colour ? { option: COLOUR_OPTION, value: colour } : null,
+  shows: colour ? [{ option: COLOUR_OPTION, value: colour }] : [],
 });
 
 export function withCurrentSitePhotos(product: Product): Product {

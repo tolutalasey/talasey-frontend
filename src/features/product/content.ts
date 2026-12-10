@@ -9,8 +9,14 @@ const photo = z.object({
   size: z.string().nullish(),
   finish: z.string().nullish(),
   colour: z.string().nullish(),
-  // Set in /admin: the one option this photo shows, such as Colour: Kandla Grey.
-  shows: z.object({ option: z.string(), value: z.string() }).nullish(),
+  // Set in /admin: the options this photo shows, such as Colour: White and Colour: Grey. A single
+  // option, as saved before a photo could show several, counts as a list of one.
+  shows: z
+    .preprocess(
+      (value) => (value == null ? [] : Array.isArray(value) ? value : [value]),
+      z.array(z.object({ option: z.string(), value: z.string() })),
+    )
+    .optional(),
 });
 
 export const productContentSchema = z.object({

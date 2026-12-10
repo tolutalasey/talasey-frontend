@@ -119,9 +119,9 @@ describe('photos', () => {
   const withPhotos = {
     ...product,
     images: [
-      { url: '/media/a/one.webp', alt: 'One', width: 10, height: 10, shows: null },
-      { url: '/media/b/two.webp', alt: 'Two', width: 10, height: 10, shows: null },
-      { url: '/media/c/three.webp', alt: 'Three', width: 10, height: 10, shows: null },
+      { url: '/media/a/one.webp', alt: 'One', width: 10, height: 10, shows: [] },
+      { url: '/media/b/two.webp', alt: 'Two', width: 10, height: 10, shows: [] },
+      { url: '/media/c/three.webp', alt: 'Three', width: 10, height: 10, shows: [] },
     ],
   } as unknown as AdminProduct;
   const urlsOf = (extra: Record<string, string>) =>

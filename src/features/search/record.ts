@@ -60,8 +60,8 @@ function coloursOf(product: Product): ColourRecord[] {
     const swatch = product.options.find((option) => option.title === COLOUR_OPTION)?.swatches?.[
       name
     ];
-    const image = product.images?.find(
-      (photo) => photo.shows?.option === COLOUR_OPTION && photo.shows.value === name,
+    const image = product.images?.find((photo) =>
+      photo.shows?.some((each) => each.option === COLOUR_OPTION && each.value === name),
     );
     return {
       name,

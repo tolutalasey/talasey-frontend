@@ -19,7 +19,7 @@ import {
   type FormAction,
 } from '@/features/staff';
 import { deleteProduct, saveProduct } from '../actions';
-import { NEW_OPTION_ROWS, photoShowsChoices, photoShowsValue } from '../product-form';
+import { NEW_OPTION_ROWS, photoShowsChoices, photoShowsValues } from '../product-form';
 import {
   OFFLINE_ACTIONS,
   PAGE_TYPES,
@@ -107,7 +107,7 @@ export function ProductEditor({
         <ProductPhotos
           images={product.images}
           showsChoices={showsChoices}
-          showsValue={photoShowsValue}
+          showsValues={photoShowsValues}
         />
 
         <ColourSwatches options={product.options} />

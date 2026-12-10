@@ -1,8 +1,8 @@
 'use client';
 
 import { PhotosPicker } from '@/features/staff/client';
-import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextField } from '@/ui/TextField/TextField';
+import { ShowsChecklist } from './ShowsChecklist';
 
 interface Props {
   showsChoices: { value: string; label: string }[];
@@ -25,12 +25,7 @@ export function NewPhotos({ showsChoices }: Props) {
             description="Left empty, the product's name is used"
           />
           {showsChoices.length > 0 && (
-            <SelectField
-              label="Shows"
-              name={`newPhoto.${index}.shows`}
-              options={showsChoices}
-              emptyLabel="Every option"
-            />
+            <ShowsChecklist name={`newPhoto.${index}.shows`} choices={showsChoices} />
           )}
         </>
       )}
