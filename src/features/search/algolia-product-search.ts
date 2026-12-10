@@ -155,12 +155,14 @@ export class AlgoliaProductSearch implements ProductSearch {
       this.knownFacets =
         (await this.query({ query: '', hitsPerPage: 0, facets: facetAttributes })).facets ?? {};
     }
+    // A product is in scope by any of its categories or its own address, as in the local search.
+    const inScope = [
+      ...(scope?.categories ?? []).map((handle) => `categoryHandles:${handle}`),
+      ...(scope?.handles ?? []).map((handle) => `handle:${handle}`),
+    ];
     const scopeFilters = [
       ...(scope?.clearance ? [['clearance:true']] : []),
-      ...(scope?.categories?.length
-        ? [scope.categories.map((handle) => `categoryHandles:${handle}`)]
-        : []),
-      ...(scope?.handles?.length ? [scope.handles.map((handle) => `handle:${handle}`)] : []),
+      ...(inScope.length > 0 ? [inScope] : []),
     ];
     const titleOnly = !query && scope?.titleIncludes?.length && scopeFilters.length === 0;
     const response = await this.query({

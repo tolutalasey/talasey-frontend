@@ -12,6 +12,7 @@ import {
 } from '@/features/search';
 import { cacheTags } from '@/lib/cache-tags';
 import { publishedContent } from '@/lib/content';
+import { slugify } from '@/lib/slug';
 import { withCurrentSiteWords } from './old-range-pages';
 import {
   curatedPageSchema,
@@ -100,12 +101,47 @@ const menuOrder = (slug: string) => {
   return index === -1 ? fallbackRanges.length : index;
 };
 
+const unique = (values: string[]) => (values.length > 0 ? [...new Set(values)] : undefined);
+
+type CategoryIndex = Map<string, Set<string>>;
+
+// Each category's address, found by its address or its name, from the products on the shop.
+function categoryIndex(records: SearchRecord[]): CategoryIndex {
+  const index: CategoryIndex = new Map();
+  const add = (key: string, handle: string) =>
+    index.set(key, (index.get(key) ?? new Set()).add(handle));
+  for (const record of records) {
+    record.categories.forEach((handle, position) => {
+      add(slugify(handle), handle);
+      add(slugify(record.categoryNames[position] ?? handle), handle);
+    });
+  }
+  return index;
+}
+
+// Staff type category names in a range page, the code uses addresses: both work. A range page also
+// shows the category with its own name, so a product put in that category appears there.
+function withCategoryAddresses(range: Range, index: CategoryIndex): Range {
+  const found = (name: string) => [...(index.get(slugify(name)) ?? [])];
+  const typed = (range.scope.categories ?? []).flatMap((name) => {
+    const handles = found(name);
+    return handles.length > 0 ? handles : [name];
+  });
+  const own = range.kind === 'range' ? [range.slug, range.name].flatMap(found) : [];
+  return { ...range, scope: { ...range.scope, categories: unique([...typed, ...own]) } };
+}
+
 export async function getRanges(): Promise<Range[]> {
   'use cache: remote';
-  cacheTag(cacheTags.ranges);
+  cacheTag(cacheTags.ranges, cacheTags.products);
   cacheLife('days');
 
-  const ranges = (await publishedContent('range-page')).flatMap((entry) => {
+  const [entries, records] = await Promise.all([
+    publishedContent('range-page'),
+    getSearchRecords(),
+  ]);
+  const index = categoryIndex(records);
+  const ranges = entries.flatMap((entry) => {
     const parsed = storedRange.safeParse(entry);
     return parsed.success ? [parsed.data] : [];
   });
@@ -115,10 +151,9 @@ export async function getRanges(): Promise<Range[]> {
     ...fallbackRanges.filter((range) => !slugs.has(range.slug)),
   ]
     .map(withCurrentSiteWords)
+    .map((range) => withCategoryAddresses(range, index))
     .sort((a, b) => menuOrder(a.slug) - menuOrder(b.slug));
 }
-
-const unique = (values: string[]) => (values.length > 0 ? [...new Set(values)] : undefined);
 
 // The admin edits a range's words and photos; how its cards look and lead, and its sub-pages,
 // still come from the code unless the admin has set them. Its categories and name words add to
@@ -176,19 +211,32 @@ function withProducts(pages: CuratedPage[], facets: SearchResult['facets']): Cur
   );
 }
 
+// A range found by both categories and words in product names: the products with those words are
+// named one by one, so every search finds them alongside the categories.
+async function searchScopeOf(range: Range): Promise<SearchRequest['scope']> {
+  const { categories, titleIncludes } = range.scope;
+  if (!categories?.length || !titleIncludes?.length) return range.scope;
+  const words = titleIncludes.map((text) => text.toLowerCase());
+  const handles = (await getSearchRecords())
+    .filter((record) => words.some((text) => record.title.toLowerCase().includes(text)))
+    .map((record) => record.handle);
+  return { ...range.scope, handles };
+}
+
 export async function getRangeListing(
   range: Range,
   { filters, sort, page }: ListingParams,
   curated?: CuratedPage,
 ): Promise<RangeListing> {
+  const scope = await searchScopeOf(range);
   const [result, unfiltered] = await Promise.all([
     searchProducts({
-      scope: range.scope,
+      scope,
       filters: { ...filters, ...curated?.filters },
       sort: sort ?? 'relevance',
       page,
     }),
-    searchProducts({ scope: range.scope, pageSize: 1 }),
+    searchProducts({ scope, pageSize: 1 }),
   ]);
   return {
     result,
