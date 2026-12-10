@@ -106,7 +106,7 @@ export function withBuiltInWords<T extends Words>(
 ): T {
   const merged: Words = { ...base };
   for (const [key, value] of Object.entries(own ?? {})) {
-    if (filled(value)) merged[key] = value;
+    if (filled(value) || !filled(merged[key])) merged[key] = value;
   }
   if (base) merged.colours = mergeColours(coloursOf(own?.colours), coloursOf(base.colours));
   return merged as T;
