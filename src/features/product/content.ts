@@ -73,6 +73,45 @@ function entryFor(handle: string, entries: unknown[]): ProductExtras | undefined
     .find((parsed) => parsed.success && parsed.data.product === handle)?.data;
 }
 
+type Words = Record<string, unknown>;
+type ColourWords = ProductContent['colours'][number];
+
+const coloursOf = (value: unknown): ColourWords[] =>
+  Array.isArray(value)
+    ? value.filter((entry): entry is ColourWords => typeof entry?.colour === 'string')
+    : [];
+
+const sameColour = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+// Each colour keeps its own words; a colour left blank uses the built-in words for that colour.
+function mergeColours(own: ColourWords[], base: ColourWords[]): ColourWords[] {
+  const fromBase = base.map((builtIn) => {
+    const saved = own.find((entry) => sameColour(entry.colour, builtIn.colour));
+    return {
+      colour: builtIn.colour,
+      description: saved?.description || builtIn.description || null,
+      features: saved?.features?.length ? saved.features : (builtIn.features ?? []),
+    };
+  });
+  const added = own.filter(
+    (entry) => !base.some((builtIn) => sameColour(builtIn.colour, entry.colour)),
+  );
+  return [...fromBase, ...added];
+}
+
+// Saved words win, field by field, over the built-in words copied from the current site.
+export function withBuiltInWords<T extends Words>(
+  own: T | null | undefined,
+  base: Words | null,
+): T {
+  const merged: Words = { ...base };
+  for (const [key, value] of Object.entries(own ?? {})) {
+    if (filled(value)) merged[key] = value;
+  }
+  if (base) merged.colours = mergeColours(coloursOf(own?.colours), coloursOf(base.colours));
+  return merged as T;
+}
+
 // What is published in /content wins, field by field, over the built-in words copied from the
 // current site.
 export function extrasFor(
@@ -83,10 +122,7 @@ export function extrasFor(
   const own = entryFor(handle, published);
   const base = entryFor(handle, builtIn);
   if (!own && !base) return emptyProductContent;
-  const merged: Record<string, unknown> = { ...emptyProductContent, ...base };
-  for (const [key, value] of Object.entries(own ?? {})) {
-    if (filled(value)) merged[key] = value;
-  }
+  const merged = withBuiltInWords({ ...emptyProductContent, ...own }, base ?? null);
   const { product: _product, ...content } = merged;
   return content as Omit<ProductContent, 'photos'>;
 }

@@ -12,5 +12,6 @@ export {
 export { productDescription, productPath, productStructuredData } from './seo';
 export { getProductView, leadTimeText, type ProductView } from './view.server';
 export { withDownloads } from './downloads';
+export { withBuiltInWords } from './content';
 export { thicknessText } from './thickness';
 export { MERGED_PRODUCTS } from '@/lib/merged-products';

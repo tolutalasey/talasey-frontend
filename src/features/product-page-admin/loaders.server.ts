@@ -1,7 +1,7 @@
 import 'server-only';
 import type { AdminProduct } from '@/features/admin';
 import type { ContentTypeInfo, Data, Field } from '@/features/content-editor';
-import { builtInProductWords } from '@/features/product';
+import { builtInProductWords, withBuiltInWords } from '@/features/product';
 import { staffApi } from '@/features/staff';
 import type { LinkedVideo, PickableProduct, ProductPageExtras } from './types';
 
@@ -56,8 +56,8 @@ export async function getProductPageExtras(product: AdminProduct): Promise<Produ
     ]);
   const fields = ((types as ContentTypeInfo[]).find((type) => type.type === EXTRAS)?.fields ??
     []) as Field[];
-  const builtIn = saved ? null : builtInProductWords(product.handle, product.options);
-  const words: Data = saved?.draft ?? builtIn ?? {};
+  const builtIn = builtInProductWords(product.handle, product.options);
+  const words: Data = withBuiltInWords<Data>(saved?.draft, builtIn);
   return {
     fields,
     extrasId: saved?.id ?? null,

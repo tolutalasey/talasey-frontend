@@ -144,6 +144,7 @@ export function ProductPage({
                   content.description ||
                   product.description
                 }
+                subtitle={product.subtitle}
                 tags={tags}
               />
               <ProductActions
