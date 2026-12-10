@@ -9,7 +9,7 @@ import {
   ProductStudio,
   saveProductPage,
 } from '@/features/product-page-admin';
-import { NotAllowed, Notice, requireStaff, staffApi } from '@/features/staff';
+import { NotAllowed, Notice, startStaffCheck, staffApi } from '@/features/staff';
 
 export const metadata: Metadata = { title: 'Edit product' };
 
@@ -20,7 +20,7 @@ interface Props {
 
 export default async function EditProduct({ params, searchParams }: Props) {
   const [{ id }, { message, error }] = await Promise.all([params, searchParams]);
-  if (!(await requireStaff('admin', 'catalogue')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'catalogue');
   const api = await staffApi();
   const [
     { data: product },
@@ -33,6 +33,7 @@ export default async function EditProduct({ params, searchParams }: Props) {
     api.GET('/admin/colour-sets'),
     api.GET('/admin/audit', { params: { query: { subject: 'product', subjectId: id, limit: 3 } } }),
   ]);
+  if (!(await access).allowed) return <NotAllowed />;
   if (!product) notFound();
   const page = await getProductPageExtras(product);
   const description = typeof page.words.description === 'string' ? page.words.description : null;

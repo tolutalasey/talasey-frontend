@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ENQUIRY_STATUS, ENQUIRY_TITLE, EnquiryDetail } from '@/features/admin';
-import { Badge, NotAllowed, Notice, PageHeader, requireStaff, staffApi } from '@/features/staff';
+import { Badge, NotAllowed, Notice, PageHeader, startStaffCheck, staffApi } from '@/features/staff';
 
 export const metadata: Metadata = { title: 'Enquiry' };
 
@@ -12,10 +12,11 @@ interface Props {
 
 export default async function EnquiryPage({ params, searchParams }: Props) {
   const [{ id }, { message, error }] = await Promise.all([params, searchParams]);
-  if (!(await requireStaff('admin', 'enquiries')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'enquiries');
   const { data: enquiry } = await (
     await staffApi()
   ).GET('/admin/enquiries/{id}', { params: { path: { id } } });
+  if (!(await access).allowed) return <NotAllowed />;
   if (!enquiry) notFound();
   const status = ENQUIRY_STATUS[enquiry.status];
   return (

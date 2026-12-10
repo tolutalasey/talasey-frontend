@@ -1,9 +1,9 @@
 'use client';
 
-import { useContext, useEffect, useId, useRef, useState, type DragEvent } from 'react';
+import { useCallback, useContext, useEffect, useId, useRef, useState, type DragEvent } from 'react';
 import { FormValidationContext } from 'react-aria-components';
 import { reportProblem } from '@/lib/report-problem';
-import { sendFile, type SendTo } from '../forms/send-file';
+import { sendFile, type SendTo, type Sent } from '../forms/send-file';
 import { useBeforeSave } from '../forms/uploads-context';
 import { DocumentIcon, ImageIcon } from './icons';
 import styles from './FilePicker.module.css';
@@ -34,7 +34,7 @@ interface Props {
   hint?: string;
   required?: boolean;
   tile?: boolean;
-  // Sends the file straight to the API as the form saves, so files of any size get through.
+  // Sends the file straight to the API, so files of any size get through.
   sendTo?: SendTo;
 }
 
@@ -75,28 +75,47 @@ export function FilePicker({
   const [over, setOver] = useState(false);
   const accept = ACCEPTS[kind];
   const [progress, setProgress] = useState<number | null>(null);
-  const [sent, setSent] = useState<string | null>(null);
+  const sending = useRef<{ file: File; result: Promise<Sent> } | null>(null);
   const beforeSave = useBeforeSave();
+
+  // Photos and PDFs start on their way as soon as they are chosen, so saving only waits for
+  // whatever is still being sent. Files for the media library wait for the save, since sending
+  // one adds it to the library.
+  const send = useCallback(
+    (file: File) => {
+      if (!sendTo) return null;
+      const current = () => sending.current?.file === file;
+      const result = sendFile(file, sendTo, (fraction) => current() && setProgress(fraction)).then(
+        (sent) => {
+          if (current()) setProgress(null);
+          return sent;
+        },
+      );
+      sending.current = { file, result };
+      return result;
+    },
+    [sendTo],
+  );
 
   useEffect(() => {
     if (!sendTo || !beforeSave || !chosen) return;
     return beforeSave(async () => {
-      if (sent) return { field: name, value: sent };
-      setProgress(0);
-      const result = await sendFile(chosen.file, sendTo, setProgress);
+      const { file } = chosen;
+      const on = sending.current?.file === file ? sending.current.result : send(file);
+      if (!on) return null;
+      setProgress((now) => now ?? 0);
+      const result = await on;
       setProgress(null);
-      if (result.ok) {
-        setSent(result.value);
-        return { field: name, value: result.value };
-      }
+      if (result.ok) return { field: name, value: result.value };
+      sending.current = null;
       reportProblem({
         area: 'admin',
         message: `Sending a file failed: ${result.problem}`,
-        detail: `${chosen.file.name}, ${(chosen.file.size / 1024 / 1024).toFixed(1)} MB, ${chosen.file.type || 'unknown type'}`,
+        detail: `${file.name}, ${(file.size / 1024 / 1024).toFixed(1)} MB, ${file.type || 'unknown type'}`,
       });
       return { field: name, problem: result.problem };
     });
-  }, [beforeSave, chosen, name, sendTo, sent]);
+  }, [beforeSave, chosen, name, send, sendTo]);
   const formProblem = [useContext(FormValidationContext)[name] ?? []].flat()[0];
   const shownProblem = problem ?? formProblem;
 
@@ -110,7 +129,8 @@ export function FilePicker({
   }, []);
 
   const clear = () => {
-    setSent(null);
+    sending.current = null;
+    setProgress(null);
     if (input.current) input.current.value = '';
     setChosen(null);
   };
@@ -122,7 +142,8 @@ export function FilePicker({
   };
 
   const take = (file: File | undefined) => {
-    setSent(null);
+    sending.current = null;
+    setProgress(null);
     setProblem(null);
     if (!file) return setChosen(null);
     if (!fits(file, accept)) {
@@ -139,6 +160,7 @@ export function FilePicker({
       file,
       preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
     });
+    if (sendTo === 'photo' || sendTo === 'pdf') void send(file);
   };
 
   const drop = (event: DragEvent) => {

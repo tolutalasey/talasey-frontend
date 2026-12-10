@@ -1,5 +1,5 @@
 import 'server-only';
-import { revalidatePath } from 'next/cache';
+import { refresh, revalidatePath } from 'next/cache';
 import { unstable_rethrow } from 'next/navigation';
 import { failureOf, guarded, type Failure } from '@/lib/problems/guard.server';
 import { cameFrom } from '@/lib/problems/log.server';
@@ -7,9 +7,11 @@ import { failed } from '../feedback';
 import { sessionToken } from '../session.server';
 import type { FormResult } from './result';
 
-// The action worked: the pages it changed are drawn again from fresh data.
+// The action worked: the pages it changed are drawn again from fresh data, and the page it was
+// sent from comes back in the same reply, so the browser never has to ask for it again.
 export function saved(message: string, changed: string[] = [], go?: string): FormResult {
   for (const path of changed) revalidatePath(path);
+  if (changed.length === 0) refresh();
   return { ok: true, message, ...(go && { go }) };
 }
 

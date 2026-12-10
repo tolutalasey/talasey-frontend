@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ZoneEditor } from '@/features/admin';
-import { NotAllowed, Notice, PageHeader, requireStaff, staffApi } from '@/features/staff';
+import { NotAllowed, Notice, PageHeader, startStaffCheck, staffApi } from '@/features/staff';
 
 export const metadata: Metadata = { title: 'Delivery zone' };
 
@@ -12,12 +12,13 @@ interface Props {
 
 export default async function DeliveryZone({ params, searchParams }: Props) {
   const [{ zone: name }, { message, error }] = await Promise.all([params, searchParams]);
-  if (!(await requireStaff('admin', 'delivery')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'delivery');
   const api = await staffApi();
   const [{ data: zones = [] }, { data: days }] = await Promise.all([
     api.GET('/admin/delivery/zones'),
     api.GET('/admin/delivery/zones/{zone}/days', { params: { path: { zone: name } } }),
   ]);
+  if (!(await access).allowed) return <NotAllowed />;
   const zone = zones.find((candidate) => candidate.zone === name);
   if (!zone) notFound();
   return (

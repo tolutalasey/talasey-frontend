@@ -7,7 +7,7 @@ import {
   Notice,
   PageHeader,
   RocketIcon,
-  requireStaff,
+  startStaffCheck,
   staffApi,
 } from '@/features/staff';
 
@@ -19,9 +19,10 @@ interface Props {
 
 export default async function Releases({ searchParams }: Props) {
   const { message, error } = await searchParams;
-  if (!(await requireStaff('content', 'content.publish')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('content', 'content.publish');
   await connection();
   const { data: releases = [] } = await (await staffApi()).GET('/content/releases');
+  if (!(await access).allowed) return <NotAllowed />;
   return (
     <>
       <PageHeader

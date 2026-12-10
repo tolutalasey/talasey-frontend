@@ -3,7 +3,7 @@ import { EnquiryList } from '@/features/admin';
 import {
   NotAllowed,
   PageHeader,
-  requireStaff,
+  startStaffCheck,
   staffApi,
   staffStyles as styles,
 } from '@/features/staff';
@@ -11,8 +11,9 @@ import {
 export const metadata: Metadata = { title: 'Enquiries' };
 
 export default async function Enquiries() {
-  if (!(await requireStaff('admin', 'enquiries')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'enquiries');
   const { data: enquiries = [] } = await (await staffApi()).GET('/admin/enquiries');
+  if (!(await access).allowed) return <NotAllowed />;
   return (
     <>
       <PageHeader

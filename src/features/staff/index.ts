@@ -26,6 +26,7 @@ export * from './form';
 export { done, failed } from './feedback';
 export {
   requireStaff,
+  startStaffCheck,
   savedTwoFactorSetup,
   sessionToken,
   signInPath,

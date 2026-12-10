@@ -9,7 +9,7 @@ import {
   NotAllowed,
   Notice,
   PageHeader,
-  requireStaff,
+  startStaffCheck,
   staffApi,
   staffStyles as styles,
 } from '@/features/staff';
@@ -24,7 +24,7 @@ interface Props {
 
 export default async function AssistantAdmin({ searchParams }: Props) {
   const { message, error } = await searchParams;
-  if (!(await requireStaff('admin', 'enquiries')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'enquiries');
   const api = await staffApi();
   const query = { params: { query: { days: DAYS } } };
   const [status, usage, gaps, conversations] = await Promise.all([
@@ -33,6 +33,7 @@ export default async function AssistantAdmin({ searchParams }: Props) {
     api.GET('/admin/assistant/gaps', query),
     api.GET('/admin/assistant/conversations', query),
   ]);
+  if (!(await access).allowed) return <NotAllowed />;
   return (
     <>
       <PageHeader

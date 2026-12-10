@@ -5,7 +5,7 @@ import {
   NotAllowed,
   Notice,
   PageHeader,
-  requireStaff,
+  startStaffCheck,
   staffApi,
   staffStyles as styles,
 } from '@/features/staff';
@@ -18,12 +18,13 @@ interface Props {
 
 export default async function Log({ searchParams }: Props) {
   const { subject, subjectId, message, error } = await searchParams;
-  if (!(await requireStaff('admin', 'audit')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'audit');
   const { data: entries = [] } = await (
     await staffApi()
   ).GET('/admin/audit', {
     params: { query: { subject, subjectId, limit: 100 } },
   });
+  if (!(await access).allowed) return <NotAllowed />;
   const back = `/admin/log/${subject ? `?subject=${subject}&subjectId=${subjectId ?? ''}` : ''}`;
   return (
     <>

@@ -6,7 +6,7 @@ import {
   NotAllowed,
   OrdersIcon,
   PageHeader,
-  requireStaff,
+  startStaffCheck,
   SearchIcon,
   staffApi,
 } from '@/features/staff';
@@ -32,8 +32,9 @@ type View = keyof typeof VIEWS;
 const PAGE_SIZE = 30;
 
 export default async function Orders() {
-  if (!(await requireStaff('admin', 'orders')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'orders');
   const { data: orders = [] } = await (await staffApi()).GET('/admin/orders');
+  if (!(await access).allowed) return <NotAllowed />;
   return (
     <>
       <PageHeader

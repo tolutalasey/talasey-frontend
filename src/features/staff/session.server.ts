@@ -2,6 +2,7 @@ import 'server-only';
 import { ApiError, createApiClient, createStaffClient, type StaffMember } from '@/api-client';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { cache } from 'react';
 import { apiUrl } from '@/lib/commerce';
 import { env } from '@/lib/env';
 
@@ -75,6 +76,9 @@ export async function sessionToken(): Promise<string | undefined> {
 export const signInPath = (area: StaffArea, next?: string) =>
   `/${area}/sign-in/${next ? `?next=${encodeURIComponent(next)}` : ''}`;
 
+// Asked once per page, however many parts of the page need to know.
+const whoIs = cache((token: string) => createStaffClient({ baseUrl: apiUrl(), token }).me());
+
 // The signed-in member of staff, or a trip to the sign-in page. With a permission, a role
 // without it sees a plain "not for your role" page instead.
 export async function requireStaff(area: StaffArea, permission?: Permission) {
@@ -82,12 +86,20 @@ export async function requireStaff(area: StaffArea, permission?: Permission) {
   if (!token) redirect(signInPath(area));
   let me: StaffMember;
   try {
-    me = await createStaffClient({ baseUrl: apiUrl(), token }).me();
+    me = await whoIs(token);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect(signInPath(area));
     throw error;
   }
   return { me, token, allowed: !permission || me.permissions.includes(permission) };
+}
+
+// The same check, started while the page asks for its data rather than before. Await it before
+// showing anything; until then it is marked as handled so an early refusal isn't reported twice.
+export function startStaffCheck(area: StaffArea, permission?: Permission) {
+  const check = requireStaff(area, permission);
+  check.catch(() => undefined);
+  return check;
 }
 
 // A typed client for the staff routes, signed in as the current user.

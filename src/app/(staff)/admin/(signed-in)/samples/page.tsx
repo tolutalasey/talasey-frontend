@@ -5,7 +5,7 @@ import {
   NotAllowed,
   Notice,
   PageHeader,
-  requireStaff,
+  startStaffCheck,
   SampleIcon,
   staffApi,
 } from '@/features/staff';
@@ -18,13 +18,14 @@ interface Props {
 
 export default async function Samples({ searchParams }: Props) {
   const { message, error } = await searchParams;
-  if (!(await requireStaff('admin', 'orders')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'orders');
   const api = await staffApi();
   const [{ data: waiting = [] }, { data: sent = [] }, { data: offers = [] }] = await Promise.all([
     api.GET('/admin/samples/requests', { params: { query: { status: 'new' } } }),
     api.GET('/admin/samples/requests', { params: { query: { status: 'dispatched' } } }),
     api.GET('/admin/samples/offers'),
   ]);
+  if (!(await access).allowed) return <NotAllowed />;
   return (
     <>
       <PageHeader

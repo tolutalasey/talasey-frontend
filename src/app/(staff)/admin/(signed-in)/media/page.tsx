@@ -10,7 +10,7 @@ import {
   type LibraryPlace,
   type MediaKind,
 } from '@/features/media-library';
-import { NotAllowed, Notice, PageHeader, requireStaff, staffApi } from '@/features/staff';
+import { NotAllowed, Notice, PageHeader, startStaffCheck, staffApi } from '@/features/staff';
 
 export const metadata: Metadata = { title: 'Media library' };
 
@@ -28,7 +28,7 @@ interface Props {
 
 export default async function Media({ searchParams }: Props) {
   const params = await searchParams;
-  if (!(await requireStaff('admin', 'uploads')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'uploads');
   const kind: MediaKind | undefined =
     params.kind === 'photo' || params.kind === 'document' ? params.kind : undefined;
   const search = params.search?.trim() || undefined;
@@ -37,6 +37,7 @@ export default async function Media({ searchParams }: Props) {
     api.GET('/admin/media-folders'),
     api.GET('/admin/media/old-site'),
   ]);
+  if (!(await access).allowed) return <NotAllowed />;
   const folder = folders.find((each) => each.id === params.folder);
   const place: LibraryPlace = {
     folder: folder?.id,

@@ -5,7 +5,7 @@ import { ErrorLog, errorLogStyles as log } from '@/features/admin';
 import {
   NotAllowed,
   PageHeader,
-  requireStaff,
+  startStaffCheck,
   SearchAsYouType,
   SearchIcon,
   staffApi,
@@ -46,7 +46,7 @@ const hrefFor = (status: Status, area?: Area, search?: string) => {
 
 export default async function Errors({ searchParams }: Props) {
   const asked = await searchParams;
-  if (!(await requireStaff('admin', 'audit')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'audit');
   const status: Status = STATUSES.find((each) => each.value === asked.status)?.value ?? 'new';
   const area = AREAS.find((each) => each.value === asked.area)?.value as Area | undefined;
   const search = asked.search?.trim().slice(0, 100) || undefined;
@@ -55,6 +55,7 @@ export default async function Errors({ searchParams }: Props) {
   ).GET('/admin/errors', {
     params: { query: { status: status === 'all' ? undefined : status, area, search } },
   });
+  if (!(await access).allowed) return <NotAllowed />;
   return (
     <>
       <PageHeader

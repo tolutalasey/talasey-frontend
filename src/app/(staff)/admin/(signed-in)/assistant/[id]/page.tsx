@@ -4,7 +4,7 @@ import { AssistantTranscript } from '@/features/admin';
 import {
   NotAllowed,
   PageHeader,
-  requireStaff,
+  startStaffCheck,
   staffApi,
   staffStyles as styles,
 } from '@/features/staff';
@@ -17,10 +17,11 @@ interface Props {
 
 export default async function AssistantConversation({ params }: Props) {
   const { id } = await params;
-  if (!(await requireStaff('admin', 'enquiries')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'enquiries');
   const { data: exchanges } = await (
     await staffApi()
   ).GET('/admin/assistant/conversations/{id}', { params: { path: { id } } });
+  if (!(await access).allowed) return <NotAllowed />;
   if (!exchanges) notFound();
   return (
     <>

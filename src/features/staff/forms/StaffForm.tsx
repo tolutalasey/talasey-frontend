@@ -155,12 +155,9 @@ export function StaffForm({
     if (result.ok) {
       show(NONE, false);
       touched.current.clear();
-      // The fields are drawn again only once the saved page has arrived from the server, so
-      // they show what was saved and never the version from before.
-      startTransition(() => {
-        router.refresh();
-        if (redrawOnSave) setVersion((current) => current + 1);
-      });
+      // The saved page came back with the reply, so the fields are drawn again from it and show
+      // what was saved, never the version from before.
+      if (redrawOnSave) startTransition(() => setVersion((current) => current + 1));
       form.current?.closest('details')?.removeAttribute('open');
       setFormState(id, { dirty: false, justSaved: true, saves: Date.now() });
       window.setTimeout(() => setFormState(id, { justSaved: false }), 1500);

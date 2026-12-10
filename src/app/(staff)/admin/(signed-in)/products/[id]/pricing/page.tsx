@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BespokePricing, formFromConfig } from '@/features/admin';
-import { NotAllowed, PageHeader, requireStaff, staffApi } from '@/features/staff';
+import { NotAllowed, PageHeader, startStaffCheck, staffApi } from '@/features/staff';
 
 export const metadata: Metadata = { title: 'Made-to-measure pricing' };
 
@@ -11,10 +11,11 @@ interface Props {
 
 export default async function BespokePricingPage({ params }: Props) {
   const { id } = await params;
-  if (!(await requireStaff('admin', 'catalogue')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'catalogue');
   const { data: product } = await (
     await staffApi()
   ).GET('/admin/products/{id}', { params: { path: { id } } });
+  if (!(await access).allowed) return <NotAllowed />;
   if (!product) notFound();
   return (
     <>

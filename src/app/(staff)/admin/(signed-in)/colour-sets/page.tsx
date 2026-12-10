@@ -5,7 +5,7 @@ import {
   NotAllowed,
   Notice,
   PageHeader,
-  requireStaff,
+  startStaffCheck,
   staffApi,
   SwatchIcon,
 } from '@/features/staff';
@@ -18,8 +18,9 @@ interface Props {
 
 export default async function ColourSets({ searchParams }: Props) {
   const { message, error } = await searchParams;
-  if (!(await requireStaff('admin', 'catalogue')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'catalogue');
   const { data: sets = [] } = await (await staffApi()).GET('/admin/colour-sets');
+  if (!(await access).allowed) return <NotAllowed />;
   return (
     <>
       <PageHeader

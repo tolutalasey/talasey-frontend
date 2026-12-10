@@ -6,7 +6,7 @@ import {
   NotAllowed,
   Notice,
   PageHeader,
-  requireStaff,
+  startStaffCheck,
   staffApi,
 } from '@/features/staff';
 
@@ -18,8 +18,9 @@ interface Props {
 
 export default async function Delivery({ searchParams }: Props) {
   const { message, error } = await searchParams;
-  if (!(await requireStaff('admin', 'delivery')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'delivery');
   const { data: zones = [] } = await (await staffApi()).GET('/admin/delivery/zones');
+  if (!(await access).allowed) return <NotAllowed />;
   return (
     <>
       <PageHeader

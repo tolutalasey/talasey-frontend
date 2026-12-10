@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { SkuChecks } from '@/features/admin';
-import { NotAllowed, PageHeader, requireStaff, staffApi } from '@/features/staff';
+import { NotAllowed, PageHeader, startStaffCheck, staffApi } from '@/features/staff';
 
 export const metadata: Metadata = { title: 'SKU checks' };
 
 export default async function SkuChecksPage() {
-  if (!(await requireStaff('admin', 'catalogue')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'catalogue');
   const { data: problems = [] } = await (await staffApi()).GET('/admin/catalogue/sku-checks');
+  if (!(await access).allowed) return <NotAllowed />;
   return (
     <>
       <PageHeader

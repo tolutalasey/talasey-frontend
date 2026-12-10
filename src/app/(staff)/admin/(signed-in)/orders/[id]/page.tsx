@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { OrderDetail, OrderSummaryBadges } from '@/features/admin';
-import { NotAllowed, Notice, PageHeader, requireStaff, staffApi } from '@/features/staff';
+import { NotAllowed, Notice, PageHeader, startStaffCheck, staffApi } from '@/features/staff';
 
 export const metadata: Metadata = { title: 'Order' };
 
@@ -12,12 +12,13 @@ interface Props {
 
 export default async function OrderPage({ params, searchParams }: Props) {
   const [{ id }, { message, error }] = await Promise.all([params, searchParams]);
-  if (!(await requireStaff('admin', 'orders')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'orders');
   const { data: order } = await (
     await staffApi()
   ).GET('/admin/orders/{id}', {
     params: { path: { id } },
   });
+  if (!(await access).allowed) return <NotAllowed />;
   if (!order) notFound();
   return (
     <>

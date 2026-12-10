@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ColourSetEditor } from '@/features/admin';
-import { NotAllowed, Notice, PageHeader, requireStaff, staffApi } from '@/features/staff';
+import { NotAllowed, Notice, PageHeader, startStaffCheck, staffApi } from '@/features/staff';
 
 export const metadata: Metadata = { title: 'Edit colour set' };
 
@@ -12,12 +12,13 @@ interface Props {
 
 export default async function EditColourSet({ params, searchParams }: Props) {
   const [{ id }, { message, error }] = await Promise.all([params, searchParams]);
-  if (!(await requireStaff('admin', 'catalogue')).allowed) return <NotAllowed />;
+  const access = startStaffCheck('admin', 'catalogue');
   const { data: set } = await (
     await staffApi()
   ).GET('/admin/colour-sets/{id}', {
     params: { path: { id } },
   });
+  if (!(await access).allowed) return <NotAllowed />;
   if (!set) notFound();
   return (
     <>
