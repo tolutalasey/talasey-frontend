@@ -180,6 +180,9 @@ export const homeContentSchema = z.object({
       }),
     )
     .default([]),
+  // Left empty, the moving words under the photo are the range names, in menu order.
+  ribbonWords: z.array(z.string().trim().min(1)).default([]),
+  hideRibbon: hidden,
   hideTrust: hidden,
   trustPoints: orDefault(z.array(reason).max(4), DEFAULTS.trustPoints),
   hideProjects: hidden,
@@ -256,6 +259,8 @@ export const fallbackHomeContent: HomeContent = {
   ],
   heroScenes: [],
   ...DEFAULTS,
+  ribbonWords: [],
+  hideRibbon: false,
   hideTrust: false,
   hideProjects: false,
   hideWhy: false,

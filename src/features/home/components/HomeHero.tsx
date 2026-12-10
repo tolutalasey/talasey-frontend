@@ -13,6 +13,7 @@ interface Props {
 export function HomeHero({ content, rangeNames }: Props) {
   const [primary, secondary] = content.heroActions;
   const scenes = content.heroScenes.length > 0 ? content.heroScenes : heroScenes;
+  const words = content.ribbonWords.length > 0 ? content.ribbonWords : rangeNames;
   return (
     <section className={styles.hero} aria-labelledby="home-title" data-motion="">
       <div className={styles.frame}>
@@ -62,13 +63,15 @@ export function HomeHero({ content, rangeNames }: Props) {
           ))}
         </ul>
       </div>
-      <div className={styles.ribbon} aria-hidden="true">
-        <div className={styles.track}>
-          {[...rangeNames, ...rangeNames].map((name, index) => (
-            <span key={index}>{name}</span>
-          ))}
+      {!content.hideRibbon && words.length > 0 && (
+        <div className={styles.ribbon} aria-hidden="true">
+          <div className={styles.track}>
+            {[...words, ...words].map((word, index) => (
+              <span key={index}>{word}</span>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }
