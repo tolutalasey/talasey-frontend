@@ -48,6 +48,7 @@ export function toProduct(product: StoreProduct): Product {
       weightKg: variant.weightKg,
       piecesPerPack: variant.piecesPerPack,
       thicknessMm: variant.thicknessMm,
+      thicknessMaxMm: variant.thicknessMaxMm,
       packContents: variant.packContents,
       thumbnail: null,
     })),

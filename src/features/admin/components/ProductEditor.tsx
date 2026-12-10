@@ -5,6 +5,7 @@ import { TextAreaField } from '@/ui/TextAreaField/TextAreaField';
 import { TextField } from '@/ui/TextField/TextField';
 import NextLink from 'next/link';
 import { RulerIcon } from '@/ui/icons';
+import { thicknessText } from '@/features/product/thickness';
 import {
   ExternalIcon,
   HistoryIcon,
@@ -451,7 +452,12 @@ interface OptionRowProps {
 
 function OptionRow({ prefix, optionNames, variant }: OptionRowProps) {
   const name = variant?.title || 'the new option';
-  const cell = (field: string, label: string, value: string, inputMode?: 'decimal' | 'numeric') => (
+  const cell = (
+    field: string,
+    label: string,
+    value: string,
+    inputMode?: 'decimal' | 'numeric' | 'text',
+  ) => (
     <td>
       <input
         className={styles.cellInput}
@@ -512,9 +518,9 @@ function OptionRow({ prefix, optionNames, variant }: OptionRowProps) {
       )}
       {cell(
         'thickness',
-        `Thickness of ${name} in millimetres`,
-        variant?.thicknessMm?.toString() ?? '',
-        'decimal',
+        `Thickness of ${name} in millimetres, or a range like 8-12`,
+        thicknessText(variant, '-'),
+        'text',
       )}
       <td>
         {variant && (

@@ -14,6 +14,7 @@ export function testVariant(overrides: Partial<ProductVariant> = {}): ProductVar
     weightKg: null,
     piecesPerPack: null,
     thicknessMm: null,
+    thicknessMaxMm: null,
     packContents: [],
     thumbnail: null,
     ...overrides,

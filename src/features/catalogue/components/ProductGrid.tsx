@@ -18,8 +18,6 @@ interface ProductGridProps {
   // On a range page: each card has View product, Order sample and Share buttons.
   // With split, each colour is its own card, as on a product's colours page.
   byColour?: { offers: SampleOffer[]; split?: boolean };
-  // A short row, such as "You may also need": the cards share the full width.
-  fill?: boolean;
   // How photos sit in the cards: packshots look best whole.
   fit?: 'cover' | 'contain';
   // One more card after the products, such as a made-to-order piece.
@@ -44,7 +42,6 @@ export function ProductGrid({
   eager = 0,
   insert,
   byColour,
-  fill = false,
   fit = 'cover',
   last,
 }: ProductGridProps) {
@@ -78,7 +75,7 @@ export function ProductGrid({
     );
   }
   return (
-    <ul className={`${styles.grid} ${fill ? styles.fill : ''}`} aria-label={label}>
+    <ul className={styles.grid} aria-label={label}>
       {cards}
       {last && <li>{last}</li>}
     </ul>

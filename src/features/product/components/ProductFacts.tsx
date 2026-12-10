@@ -3,6 +3,7 @@ import { formatPrice } from '@/lib/format';
 import type { ProductContent } from '../content';
 import { FactsTabs, type FactsTab } from './FactsTabs';
 import styles from './ProductPage.module.css';
+import { thicknessText } from '../thickness';
 
 interface ProductFactsProps {
   product: Product;
@@ -47,7 +48,7 @@ function specsOf({ variant, brand, content }: Omit<ProductFactsProps, 'product' 
     ...Object.entries(variant?.options ?? {}),
     ...(variant?.coverageM2 ? [['Coverage per pack', `${variant.coverageM2} m²`]] : []),
     ...(variant?.piecesPerPack ? [['Pieces per pack', String(variant.piecesPerPack)]] : []),
-    ...(variant?.thicknessMm ? [['Thickness', `${variant.thicknessMm} mm`]] : []),
+    ...(variant?.thicknessMm ? [['Thickness', `${thicknessText(variant)} mm`]] : []),
     ...(variant?.weightKg ? [['Weight', `${variant.weightKg} kg`]] : []),
     ...(content.suits.length > 0 ? [['Suits', content.suits.join(', ')]] : []),
     ...(content.warranty ? [['Guarantee', content.warranty]] : []),
@@ -131,7 +132,7 @@ function sectionsOf({ product, variant, brand, content, colour }: ProductFactsPr
             {packs.map((option) => (
               <tr key={option.id}>
                 <th scope="row">{sizeOf(option)}</th>
-                {hasThickness && <td>{option.thicknessMm ?? '—'}</td>}
+                {hasThickness && <td>{thicknessText(option) || '—'}</td>}
                 {hasPieces && <td>{option.piecesPerPack ?? '—'}</td>}
                 {hasCoverage && <td>{option.coverageM2 ?? '—'}</td>}
                 {hasWeight && <td>{option.weightKg ?? '—'}</td>}

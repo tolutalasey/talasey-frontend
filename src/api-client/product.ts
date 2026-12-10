@@ -24,6 +24,8 @@ export interface ProductVariant {
   weightKg: number | null;
   piecesPerPack: number | null;
   thicknessMm: number | null;
+  // Set when the thickness varies, such as 8–12 mm: thicknessMm is then the thinnest.
+  thicknessMaxMm: number | null;
   // For a project pack: what comes in it, one item each.
   packContents: string[];
   thumbnail: string | null;

@@ -85,6 +85,21 @@ describe('pack details', () => {
     expect(buff).toMatchObject({ piecesPerPack: null, thicknessMm: null, packContents: null });
   });
 
+  it('reads a thickness that varies, like 8-12', () => {
+    const [grey, buff] = variantsOf({
+      'variant.0.thickness': '8-12',
+      'variant.1.thickness': '8 to 12',
+    });
+    expect(grey).toMatchObject({ thicknessMm: 8, thicknessMaxMm: 12 });
+    expect(buff).toMatchObject({ thicknessMm: 8, thicknessMaxMm: 12 });
+    const { problems } = productFromForm(
+      product,
+      formWith({ 'variant.0.thickness': '12-8' }),
+      null,
+    );
+    expect(problems.some((problem) => problem.includes('8-12 if it varies'))).toBe(true);
+  });
+
   it('says what to fix when a number is not a number', () => {
     const { problems } = productFromForm(
       product,
@@ -94,7 +109,7 @@ describe('pack details', () => {
     expect(problems).toEqual(
       expect.arrayContaining([
         'Enter the pieces per pack of Grey as a whole number',
-        'Enter the thickness of Grey in millimetres, like 20',
+        'Enter the thickness of Grey in millimetres, like 20, or 8-12 if it varies',
       ]),
     );
   });

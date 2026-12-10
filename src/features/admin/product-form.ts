@@ -1,4 +1,4 @@
-import { decimal, pence, text, whole } from '@/features/staff';
+import { decimal, pence, range, text, whole } from '@/features/staff';
 import type { AdminProduct, ProductInput } from './types';
 
 type ProductPageType = ProductInput['pageType'];
@@ -141,7 +141,7 @@ export function productFromForm(
     const weight = decimal(form, field('weight'));
     const coverage = decimal(form, field('coverage'));
     const pieces = whole(form, field('piecesPerPack'));
-    const thickness = decimal(form, field('thickness'));
+    const thickness = range(form, field('thickness'));
     const title =
       text(form, field('title')) ?? (Object.values(options).join(' / ') || fallbackTitle);
     if (Number.isNaN(price)) problems.push(`Enter the price of ${title} in pounds, like 89.99`);
@@ -156,8 +156,13 @@ export function productFromForm(
     }
     if (Number.isNaN(pieces))
       problems.push(`Enter the pieces per pack of ${title} as a whole number`);
-    if (Number.isNaN(thickness))
-      problems.push(`Enter the thickness of ${title} in millimetres, like 20`);
+    const thicknessOk =
+      !thickness || (!Number.isNaN(thickness.min) && (thickness.max ?? Infinity) > thickness.min);
+    if (!thicknessOk) {
+      problems.push(
+        `Enter the thickness of ${title} in millimetres, like 20, or 8-12 if it varies`,
+      );
+    }
     return {
       title,
       options,
@@ -168,7 +173,8 @@ export function productFromForm(
       weightKg: weight,
       coverageM2: coverage,
       piecesPerPack: pieces === 0 || Number.isNaN(pieces) ? null : pieces,
-      thicknessMm: Number.isNaN(thickness) ? null : thickness,
+      thicknessMm: thicknessOk ? (thickness?.min ?? null) : null,
+      thicknessMaxMm: thicknessOk ? (thickness?.max ?? null) : null,
     };
   };
 

@@ -41,6 +41,7 @@ function variant(stock: Partial<ProductVariant['stock']> = {}): ProductVariant {
     weightKg: null,
     piecesPerPack: null,
     thicknessMm: null,
+    thicknessMaxMm: null,
     packContents: [],
     thumbnail: null,
   };

@@ -17,6 +17,17 @@ export function decimal(form: FormData, name: string): number | null {
   return Number(value.replace(/,/g, ''));
 }
 
+// A size that may vary, like "20" or "8-12" (also "8–12" or "8 to 12"): the smallest and largest.
+export function range(form: FormData, name: string): { min: number; max: number | null } | null {
+  const value = text(form, name);
+  if (value === null) return null;
+  const [min = Number.NaN, max, ...rest] = value.split(/\s*(?:-|–|to)\s*/).map(Number);
+  if (rest.length > 0 || (max !== undefined && !Number.isFinite(max))) {
+    return { min: Number.NaN, max: null };
+  }
+  return { min, max: max ?? null };
+}
+
 // "£1,022.43" or "1022.43" in a price field becomes 102243 pence.
 export function pence(form: FormData, name: string): number | null {
   const value = text(form, name);

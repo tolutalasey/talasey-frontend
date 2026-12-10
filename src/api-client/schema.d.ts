@@ -3446,6 +3446,7 @@ export interface operations {
                             weightKg: number | null;
                             piecesPerPack: number | null;
                             thicknessMm: number | null;
+                            thicknessMaxMm: number | null;
                             /** @description For a project pack: what comes in it */
                             packContents: string[];
                         }[];
@@ -3569,6 +3570,7 @@ export interface operations {
                             weightKg: number | null;
                             piecesPerPack: number | null;
                             thicknessMm: number | null;
+                            thicknessMaxMm: number | null;
                             /** @description For a project pack: what comes in it */
                             packContents: string[];
                         }[];
@@ -3809,6 +3811,8 @@ export interface operations {
                             /** @default null */
                             thicknessMm: number | null;
                             /** @default null */
+                            thicknessMaxMm: number | null;
+                            /** @default null */
                             packContents: string | null;
                             /** @default 0 */
                             stockQuantity: number;
@@ -3959,6 +3963,8 @@ export interface operations {
                             /** @default null */
                             thicknessMm: number | null;
                             /** @default null */
+                            thicknessMaxMm: number | null;
+                            /** @default null */
                             packContents: string | null;
                             /** @default 0 */
                             stockQuantity: number;
@@ -4107,6 +4113,8 @@ export interface operations {
                         /** @default null */
                         thicknessMm?: number | null;
                         /** @default null */
+                        thicknessMaxMm?: number | null;
+                        /** @default null */
                         packContents?: string | null;
                         /** @default 0 */
                         stockQuantity?: number;
@@ -4213,6 +4221,8 @@ export interface operations {
                             piecesPerPack: number | null;
                             /** @default null */
                             thicknessMm: number | null;
+                            /** @default null */
+                            thicknessMaxMm: number | null;
                             /** @default null */
                             packContents: string | null;
                             /** @default 0 */
@@ -4446,6 +4456,7 @@ export interface operations {
                             weightKg: number | null;
                             piecesPerPack: number | null;
                             thicknessMm: number | null;
+                            thicknessMaxMm: number | null;
                             /** @description For a project pack: what comes in it */
                             packContents: string[];
                         }[];
