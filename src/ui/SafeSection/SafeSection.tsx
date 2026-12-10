@@ -11,6 +11,8 @@ interface Props {
   onError: (error: Error, label: string) => void;
   // Parts that are only extras, such as related products, just disappear when they fail.
   hideWhenFailed?: boolean;
+  // A plainer version shown in its place when it fails, such as a menu heading as a plain link.
+  fallback?: ReactNode;
 }
 
 interface BoundaryProps extends Props {
@@ -33,6 +35,7 @@ class Boundary extends Component<BoundaryProps, { failed: boolean }> {
 
   override render() {
     if (!this.state.failed) return this.props.children;
+    if (this.props.fallback !== undefined) return this.props.fallback;
     if (this.props.hideWhenFailed) return null;
     return (
       <div className={styles.failed} role="status">

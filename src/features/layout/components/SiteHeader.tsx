@@ -3,6 +3,7 @@ import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 import { rangePhoto } from '@/features/catalogue';
 import { SearchLauncher } from '@/features/search';
+import { Section } from '@/lib/problems/Section';
 import { AccountIcon, ChevronIcon } from '@/ui/icons';
 import { getNavigation, getSiteSettings } from '../loaders.server';
 import type { MenuItem, MenuSection } from '../navigation';
@@ -38,17 +39,19 @@ function Menu({ item }: { item: MenuItem }) {
       <summary>
         {item.label} <ChevronIcon className={styles.chevron} width={12} height={12} />
       </summary>
-      <MenuPanel
-        title={item.label}
-        verb="Explore"
-        links={links}
-        feature={{
-          image: first?.image ?? '/images/brand/samples-mixed.jpg',
-          heading: first?.label ?? item.label,
-          href: first?.href ?? '/',
-          action: `Explore ${(first?.label ?? item.label).toLowerCase()}`,
-        }}
-      />
+      <Section area="shop" label={`${item.label} menu`} hideWhenFailed>
+        <MenuPanel
+          title={item.label}
+          verb="Explore"
+          links={links}
+          feature={{
+            image: first?.image ?? '/images/brand/samples-mixed.jpg',
+            heading: first?.label ?? item.label,
+            href: first?.href ?? '/',
+            action: `Explore ${(first?.label ?? item.label).toLowerCase()}`,
+          }}
+        />
+      </Section>
     </details>
   );
 }
@@ -79,7 +82,9 @@ export async function SiteHeader({ bag }: { bag: ReactNode }) {
       </div>
       <div className={styles.bar}>
         <div className={styles.search}>
-          <SearchLauncher />
+          <Section area="shop" label="Header search" hideWhenFailed>
+            <SearchLauncher />
+          </Section>
         </div>
         <NextLink href="/" className={styles.logo}>
           <Image
@@ -103,7 +108,9 @@ export async function SiteHeader({ bag }: { bag: ReactNode }) {
         </div>
       </div>
       <nav id="main-nav" aria-label="Main" className={styles.nav}>
-        <MenuBehaviour navId="main-nav" />
+        <Section area="shop" label="Menu behaviour" hideWhenFailed>
+          <MenuBehaviour navId="main-nav" />
+        </Section>
         <NextLink href="/samples/" className={`${styles.navLink} ${styles.samplesLink}`}>
           Free samples
         </NextLink>

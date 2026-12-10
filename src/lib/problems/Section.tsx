@@ -9,14 +9,16 @@ interface Props {
   label: string;
   children: ReactNode;
   hideWhenFailed?: boolean;
+  fallback?: ReactNode;
 }
 
 // A part of a page that fails on its own: the rest keeps working and the problem is logged.
-export function Section({ area, label, children, hideWhenFailed }: Props) {
+export function Section({ area, label, children, hideWhenFailed, fallback }: Props) {
   return (
     <SafeSection
       label={label}
       hideWhenFailed={hideWhenFailed}
+      fallback={fallback}
       onError={(error) =>
         reportProblem({
           area,

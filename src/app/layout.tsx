@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { Suspense, type ReactNode } from 'react';
 import { site } from '@/lib/site';
+import { Section } from '@/lib/problems/Section';
 import { NavigationMemory } from '@/ui/PageRecovery/PageRecovery';
 
 // Self-hosted from src/tokens, Latin subset: Gilda Display for headings until the brand's
@@ -43,7 +44,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body>
         <Suspense fallback={null}>
-          <NavigationMemory />
+          <Section area="shop" label="Navigation memory" hideWhenFailed>
+            <NavigationMemory />
+          </Section>
         </Suspense>
         {children}
       </body>
