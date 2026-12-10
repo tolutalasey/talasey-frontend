@@ -21,6 +21,7 @@ export function ProductForm({ id, action, className, children }: Props) {
       className={className}
       summary={false}
       quiet
+      keepsDraft
     >
       {children}
     </StaffForm>

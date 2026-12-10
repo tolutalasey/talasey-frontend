@@ -235,7 +235,7 @@ export function ContentEditor({ document, type, releases, preview, products }: P
 
   if (preview) {
     return (
-      <StaffForm id={formId} action={saveContent} wide redrawOnSave={false}>
+      <StaffForm id={formId} action={saveContent} wide redrawOnSave={false} keepsDraft>
         <PickProvider>
           {hidden}
           <EditorStudio

@@ -20,7 +20,18 @@ import type { FormAction, FormResult } from './result';
 import { toast } from './toasts';
 import { WORDING } from '@/lib/problems/wording';
 import { reportProblem } from '@/lib/report-problem';
-import { isOutdated, keepDraft, restoreDraft } from './draft';
+import {
+  draftOf,
+  dropDraft,
+  findDraft,
+  isOutdated,
+  keepDraft,
+  putBackAfterReload,
+  putsBackNow,
+  restoreDraft,
+  type Draft,
+} from './draft';
+import { DraftNotice } from './DraftNotice';
 import { BeforeSaveContext, type BeforeSave } from './uploads-context';
 import styles from './StaffForm.module.css';
 
@@ -40,6 +51,9 @@ interface Props {
   // Off where the page redraws its own fields from the saved version, as the content studio
   // does, so the open section, tab and preview stay as they were.
   redrawOnSave?: boolean;
+  // Keeps unsaved changes in this browser as they are made, for editors where losing them to a
+  // reload would cost real work.
+  keepsDraft?: boolean;
 }
 
 interface Shown {
@@ -104,21 +118,56 @@ export function StaffForm({
   quiet = false,
   wide = false,
   redrawOnSave = true,
+  keepsDraft = false,
 }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const summary = useRef<HTMLDivElement>(null);
   const { dirty } = useFormState(id);
+  const [offered, setOffered] = useState<Draft | null>(null);
 
+  const putBack = useCallback(async (draft: Draft) => {
+    setOffered(null);
+    if (form.current) await restoreDraft(form.current, draft);
+  }, []);
+
+  // A draft from before a reload is offered back; after an update to the admin it goes straight
+  // back, since the page reloaded itself.
   useEffect(() => {
-    const element = form.current;
-    if (!element) return;
-    const timer = window.setTimeout(() => {
-      if (restoreDraft(id, element)) {
-        toast.success('What you typed is back', 'Check it, then save again.');
+    let current = true;
+    void findDraft(id).then((draft) => {
+      if (!current || !draft) return;
+      if (putsBackNow(id)) {
+        void putBack(draft).then(() =>
+          toast.success('What you typed is back', 'Check it, then save again.'),
+        );
+      } else if (keepsDraft) {
+        setOffered(draft);
       }
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [id]);
+    });
+    return () => void (current = false);
+  }, [id, keepsDraft, putBack]);
+
+  const discard = () => {
+    setOffered(null);
+    void dropDraft(id);
+  };
+
+  // Kept a moment after each change while there are unsaved changes; dropped once there are none.
+  const wasDirty = useRef(false);
+  const reloading = useRef(false);
+  useEffect(() => {
+    if (!keepsDraft) return;
+    const element = form.current;
+    if (dirty && element) {
+      wasDirty.current = true;
+      const timer = window.setTimeout(() => void keepDraft(id, draftOf(element)), 800);
+      return () => window.clearTimeout(timer);
+    }
+    if (wasDirty.current && !reloading.current) {
+      wasDirty.current = false;
+      void dropDraft(id);
+    }
+  });
 
   // Leaving or reloading with unsaved changes asks first, so typed work is never lost by accident.
   useEffect(() => {
@@ -215,7 +264,9 @@ export function StaffForm({
         finish(await action(null, data));
       } catch (error) {
         if (isOutdated(error)) {
-          keepDraft(id, element);
+          await keepDraft(id, draftOf(element));
+          putBackAfterReload(id);
+          reloading.current = true;
           setFormState(id, { dirty: false });
           toast.success(WORDING.updated.title, 'Reloading. What you typed will be put back.');
           window.setTimeout(() => window.location.reload(), 1200);
@@ -377,6 +428,13 @@ export function StaffForm({
                 ))}
               </ul>
             </div>
+          )}
+          {offered && (
+            <DraftNotice
+              savedAt={offered.savedAt}
+              onPutBack={() => putBack(offered)}
+              onDiscard={discard}
+            />
           )}
           <Fragment key={version}>{children}</Fragment>
         </form>
