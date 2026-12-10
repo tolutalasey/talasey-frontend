@@ -1,4 +1,4 @@
-export { loadOldProductWords, saveProductPage } from './actions';
+export { duplicateProduct, loadOldProductWords, saveProductPage } from './actions';
 export { OldWordsPanel } from './components/OldWordsPanel';
 export { getProductPageExtras } from './loaders.server';
 export { ProductPageSections, ProductSellingFields } from './components/ProductPageSections';

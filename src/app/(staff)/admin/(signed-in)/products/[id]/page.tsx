@@ -47,7 +47,7 @@ export default async function EditProduct({ params, searchParams }: Props) {
       activity={activityLines(changes)}
       sellingFields={<ProductSellingFields page={page} />}
       pageSections={<ProductPageSections page={page} />}
-      asideSections={<ProductPageAside page={page} form="product-form" />}
+      asideSections={<ProductPageAside productId={product.id} page={page} form="product-form" />}
     />
   );
 }

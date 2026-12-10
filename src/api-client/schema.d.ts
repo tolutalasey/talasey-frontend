@@ -532,6 +532,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/products/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProductAdminController_duplicate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/products/{id}/as-shown": {
         parameters: {
             query?: never;
@@ -4316,6 +4332,160 @@ export interface operations {
             };
             /** @description No such product */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductAdminController_duplicate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        handle: string;
+                        title: string;
+                        subtitle: string | null;
+                        description: string | null;
+                        brand: string | null;
+                        published: boolean;
+                        /** @enum {string|null} */
+                        pageType: "2" | "3" | "4" | "1A" | "1B" | null;
+                        /** @enum {string} */
+                        stockMode: "stocked" | "made_to_order" | "stocked_then_made_to_order";
+                        leadTimeMinDays: number | null;
+                        leadTimeMaxDays: number | null;
+                        /** Format: uuid */
+                        categoryId: string | null;
+                        options: {
+                            title: string;
+                            values: string[];
+                            /** @description A small picture for each value, such as a colour, by value */
+                            swatches?: {
+                                [key: string]: string;
+                            };
+                        }[];
+                        /** Format: uuid */
+                        colourSetId: string | null;
+                        colourOption: string | null;
+                        colourOptionValue: string | null;
+                        colourRequired: boolean;
+                        colourLabel: string | null;
+                        /** @default true */
+                        sellOnline: boolean;
+                        /** @default 0 */
+                        position: number;
+                        /**
+                         * @default stockist
+                         * @enum {string}
+                         */
+                        offlineAction: "stockist" | "installer" | "showroom";
+                        bespoke: unknown;
+                        variants: {
+                            /** Format: uuid */
+                            id: string;
+                            sku: string | null;
+                            title: string;
+                            /** @default {} */
+                            options: {
+                                [key: string]: string;
+                            };
+                            pricePence: number | null;
+                            /** @default null */
+                            wasPricePence: number | null;
+                            weightKg: number | null;
+                            coverageM2: number | null;
+                            /** @default null */
+                            piecesPerPack: number | null;
+                            /** @default null */
+                            thicknessMm: number | null;
+                            /** @default null */
+                            thicknessMaxMm: number | null;
+                            /** @default null */
+                            packContents: string | null;
+                            /** @default 0 */
+                            stockQuantity: number;
+                            /** @default null */
+                            barcode: string | null;
+                        }[];
+                        images: {
+                            url: string;
+                            alt: string;
+                            width?: number | null;
+                            height?: number | null;
+                            /** @description The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option */
+                            shows: {
+                                option: string;
+                                value: string;
+                            }[];
+                            /** @description The size it shows, such as 1800 × 300 mm; empty suits every size */
+                            size?: string | null;
+                            /** @description The finish it shows; empty suits every finish */
+                            finish?: string | null;
+                            /** @description The colour it shows; empty suits every colour */
+                            colour?: string | null;
+                        }[];
+                        colourImages: {
+                            url: string;
+                            alt: string;
+                            width?: number | null;
+                            height?: number | null;
+                            size: string;
+                            finish: string;
+                            /** @description The colour it shows; empty suits every colour */
+                            colour?: string | null;
+                            /** Format: uuid */
+                            colourId: string;
+                        }[];
+                        /** Format: uuid */
+                        id: string;
+                        attributes: {
+                            [key: string]: string;
+                        };
+                        pimSku: string | null;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        /** @description SKU checks for this product */
+                        problems: string[];
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such product */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Something needs fixing before it can be saved */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

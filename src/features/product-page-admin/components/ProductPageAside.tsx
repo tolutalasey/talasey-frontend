@@ -1,15 +1,38 @@
 import NextLink from 'next/link';
-import { staffStyles as styles } from '@/features/staff';
+import { SaveButton, StaffForm, staffStyles as styles } from '@/features/staff';
+import { duplicateProduct } from '../actions';
 import type { ProductPageExtras } from '../types';
 
 interface Props {
+  productId: string;
   page: ProductPageExtras;
   form: string;
 }
 
-export function ProductPageAside({ page, form }: Props) {
+const DUPLICATE_FORM = 'duplicate-product';
+
+export function ProductPageAside({ productId, page, form }: Props) {
   return (
     <>
+      <section className={styles.panel} data-tab="details">
+        <StaffForm id={DUPLICATE_FORM} action={duplicateProduct} redrawOnSave={false}>
+          <h2 className={styles.asideTitle}>Duplicate</h2>
+          <input type="hidden" name="id" value={productId} />
+          <div className={styles.stack}>
+            <p className={`${styles.muted} ${styles.small}`}>
+              Makes a hidden copy with the same options, prices, photos and page words, ready to
+              change. SKUs, barcodes and stock start empty.
+            </p>
+            <SaveButton
+              form={DUPLICATE_FORM}
+              label="Duplicate product"
+              busyLabel="Copying…"
+              variant="secondary"
+            />
+          </div>
+        </StaffForm>
+      </section>
+
       <section className={styles.panel} data-tab="selling">
         <h2 className={styles.asideTitle}>Homepage</h2>
         <label className={styles.switchRow}>

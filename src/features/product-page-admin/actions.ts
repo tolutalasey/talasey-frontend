@@ -13,7 +13,7 @@ import {
   staffStep,
   text,
 } from '@/features/staff';
-import { builtInProductWords } from '@/features/product';
+import { builtInProductWords, withBuiltInWords } from '@/features/product';
 import { EXTRAS, HOME, savedDocument } from './loaders.server';
 import { WORDS_PREFIX } from './types';
 
@@ -161,3 +161,34 @@ export const loadOldProductWords = staffStep('Load old product words', async (fo
       : `message=${encodeURIComponent(summary)}`;
   redirect(`${OLD_WORDS_PAGE}?${outcome}${next}`);
 });
+
+// The copy's page words start as the original's, so its page reads the same until changed.
+async function copyWords(
+  api: Api,
+  from: { handle: string; options: { title: string; values: string[] }[] },
+  to: string,
+) {
+  const own = await savedDocument(api, EXTRAS, from.handle);
+  const builtIn = builtInProductWords(from.handle, from.options);
+  if (!own && !builtIn) return null;
+  const words = withBuiltInWords<Record<string, unknown>>(own?.draft, builtIn);
+  return saveLive(api, null, EXTRAS, { ...words, product: to });
+}
+
+export const duplicateProduct = staffAction(
+  'Duplicate product',
+  async (_: FormResult | null, form: FormData): Promise<FormResult> => {
+    const api = await staffApi();
+    const path = { params: { path: { id: text(form, 'id') ?? '' } } };
+    const [{ data: original }, { data: copy, error }] = await Promise.all([
+      api.GET('/admin/products/{id}', path),
+      api.POST('/admin/products/{id}/duplicate', path),
+    ]);
+    if (!copy || !original) return refused(problemOf(error));
+    const problem = await copyWords(api, original, copy.handle);
+    const message = problem
+      ? `Copy made, but its page words did not copy:\n${problem}`
+      : 'Copy made. It stays hidden until you show it. Add its SKUs and barcodes first.';
+    return saved(message, ['/admin/products/'], `/admin/products/${copy.id}/`);
+  },
+);
