@@ -1,6 +1,15 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type DragEvent,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { reportProblem } from '@/lib/report-problem';
 import { sendFile, type Sent } from '../forms/send-file';
 import { announceFormChange } from '../forms/StaffForm';
@@ -16,6 +25,10 @@ interface Props {
   label: string;
   maxMegabytes: number;
   hint?: string;
+  // Fields for each chosen photo, such as what it shows, named by its place in the list.
+  describe?: (index: number) => ReactNode;
+  // The id of an element elsewhere in the form to list the chosen photos in, where there is room.
+  listInto?: string;
 }
 
 interface Chosen {
@@ -27,12 +40,14 @@ interface Chosen {
 
 const sendPhoto = (file: File) => sendFile(file, 'photo', () => undefined);
 
+const noChanges = () => () => {};
+
 const megabytes = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1);
 
 // Photos chosen or dropped several at a time. Each starts on its way to the API as soon as it is
 // chosen, so full-size photos get through and saving only waits for any still being sent. The
 // saved photos are added in the order chosen.
-export function PhotosPicker({ name, label, maxMegabytes, hint }: Props) {
+export function PhotosPicker({ name, label, maxMegabytes, hint, describe, listInto }: Props) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -41,6 +56,11 @@ export function PhotosPicker({ name, label, maxMegabytes, hint }: Props) {
   const [over, setOver] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const beforeSave = useBeforeSave();
+  const listBox = useSyncExternalStore(
+    noChanges,
+    () => (listInto ? document.getElementById(listInto) : null),
+    () => null,
+  );
   const changed = useRef(false);
 
   useEffect(() => {
@@ -115,6 +135,29 @@ export function PhotosPicker({ name, label, maxMegabytes, hint }: Props) {
     take(event.dataTransfer.files);
   };
 
+  const remove = (key: string) => setChosen((now) => now.filter((other) => other.key !== key));
+
+  const list = (
+    <ul
+      className={describe ? styles.described : styles.several}
+      aria-label="Photos to add when you save"
+    >
+      {chosen.map((photo, index) => (
+        <li key={photo.key}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a preview of the chosen file */}
+          <img src={photo.preview} alt="" />
+          <span className={styles.fileName} title={photo.file.name}>
+            {photo.file.name}
+          </span>
+          {describe?.(index)}
+          <button type="button" className={styles.link} onClick={() => remove(photo.key)}>
+            Remove
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <div
       ref={box}
@@ -150,26 +193,7 @@ export function PhotosPicker({ name, label, maxMegabytes, hint }: Props) {
         </span>
         {hint && <span>{hint}</span>}
       </label>
-      {chosen.length > 0 && (
-        <ul className={styles.several} aria-label="Photos to add when you save">
-          {chosen.map((photo) => (
-            <li key={photo.key}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- a preview of the chosen file */}
-              <img src={photo.preview} alt="" />
-              <span className={styles.fileName} title={photo.file.name}>
-                {photo.file.name}
-              </span>
-              <button
-                type="button"
-                className={styles.link}
-                onClick={() => setChosen((now) => now.filter((other) => other.key !== photo.key))}
-              >
-                Remove
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      {chosen.length > 0 && listBox ? createPortal(list, listBox) : chosen.length > 0 && list}
       {progress && (
         <p className={styles.fileSize} role="status">
           {progress}

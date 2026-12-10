@@ -95,24 +95,28 @@ export function ProductPhotos({ images, showsChoices, showsValue }: Props) {
             label="Add photos"
             maxMegabytes={80}
             hint="Made smaller for the web when you save."
+            listInto="new-photos"
+            describe={(index) => (
+              <>
+                <TextField
+                  label="What it shows"
+                  name={`newPhoto.${index}.alt`}
+                  description="Left empty, the product's name is used"
+                />
+                {showsChoices.length > 0 && (
+                  <SelectField
+                    label="Shows"
+                    name={`newPhoto.${index}.shows`}
+                    options={showsChoices}
+                    emptyLabel="Every option"
+                  />
+                )}
+              </>
+            )}
           />
         }
       />
-      <div className={gallery.newFields}>
-        <TextField
-          label="New photos: what they show"
-          name="newPhotoAlt"
-          description="Left empty, the product's name is used"
-        />
-        {showsChoices.length > 0 && (
-          <SelectField
-            label="New photos show"
-            name="newPhotoShows"
-            options={showsChoices}
-            emptyLabel="Every option"
-          />
-        )}
-      </div>
+      <div id="new-photos" />
     </section>
   );
 }

@@ -220,14 +220,23 @@ export function productFromForm(
     .filter(({ removed }) => !removed)
     .sort((a, b) => a.place - b.place)
     .map(({ image }) => image);
-  const newPhoto = (photo: UploadedPhoto) => ({
+  // Each new photo carries its own description and option, by its place in the list chosen.
+  const newPhoto = (photo: UploadedPhoto, index: number) => ({
     url: photo.url,
     width: photo.width,
     height: photo.height,
-    alt: text(form, 'newPhotoAlt') ?? photoAlt,
-    shows: photoShowsFrom(form, 'newPhotoShows'),
+    alt: text(form, `newPhoto.${index}.alt`) ?? photoAlt,
+    shows: photoShowsFrom(form, `newPhoto.${index}.shows`),
   });
-  if (uploaded) images.push(newPhoto(uploaded));
+  if (uploaded) {
+    images.push({
+      url: uploaded.url,
+      width: uploaded.width,
+      height: uploaded.height,
+      alt: photoAlt,
+      shows: null,
+    });
+  }
   images.push(...sentPhotos(form.get('newPhotos')).map(newPhoto));
 
   const minDays = whole(form, 'leadTimeMinDays');

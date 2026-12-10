@@ -169,12 +169,6 @@
   margin-bottom: var(--space-3);
 }
 
-.newFields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--space-3);
-}
-
 @media (max-width: 40rem) {
   .lead {
     grid-column: auto;

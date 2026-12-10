@@ -194,3 +194,33 @@
   border-radius: 4px;
   object-fit: cover;
 }
+
+/* Several photos waiting to be added, each a card with its own fields */
+.described {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.described li {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  background: var(--color-white);
+}
+
+.described img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: var(--color-stone50);
+}
+
+.described .link {
+  justify-self: start;
+}
