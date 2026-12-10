@@ -5,7 +5,7 @@ import { getCatalog, orEmpty } from '@/lib/commerce';
 import { env } from '@/lib/env';
 import { AlgoliaProductSearch } from './algolia-product-search';
 import { LocalProductSearch } from './local-product-search';
-import type { ProductSearch, SearchRequest, SearchResult, Suggestion } from './product-search';
+import type { ProductSearch, SearchRequest, SearchResult } from './product-search';
 import { toSearchRecord, type SearchRecord } from './record';
 
 export async function getSearchRecords(): Promise<SearchRecord[]> {
@@ -31,8 +31,4 @@ async function productSearch(): Promise<ProductSearch> {
 
 export async function searchProducts(request: SearchRequest): Promise<SearchResult> {
   return (await productSearch()).search(request);
-}
-
-export async function suggestProducts(query: string, limit?: number): Promise<Suggestion[]> {
-  return (await productSearch()).suggest(query, limit);
 }

@@ -9,7 +9,7 @@ export {
   withoutFilter,
   type ListingParams,
 } from './filters';
-export { getSearchRecords, searchProducts, suggestProducts } from './loaders.server';
+export { getSearchRecords, searchProducts } from './loaders.server';
 export {
   SORTS,
   type FacetCount,
@@ -22,3 +22,11 @@ export {
 } from './product-search';
 export { toSearchRecord, type SearchRecord } from './record';
 export { allowedTypos, alternativesFor, editDistance, words } from './text';
+export {
+  completions,
+  NO_SUGGESTIONS,
+  typedStart,
+  type HeaderLink,
+  type HeaderProduct,
+  type HeaderSuggestions,
+} from './header-suggestions';
