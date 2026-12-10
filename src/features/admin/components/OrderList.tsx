@@ -20,32 +20,38 @@ export function OrderList({ orders }: { orders: OrderSummary[] }) {
   return (
     <ul className={styles.list}>
       {orders.map((order) => (
-        <li key={order.id} className={styles.listRow}>
-          <span className={styles.avatar} aria-hidden="true">
-            {initials(order.name)}
-          </span>
-          <span className={styles.listMain}>
-            <NextLink href={`/admin/orders/${order.id}/`} className={styles.listTitle}>
-              #{order.number} · {order.name}
-            </NextLink>
-            <span className={styles.listSub}>
-              {dateText(order.createdAt)} · {order.postcode} · {delivery(order)}
-            </span>
-          </span>
-          <span className={styles.listEnd}>
-            {order.shipment === 'pallet' && order.day && (
-              <Badge tone={DAY[order.dayStatus ?? 'held'].tone}>
-                {DAY[order.dayStatus ?? 'held'].label}
-              </Badge>
-            )}
-            <Badge tone={PAYMENT_TONE[order.paymentStatus]}>
-              {PAYMENT_STATUS[order.paymentStatus]}
-            </Badge>
-            <strong className={styles.money}>{money(order.totalPence)}</strong>
-            <ChevronRightIcon className={styles.chev} />
-          </span>
-        </li>
+        <OrderRow key={order.id} order={order} />
       ))}
     </ul>
+  );
+}
+
+export function OrderRow({ order }: { order: OrderSummary }) {
+  return (
+    <li className={styles.listRow}>
+      <span className={styles.avatar} aria-hidden="true">
+        {initials(order.name)}
+      </span>
+      <span className={styles.listMain}>
+        <NextLink href={`/admin/orders/${order.id}/`} className={styles.listTitle}>
+          #{order.number} · {order.name}
+        </NextLink>
+        <span className={styles.listSub}>
+          {dateText(order.createdAt)} · {order.postcode} · {delivery(order)}
+        </span>
+      </span>
+      <span className={styles.listEnd}>
+        {order.shipment === 'pallet' && order.day && (
+          <Badge tone={DAY[order.dayStatus ?? 'held'].tone}>
+            {DAY[order.dayStatus ?? 'held'].label}
+          </Badge>
+        )}
+        <Badge tone={PAYMENT_TONE[order.paymentStatus]}>
+          {PAYMENT_STATUS[order.paymentStatus]}
+        </Badge>
+        <strong className={styles.money}>{money(order.totalPence)}</strong>
+        <ChevronRightIcon className={styles.chev} />
+      </span>
+    </li>
   );
 }

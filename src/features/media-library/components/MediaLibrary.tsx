@@ -13,6 +13,7 @@ import {
   ListIcon,
   pageOf,
   Pager,
+  SearchAsYouType,
   SearchIcon,
   StaffForm,
   staffStyles,
@@ -109,11 +110,17 @@ export function MediaLibrary({ files, folders, place, oldSite }: Props) {
             ))}
           </nav>
           <div className={styles.toolEnd}>
-            <Form action={LIBRARY} role="search" className={staffStyles.search}>
+            <Form
+              action={LIBRARY}
+              role="search"
+              replace
+              scroll={false}
+              className={staffStyles.search}
+            >
               {kind && <input type="hidden" name="kind" value={kind} />}
               {view === 'list' && <input type="hidden" name="view" value="list" />}
               <SearchIcon />
-              <input
+              <SearchAsYouType
                 name="search"
                 defaultValue={search}
                 placeholder="Search every folder"

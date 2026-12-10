@@ -3706,6 +3706,8 @@ export interface operations {
                         /** Format: uuid */
                         categoryId: string | null;
                         variantCount: number;
+                        /** @description Every option's SKU, so staff can find a product by one */
+                        skus: string[];
                         priceFromPence: number | null;
                         unpriced: number;
                         /** @description Options with a was price, shown as clearance */

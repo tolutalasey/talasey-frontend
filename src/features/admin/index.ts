@@ -30,7 +30,7 @@ export { ColourSetEditor } from './components/ColourSetEditor';
 export { ColourSetList } from './components/ColourSetList';
 export { ZoneEditor, ZoneList } from './components/DeliveryZones';
 export { OrderDetail, OrderSummaryBadges } from './components/OrderDetail';
-export { OrderList } from './components/OrderList';
+export { OrderList, OrderRow } from './components/OrderList';
 export { ProductEditor } from './components/ProductEditor';
 export { PRODUCT_VIEWS, ProductList, type ProductView } from './components/ProductList';
 export { PhotosFromFolder } from './components/PhotosFromFolder';

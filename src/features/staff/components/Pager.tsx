@@ -1,4 +1,5 @@
 import NextLink from 'next/link';
+import type { MouseEvent } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from './icons';
 import styles from './Staff.module.css';
 
@@ -7,9 +8,17 @@ interface Props {
   pageSize: number;
   total: number;
   href: (page: number) => string;
+  // Turns pages in the browser, without asking the server, when the list is already all here.
+  onPage?: (page: number) => void;
 }
 
-export function Pager({ page, pageSize, total, href }: Props) {
+export function Pager({ page, pageSize, total, href, onPage }: Props) {
+  const turnTo = (next: number) =>
+    onPage &&
+    ((event: MouseEvent<HTMLAnchorElement>) => {
+      event.preventDefault();
+      onPage(next);
+    });
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages === 1) return null;
   const first = (page - 1) * pageSize + 1;
@@ -21,7 +30,7 @@ export function Pager({ page, pageSize, total, href }: Props) {
       </span>
       <span className={styles.pagerLinks}>
         {page > 1 ? (
-          <NextLink href={href(page - 1)} rel="prev">
+          <NextLink href={href(page - 1)} rel="prev" onClick={turnTo(page - 1)}>
             <ChevronLeftIcon />
             Previous
           </NextLink>
@@ -32,7 +41,7 @@ export function Pager({ page, pageSize, total, href }: Props) {
           </span>
         )}
         {page < pages ? (
-          <NextLink href={href(page + 1)} rel="next">
+          <NextLink href={href(page + 1)} rel="next" onClick={turnTo(page + 1)}>
             Next
             <ChevronRightIcon />
           </NextLink>

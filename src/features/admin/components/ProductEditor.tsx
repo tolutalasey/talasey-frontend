@@ -5,7 +5,7 @@ import { TextAreaField } from '@/ui/TextAreaField/TextAreaField';
 import { TextField } from '@/ui/TextField/TextField';
 import NextLink from 'next/link';
 import { RulerIcon } from '@/ui/icons';
-import { thicknessText } from '@/features/product/thickness';
+import { thicknessText } from '@/features/product/client';
 import {
   ExternalIcon,
   HistoryIcon,

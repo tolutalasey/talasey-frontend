@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import Form from 'next/form';
 import NextLink from 'next/link';
 import { ErrorLog, errorLogStyles as log } from '@/features/admin';
 import {
   NotAllowed,
   PageHeader,
   requireStaff,
+  SearchAsYouType,
   SearchIcon,
   staffApi,
   staffStyles as styles,
@@ -82,19 +84,23 @@ export default async function Errors({ searchParams }: Props) {
             </NextLink>
           ))}
         </nav>
-        <form role="search" action="/admin/errors/" className={styles.search}>
+        <Form
+          role="search"
+          action="/admin/errors/"
+          replace
+          scroll={false}
+          className={styles.search}
+        >
           {status !== 'new' && <input type="hidden" name="status" value={status} />}
           {area && <input type="hidden" name="area" value={area} />}
           <SearchIcon />
-          <input
-            key={search ?? ''}
+          <SearchAsYouType
             name="search"
-            type="search"
             defaultValue={search}
             placeholder="Message, page or Ref"
             aria-label="Find a problem"
           />
-        </form>
+        </Form>
       </div>
       <ErrorLog groups={groups} searched={Boolean(search)} />
     </>
