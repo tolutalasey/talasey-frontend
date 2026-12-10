@@ -115,14 +115,17 @@ const withBuiltInWords = (data: Data, builtIn: object): Data => ({
 });
 
 const PHOTO_DEFAULTS: Record<string, (data: Data) => Data> = {
-  home: (data) => ({
-    ...withBuiltInWords(data, fallbackHomeContent),
-    heroScenes: isEmptyList(data.heroScenes)
-      ? heroScenes.map(({ photo, ...scene }) => ({ ...scene, photo: plainPhoto(photo) }))
-      : data.heroScenes,
-    projectTiles: listOf(data.projectTiles).map(withTilePhoto),
-    collections: listOf(data.collections).map(withTilePhoto),
-  }),
+  home: (data) => {
+    const filled = withBuiltInWords(data, fallbackHomeContent);
+    return {
+      ...filled,
+      heroScenes: isEmptyList(data.heroScenes)
+        ? heroScenes.map(({ photo, ...scene }) => ({ ...scene, photo: plainPhoto(photo) }))
+        : data.heroScenes,
+      projectTiles: listOf(filled.projectTiles).map(withTilePhoto),
+      collections: listOf(filled.collections).map(withTilePhoto),
+    };
+  },
   'range-page': (data) => {
     const slug = typeof data.slug === 'string' ? data.slug : '';
     const name = typeof data.name === 'string' ? data.name : '';
