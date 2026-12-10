@@ -1,0 +1,46 @@
+name: Staging checks
+
+# Vercel deploys main to staging itself. Once staging serves this commit, the speed check
+# (ADR 0043) runs against it.
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: staging-checks
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Speed on staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BASE_URL: ${{ vars.STAGING_URL || 'https://talasey-frontend.vercel.app' }}
+      APP_ENV: staging
+    steps:
+      - name: Wait until staging serves this commit
+        run: |
+          for attempt in $(seq 1 60); do
+            live=$(curl -fsS "$BASE_URL/api/version/" | jq -r '.commit // empty' || true)
+            if [ "$live" = "$GITHUB_SHA" ]; then echo "Staging is on $GITHUB_SHA"; exit 0; fi
+            sleep 15
+          done
+          echo "::error::Staging didn't serve $GITHUB_SHA within 15 minutes (it serves '${live:-nothing}')."
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run e2e -- e2e/tests/speed.spec.ts
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-report
+          path: playwright-report
+          retention-days: 7
