@@ -709,8 +709,9 @@
 }
 
 .packContents h2 {
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: var(--font-weight-bold);
 }
 
 .packContents ul {
