@@ -58,7 +58,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e -- e2e/tests/home.spec.ts e2e/tests/seo.spec.ts
+      - run: npm run e2e -- e2e/tests/home.spec.ts e2e/tests/seo.spec.ts e2e/tests/speed.spec.ts
 
   rollback:
     name: Roll back production
