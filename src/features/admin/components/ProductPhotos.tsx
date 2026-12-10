@@ -1,7 +1,8 @@
 import { SelectField } from '@/ui/SelectField/SelectField';
 import { TextField } from '@/ui/TextField/TextField';
-import { Appear, PhotosPicker, staffStyles as styles, TrashIcon } from '@/features/staff';
+import { Appear, staffStyles as styles, TrashIcon } from '@/features/staff';
 import type { AdminProduct } from '../types';
+import { NewPhotos } from './NewPhotos';
 import { PhotoOrder } from './PhotoOrder';
 import gallery from './ProductPhotos.module.css';
 
@@ -89,32 +90,7 @@ export function ProductPhotos({ images, showsChoices, showsValue }: Props) {
             />
           ),
         }))}
-        after={
-          <PhotosPicker
-            name="newPhotos"
-            label="Add photos"
-            maxMegabytes={80}
-            hint="Made smaller for the web when you save."
-            listInto="new-photos"
-            describe={(index) => (
-              <>
-                <TextField
-                  label="What it shows"
-                  name={`newPhoto.${index}.alt`}
-                  description="Left empty, the product's name is used"
-                />
-                {showsChoices.length > 0 && (
-                  <SelectField
-                    label="Shows"
-                    name={`newPhoto.${index}.shows`}
-                    options={showsChoices}
-                    emptyLabel="Every option"
-                  />
-                )}
-              </>
-            )}
-          />
-        }
+        after={<NewPhotos showsChoices={showsChoices} />}
       />
       <div id="new-photos" />
     </section>
