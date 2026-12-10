@@ -1,5 +1,5 @@
 import { sentence, WORDING } from '@/lib/problems/wording';
-import { uploadTicket, type Ticket } from './upload-ticket';
+import { uploadTicket, type Ticket, type TicketReply } from './upload-ticket';
 
 export type SendTo = 'photo' | 'pdf' | 'media' | `replace:${string}`;
 
@@ -18,10 +18,12 @@ const pathFor = (to: SendTo) =>
 
 let held: Ticket | null = null;
 
-async function ticket(): Promise<Ticket | null> {
-  if (held && Date.parse(held.expiresAt) - Date.now() > 60_000) return held;
-  held = await uploadTicket().catch(() => null);
-  return held;
+async function ticket(): Promise<TicketReply> {
+  if (held && Date.parse(held.expiresAt) - Date.now() > 60_000) return { ok: true, ticket: held };
+  let reply = await uploadTicket();
+  if (!reply.ok && !reply.signedOut) reply = await uploadTicket();
+  held = reply.ok ? reply.ticket : null;
+  return reply;
 }
 
 const problemOf = (status: number, body: string) => {
@@ -73,12 +75,19 @@ export async function sendFile(
   progress: (fraction: number) => void,
 ): Promise<Sent> {
   const pass = await ticket();
-  if (!pass) return { ok: false, problem: 'Sign in again to send files.' };
-  let reply = await post(file, to, pass, progress);
+  if (!pass.ok) {
+    return {
+      ok: false,
+      problem: pass.signedOut
+        ? 'You have been signed out. Sign in again in another tab, then save here again.'
+        : notSent(),
+    };
+  }
+  let reply = await post(file, to, pass.ticket, progress);
   for (const wait of WAITS) {
     if (!passing(reply.status) || !navigator.onLine) break;
     await pause(wait);
-    reply = await post(file, to, pass, progress);
+    reply = await post(file, to, pass.ticket, progress);
   }
   return reply.status >= 200 && reply.status < 300
     ? { ok: true, value: reply.text }
