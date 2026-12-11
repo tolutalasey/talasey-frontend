@@ -2,6 +2,7 @@ import Image from 'next/image';
 import NextLink from 'next/link';
 import { VisuallyHidden } from '@/ui/VisuallyHidden/VisuallyHidden';
 import type { OptionChoice, OptionGroup } from '../selection';
+import { columnsFor } from './columns';
 import styles from './ProductPage.module.css';
 
 interface Props {
@@ -35,7 +36,13 @@ export function OptionPicker({ groups, path, colourPaths }: Props) {
           <p id={`option-${group.title}`} className={styles.pickerLabel}>
             {group.title}: <span className={styles.chosen}>{group.current ?? 'choose one'}</span>
           </p>
-          <ul className={styles.choices}>
+          <ul
+            className={styles.choices}
+            {...columnsFor(
+              group.choices.map((choice) => choice.value),
+              group.choices.some((choice) => choice.swatch) ? '4.5rem' : '2rem',
+            )}
+          >
             {group.choices.map((choice) => (
               <li key={choice.value}>
                 <NextLink

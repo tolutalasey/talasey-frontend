@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import NextLink from 'next/link';
+import { columnsFor } from './columns';
 import styles from './ProductPage.module.css';
 
 export interface ColourSwatch {
@@ -27,7 +28,13 @@ export function ColourSwitch({
       <p id="colour-switch-label" className={styles.pickerLabel}>
         Colour: <span className={styles.chosen}>{current ?? 'choose one'}</span>
       </p>
-      <ul className={styles.switchList}>
+      <ul
+        className={styles.switchList}
+        {...columnsFor(
+          colours.map((colour) => colour.name),
+          '4.25rem',
+        )}
+      >
         {colours.map((colour) => (
           <li key={colour.name}>
             <NextLink
