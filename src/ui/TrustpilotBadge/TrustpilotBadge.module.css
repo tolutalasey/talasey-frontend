@@ -1,0 +1,10 @@
+.badge {
+  width: 100%;
+  max-width: 20rem;
+  min-height: 24px;
+}
+
+.fallback {
+  color: inherit;
+  font-size: 0.9375rem;
+}

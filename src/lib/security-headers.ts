@@ -10,6 +10,8 @@ export interface HeaderOptions {
 const STRIPE_SCRIPTS = 'https://js.stripe.com https://*.js.stripe.com';
 // Videos play from YouTube's privacy-enhanced player.
 const VIDEO_PLAYER = 'https://www.youtube-nocookie.com';
+// The Trustpilot badge: a script that draws the live score in a frame from Trustpilot.
+const TRUSTPILOT = 'https://widget.trustpilot.com';
 
 function contentSecurityPolicy({
   isDev = false,
@@ -19,12 +21,12 @@ function contentSecurityPolicy({
   const stripe = (sources: string) => (cardPayments ? ` ${sources}` : '');
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}${stripe(STRIPE_SCRIPTS)}`,
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}${stripe(STRIPE_SCRIPTS)} ${TRUSTPILOT}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://talasey.co.uk",
     "font-src 'self'",
     `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ''}${stripe('https://api.stripe.com')}`,
-    `frame-src 'self' ${VIDEO_PLAYER}${stripe(`${STRIPE_SCRIPTS} https://hooks.stripe.com`)}`,
+    `frame-src 'self' ${VIDEO_PLAYER}${stripe(`${STRIPE_SCRIPTS} https://hooks.stripe.com`)} ${TRUSTPILOT}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

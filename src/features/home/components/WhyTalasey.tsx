@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { TrustpilotBadge } from '@/ui/TrustpilotBadge/TrustpilotBadge';
 import { whyPhoto } from '../brand';
 import type { HomeContent } from '../content';
 import styles from './HomeSections.module.css';
@@ -36,6 +37,7 @@ export function WhyTalasey({ whyEyebrow, whyHeading, whyPoints, whyStats }: Prop
         <div className={styles.whyPanel}>
           <p className="eyebrow">{whyEyebrow}</p>
           <h2 id="why-title">{whyHeading}</h2>
+          <TrustpilotBadge />
         </div>
       </div>
       {columns.length > 0 && (

@@ -2,6 +2,7 @@ import { cacheLife } from 'next/cache';
 import Image from 'next/image';
 import NextLink from 'next/link';
 import { CookieSettingsButton } from '@/features/consent';
+import { TrustpilotBadge } from '@/ui/TrustpilotBadge/TrustpilotBadge';
 import { getNavigation, getSiteSettings } from '../loaders.server';
 import { SOCIAL_NETWORKS } from '../social-networks';
 import styles from './SiteChrome.module.css';
@@ -70,6 +71,7 @@ export async function SiteFooter() {
               </ul>
             </nav>
           )}
+          <TrustpilotBadge />
         </div>
         <div className={styles.footerColumns}>
           {navigation.footer.map((column) => (

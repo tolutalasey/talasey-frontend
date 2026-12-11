@@ -27,12 +27,20 @@ describe('securityHeaders', () => {
     const off = securityHeaders('production')['Content-Security-Policy'];
     const on = securityHeaders('production', { cardPayments: true })['Content-Security-Policy'];
     expect(off).not.toContain('stripe.com');
-    expect(off).toContain("frame-src 'self' https://www.youtube-nocookie.com;");
+    expect(off).toContain(
+      "frame-src 'self' https://www.youtube-nocookie.com https://widget.trustpilot.com;",
+    );
     expect(on).toContain("script-src 'self' 'unsafe-inline' https://js.stripe.com");
     expect(on).toContain("connect-src 'self' https://api.stripe.com");
     expect(on).toContain(
       "frame-src 'self' https://www.youtube-nocookie.com https://js.stripe.com https://*.js.stripe.com https://hooks",
     );
+  });
+
+  it('lets the Trustpilot badge load its script and frame', () => {
+    const policy = securityHeaders('production')['Content-Security-Policy'];
+    expect(policy).toMatch(/script-src [^;]*https:\/\/widget\.trustpilot\.com/);
+    expect(policy).toMatch(/frame-src [^;]*https:\/\/widget\.trustpilot\.com/);
   });
 
   it('lets staff browsers send files straight to the API', () => {
