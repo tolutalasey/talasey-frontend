@@ -483,24 +483,32 @@
 }
 
 .offlineSwatches {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: var(--space-2);
 }
 
 .offlineSwatch {
-  display: inline-flex;
-  gap: var(--space-2);
+  display: flex;
+  gap: var(--space-3);
   align-items: center;
-  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-line);
-  border-radius: 999px;
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  font-size: var(--font-size-small);
   cursor: pointer;
 }
 
+.offlineSwatch:hover {
+  border-color: var(--color-ink);
+}
+
 .offlineSwatch:has(input:checked) {
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 1px var(--color-brand);
+  border-color: var(--color-brand950);
+  background: var(--color-brand50);
+  box-shadow: inset 0 0 0 1px var(--color-brand950);
 }
 
 .offlineSwatch input {
@@ -509,15 +517,17 @@
 }
 
 .offlineSwatch span {
+  flex: none;
   width: 1.5rem;
   height: 1.5rem;
+  border: 2px solid var(--color-white);
   border-radius: 50%;
-  border: 1px solid var(--color-line);
+  box-shadow: 0 0 0 1px var(--color-line);
 }
 
 .offlineSwatch:has(input:focus-visible) {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .offlineChooser {
