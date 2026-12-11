@@ -22,6 +22,8 @@ interface Line {
 interface Shape {
   outline: string;
   lines: Line[];
+  // Where the drawing starts from the top, so no shape leaves empty space above it.
+  top: number;
 }
 
 // Seen from above, in a 240 by 195 box. The shape is drawn to a fixed size, not to scale, so it
@@ -34,6 +36,7 @@ const SHAPES: Record<string, Shape> = {
       { key: 'L', from: [48, 26], to: [48, 162], side: 'left' },
       { key: 'D', from: [60, 14], to: [105, 14], side: 'above' },
     ],
+    top: 0,
   },
   DHW: {
     outline: 'M50 50 H210 V150 H50 Z',
@@ -41,10 +44,12 @@ const SHAPES: Record<string, Shape> = {
       { key: 'W', from: [50, 166], to: [210, 166], side: 'below' },
       { key: 'D', from: [224, 50], to: [224, 150], side: 'right' },
     ],
+    top: 36,
   },
   HW: {
     outline: 'M130 30 A70 70 0 1 1 129.99 30 Z',
     lines: [{ key: 'W', from: [60, 100], to: [200, 100], side: 'above' }],
+    top: 22,
   },
 };
 
@@ -101,25 +106,32 @@ export function SizeDiagram({ dimensions, sizes, unit, active }: Props) {
 
   return (
     <figure className={styles.diagram}>
-      <svg viewBox="0 0 400 216" role="img" aria-label="Which measurement is which">
-        <text x="130" y="212" textAnchor="middle" className={styles.caption}>
-          From above
-        </text>
-        <path d={shape.outline} className={styles.shape} />
-        {shape.lines.map((line) => (
-          <Measure
-            key={line.key}
-            line={line}
-            label={labelOf(line.key)}
-            active={active === line.key}
-          />
-        ))}
-
+      <div className={styles.views}>
+        <svg
+          viewBox={`0 ${shape.top} 250 ${216 - shape.top}`}
+          role="img"
+          aria-label="Which measurement is which, from above"
+        >
+          <path d={shape.outline} className={styles.shape} />
+          {shape.lines.map((line) => (
+            <Measure
+              key={line.key}
+              line={line}
+              label={labelOf(line.key)}
+              active={active === line.key}
+            />
+          ))}
+          <text x="130" y="212" textAnchor="middle" className={styles.caption}>
+            From above
+          </text>
+        </svg>
         {height && (
-          <>
-            <text x="320" y="212" textAnchor="middle" className={styles.caption}>
-              From the side
-            </text>
+          <svg
+            viewBox="250 56 160 160"
+            role="img"
+            aria-label="Which measurement is which, from the side"
+            className={styles.side}
+          >
             <path d="M270 70 H370 V170 H270 Z" className={styles.shape} />
             <path d="M262 70 H378" className={styles.flange} />
             <Measure
@@ -127,9 +139,12 @@ export function SizeDiagram({ dimensions, sizes, unit, active }: Props) {
               label={labelOf('H')}
               active={active === 'H'}
             />
-          </>
+            <text x="320" y="212" textAnchor="middle" className={styles.caption}>
+              From the side
+            </text>
+          </svg>
         )}
-      </svg>
+      </div>
       <figcaption className={styles.note}>
         Outside measurements. The drawing shows which is which, not the shape to scale.
       </figcaption>
