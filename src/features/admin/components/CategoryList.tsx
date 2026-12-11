@@ -30,7 +30,10 @@ export function CategoryList({ categories }: { categories: Category[] }) {
       <tbody>
         {categoryTree(categories).map(({ category, depth }) => (
           <tr key={category.id}>
-            <th scope="row" style={{ paddingInlineStart: `${depth * 1.5}rem` }}>
+            <th
+              scope="row"
+              style={{ paddingInlineStart: `calc(var(--space-4) + ${depth * 1.5}rem)` }}
+            >
               {depth > 0 && <span aria-hidden="true">└ </span>}
               <NextLink href={`/admin/categories/${category.id}/`}>{category.name}</NextLink>
             </th>
