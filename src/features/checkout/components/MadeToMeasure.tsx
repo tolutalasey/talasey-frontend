@@ -9,6 +9,7 @@ import { slugify } from '@/lib/slug';
 import { addMadeToMeasureToBasket, quoteMadeToMeasure } from '../actions';
 import { ColourSwatches, type ColourChoiceProps } from './ColourSwatches';
 import styles from './MadeToMeasure.module.css';
+import { SizeDiagram } from './SizeDiagram';
 
 interface Props {
   handle: string;
@@ -88,6 +89,7 @@ export function MadeToMeasure({
   const router = useRouter();
   const { unit, dimensions, choices } = measurements;
   const [values, setValues] = useState<Record<string, string>>({});
+  const [typing, setTyping] = useState<string | null>(null);
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [colourId, setColourId] = useState<string | null>(colours?.selected ?? null);
   const [quote, setQuote] = useState<Quote>({ state: 'idle' });
@@ -195,6 +197,7 @@ export function MadeToMeasure({
 
       <fieldset className={styles.choice}>
         <legend>Your sizes, outside measurements in {unit}</legend>
+        <SizeDiagram dimensions={dimensions} sizes={sizes} unit={unit} active={typing} />
         <div className={styles.sizes}>
           {dimensions.map((dimension) => {
             const id = `size-${dimension.key}`;
@@ -217,6 +220,8 @@ export function MadeToMeasure({
                     onChange={(event) =>
                       setValues((now) => ({ ...now, [dimension.key]: event.target.value.trim() }))
                     }
+                    onFocus={() => setTyping(dimension.key)}
+                    onBlur={() => setTyping(null)}
                   />
                   <span aria-hidden="true">{unit}</span>
                 </span>

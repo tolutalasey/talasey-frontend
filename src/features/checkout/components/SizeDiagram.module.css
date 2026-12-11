@@ -1,0 +1,68 @@
+.diagram {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 14rem;
+  font-family: var(--font-body);
+}
+
+.shape {
+  fill: var(--color-stone);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.flange {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.measure,
+.active {
+  font-size: 11px;
+  stroke-width: 1.25;
+}
+
+.measure line {
+  stroke: var(--color-ink-muted);
+}
+
+.measure text {
+  fill: var(--color-ink);
+}
+
+.active line {
+  stroke: var(--color-brand600);
+  stroke-width: 2;
+}
+
+.active text {
+  fill: var(--color-brand600);
+  font-weight: var(--font-weight-bold);
+}
+
+.caption {
+  fill: var(--color-ink-muted);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+}
