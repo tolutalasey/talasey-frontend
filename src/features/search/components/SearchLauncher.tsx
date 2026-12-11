@@ -63,7 +63,7 @@ export function SearchLauncher() {
           type="search"
           name="q"
           aria-label="Search products"
-          placeholder="Paving, decking, planters…"
+          placeholder="Search"
           autoComplete="off"
           className={styles.input}
           onFocus={load}

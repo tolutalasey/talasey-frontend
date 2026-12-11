@@ -1,90 +1,204 @@
-/* Three photos fade into each other on an 18 second loop, each held for six. */
-.hero {
-  --scene: 18s;
-  padding-top: var(--space-2);
+/* The designer's hero: two photos side by side across the screen. The left one carries the
+   heading; the right one changes every six seconds and links to its range. */
+.split {
+  position: relative;
+  display: grid;
+  gap: 6px;
 }
 
-.frame {
+.lead,
+.slides {
   position: relative;
-  margin-inline: var(--layout-gutter-mobile);
-}
-
-.scenes {
-  position: relative;
-  aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: var(--radius-card);
   background: var(--color-brand950);
 }
 
-.scene {
+.lead {
+  display: grid;
+  align-items: end;
+  min-height: 30rem;
+}
+
+.lead > img {
+  object-fit: cover;
+}
+
+/* A soft shade behind the words so they read on any photo. */
+.lead::after {
+  content: '';
   position: absolute;
   inset: 0;
+  background: linear-gradient(to top, rgb(20 10 20 / 0.7), rgb(20 10 20 / 0.15) 70%);
+}
+
+.panel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: 7rem var(--space-6) var(--space-8);
+  color: var(--color-white);
+  text-align: center;
+  animation: rise 0.9s var(--motion-ease) 0.2s both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0.001;
+    translate: 0 24px;
+  }
+}
+
+.panel > * {
+  margin: 0;
+}
+
+.panel :global(.eyebrow) {
+  color: var(--color-white);
+}
+
+.title {
+  max-width: 12em;
+  color: var(--color-white);
+  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 4rem);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.05;
+}
+
+.intro {
+  max-width: 34em;
+  color: var(--color-white);
+  font-weight: var(--font-weight-light);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.slides {
+  aspect-ratio: 4 / 3;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  color: var(--color-white);
+  text-decoration: none;
   opacity: 0;
-  animation: show var(--scene) infinite;
+  visibility: hidden;
+  transition:
+    opacity 1s var(--motion-ease),
+    visibility 0s 1s;
 }
 
-.scene img {
-  object-fit: cover;
-  animation: drift var(--scene) infinite;
-  animation-delay: inherit;
-}
-
-/* The first photo starts in view, so the page paints with it straight away. */
-.scene:first-child {
+.slide[data-shown] {
   opacity: 1;
-  animation-name: show-first;
+  visibility: visible;
+  transition: opacity 1s var(--motion-ease);
 }
 
-.scene:nth-child(2) {
-  animation-delay: calc(var(--scene) / 3);
+.slide img {
+  object-fit: cover;
+  transition: scale 6s linear;
+  scale: 1.06;
 }
 
-.scene:nth-child(3) {
-  animation-delay: calc(var(--scene) * 2 / 3);
+.slide[data-shown] img {
+  scale: 1;
 }
 
-@keyframes show {
-  0% {
-    opacity: 0;
-  }
-
-  4%,
-  33% {
-    opacity: 1;
-  }
-
-  37%,
-  100% {
-    opacity: 0;
-  }
+.slide::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(to top, rgb(20 10 20 / 0.55), transparent);
 }
 
-@keyframes show-first {
-  0%,
-  33% {
-    opacity: 1;
-  }
-
-  37%,
-  96% {
-    opacity: 0;
-  }
-
-  100% {
-    opacity: 1;
-  }
+.slide:hover,
+.slide:focus-visible {
+  color: var(--color-white);
 }
 
-@keyframes drift {
-  0% {
-    scale: 1.08;
-  }
+.slideText {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-6) var(--space-16);
+  text-align: center;
+}
 
-  37%,
-  100% {
-    scale: 1;
-  }
+.topic {
+  font-size: 0.875rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.slideTitle {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.4rem + 2vw, 3.5rem);
+  line-height: 1.1;
+}
+
+.slide:hover .slideTitle {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.dots {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-6);
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  translate: -50% 0;
+}
+
+/* Each dot keeps a full-size target around the small mark. */
+.dot {
+  position: relative;
+  width: 1.5rem;
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: width var(--motion-medium) var(--motion-ease);
+}
+
+.dot::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0.375rem auto;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.65);
+  translate: 0 -50%;
+  transition: background-color var(--motion-fast) var(--motion-ease);
+}
+
+.dot[aria-current] {
+  width: 5.5rem;
+}
+
+.dot[aria-current]::before,
+.dot:hover::before {
+  background: var(--color-white);
+}
+
+.dot:focus-visible {
+  outline-offset: -4px;
 }
 
 .sticker {
@@ -106,137 +220,11 @@
   }
 }
 
-.toggle {
+.split .toggle {
   position: absolute;
   top: var(--space-4);
   left: var(--space-4);
   z-index: 2;
-}
-
-.panel {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  gap: var(--space-3);
-  margin: calc(-1 * var(--space-8)) var(--space-3) 0;
-  padding: var(--space-6);
-  border-radius: var(--radius-card);
-  background: var(--color-brand950);
-  color: var(--color-stone);
-  animation: rise 0.9s var(--motion-ease) 0.2s both;
-}
-
-@keyframes rise {
-  from {
-    opacity: 0.001;
-    translate: 0 24px;
-  }
-}
-
-/* On phones the heading says the same thing, so the line above it is left out. */
-.panel :global(.eyebrow) {
-  display: none;
-  margin: 0;
-  color: var(--color-stone-muted);
-}
-
-.title {
-  margin: 0;
-  color: var(--color-stone);
-  font-size: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
-  font-weight: 350;
-  line-height: 1.07;
-}
-
-/* On phones the intro follows the buttons, so the heading and both actions fit the first screen. */
-.intro {
-  order: 1;
-  margin: 0;
-  max-width: 34em;
-  color: var(--color-stone-muted);
-  font-weight: 300;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin: var(--space-2) 0 0;
-}
-
-.tabs {
-  display: none;
-}
-
-.tab {
-  display: grid;
-  gap: 6px;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--color-brand950) 55%, transparent);
-  backdrop-filter: blur(10px);
-  color: var(--color-stone);
-  text-decoration: none;
-  transition: background-color var(--motion-fast) var(--motion-ease);
-}
-
-.tab:hover {
-  background: color-mix(in srgb, var(--color-brand950) 85%, transparent);
-  color: var(--color-stone);
-}
-
-.line {
-  position: relative;
-  height: 2px;
-  overflow: hidden;
-  background: rgb(239 228 220 / 0.3);
-}
-
-.line::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--color-stone);
-  transform: scaleX(0);
-  transform-origin: left;
-  animation: fill var(--scene) linear infinite;
-}
-
-.tabs li:nth-child(2) .line::after {
-  animation-delay: calc(var(--scene) / 3);
-}
-
-.tabs li:nth-child(3) .line::after {
-  animation-delay: calc(var(--scene) * 2 / 3);
-}
-
-@keyframes fill {
-  0% {
-    transform: scaleX(0);
-  }
-
-  33.3% {
-    transform: scaleX(1);
-  }
-
-  33.4%,
-  100% {
-    transform: scaleX(0);
-  }
-}
-
-.topic {
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-stone-muted);
-}
-
-.tabTitle {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 350;
-  line-height: 1.25;
 }
 
 .ribbon {
@@ -271,86 +259,38 @@
 }
 
 @media (min-width: 64rem) {
-  /* Wider than the page content, so the photo runs closer to the screen edges. */
-  .frame {
-    margin-inline: max(var(--space-4), calc(var(--layout-gutter-desktop) / 2));
+  .split {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .scenes {
+  .lead,
+  .slides {
     aspect-ratio: auto;
-    height: min(44rem, 78vh);
-    min-height: 36rem;
+    min-height: min(42rem, calc(100vh - 14rem));
+    height: 100%;
+  }
+
+  .panel {
+    padding: var(--space-16) var(--space-12) var(--space-12);
   }
 
   .sticker {
-    top: calc(-1 * var(--space-6));
-    right: calc(-1 * var(--space-4));
+    top: var(--space-6);
+    right: var(--space-6);
     width: 7rem;
     height: 7rem;
     font-size: 1.05rem;
   }
 
-  .toggle {
+  .split .toggle {
     top: var(--space-6);
     left: var(--space-6);
-  }
-
-  /* A smaller card floating over the bottom left of the photo, clear of its edges. */
-  .panel {
-    position: absolute;
-    left: var(--space-8);
-    bottom: var(--space-8);
-    gap: var(--space-3);
-    max-width: 27rem;
-    margin: 0;
-    padding: var(--space-8);
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--color-brand950) 90%, transparent);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 24px 60px rgb(18 6 24 / 0.35);
-  }
-
-  .panel .title {
-    font-size: clamp(1.75rem, 1.2rem + 1.2vw, 2.5rem);
-  }
-
-  .panel .intro {
-    font-size: 0.95rem;
-  }
-
-  .intro {
-    order: 0;
-  }
-
-  .panel :global(.eyebrow) {
-    display: block;
-  }
-
-  .tabs {
-    position: absolute;
-    left: calc(27rem + var(--space-8) * 2);
-    right: var(--space-6);
-    bottom: var(--space-6);
-    z-index: 2;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .ribbon {
-    margin-top: var(--space-12);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene:first-child {
-    animation: none;
-  }
-
-  .scene:not(:first-child) {
-    display: none;
+  .slide,
+  .slide img {
+    transition: none;
   }
 }

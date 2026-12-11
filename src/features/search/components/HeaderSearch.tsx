@@ -147,7 +147,7 @@ export function HeaderSearch({
           <Input
             name="q"
             className={styles.input}
-            placeholder="Paving, decking, planters…"
+            placeholder="Search"
             onKeyDown={(event) => {
               // Enter with no suggestion highlighted searches for what was typed.
               if (

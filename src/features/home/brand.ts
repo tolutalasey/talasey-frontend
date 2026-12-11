@@ -32,6 +32,20 @@ export const samplesPhoto = photo(
   1200,
 );
 
+export const whyPhoto = photo(
+  'project-pergola',
+  'A pergola over a seating area on a porcelain patio',
+  1405,
+  1054,
+);
+
+export const seasonPhoto = photo(
+  'project-screens',
+  'Garden screens behind a planted border and a patio',
+  1600,
+  1200,
+);
+
 export interface HeroScene {
   photo: BrandPhoto;
   topic: string;

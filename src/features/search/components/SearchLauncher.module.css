@@ -1,18 +1,21 @@
 /* An underline field, as in the header of look 4. */
 .search {
   width: 100%;
-  max-width: 36rem;
 }
 
+/* A grey filled box, as the designer drew it. */
 .box {
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--color-ink);
-  transition: border-color var(--motion-fast) var(--motion-ease);
+  gap: var(--space-2);
+  min-height: 3rem;
+  padding-inline: var(--space-3) var(--space-4);
+  background: color-mix(in srgb, var(--color-silver) 50%, var(--color-white));
+  transition: background-color var(--motion-fast) var(--motion-ease);
 }
 
 .box:hover {
-  border-bottom-color: var(--color-brand600);
+  background: var(--color-silver);
 }
 
 .box:focus-within {
@@ -29,7 +32,7 @@
   background: none;
   color: var(--color-ink);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   outline: none;
 }
 
@@ -45,7 +48,7 @@
   min-height: var(--target-min);
   border: 0;
   background: none;
-  color: var(--color-ink);
+  color: var(--color-ink-muted);
   cursor: pointer;
 }
 

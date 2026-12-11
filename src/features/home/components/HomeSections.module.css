@@ -1,5 +1,32 @@
+/* The designer's homepage: white, with full-width bands of grey, sand and stone between. */
+.home {
+  padding-bottom: var(--space-12);
+  background: var(--color-white);
+}
+
 .section {
   padding: var(--space-12) var(--layout-gutter-mobile) 0;
+}
+
+.band {
+  margin-top: var(--space-12);
+  padding: var(--space-12) var(--layout-gutter-mobile);
+}
+
+.band > .section {
+  padding: 0;
+}
+
+.greyBand {
+  background: var(--color-silver);
+}
+
+.sandBand {
+  background: var(--color-sand);
+}
+
+.stoneBand {
+  background: var(--color-stone);
 }
 
 .head {
@@ -15,17 +42,29 @@
   margin: 0;
 }
 
-.headRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
+.section > .head,
+.band > .head {
+  margin-bottom: var(--space-8);
 }
 
-.section > .head {
-  margin-bottom: var(--space-6);
+.centred {
+  justify-items: center;
+  text-align: center;
+}
+
+.centred h2 {
+  font-size: clamp(2.25rem, 1.6rem + 2.2vw, 3.75rem);
+  line-height: 1.05;
+}
+
+.intro {
+  max-width: 44em;
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.centred .intro {
+  color: var(--color-ink);
 }
 
 .grid {
@@ -55,7 +94,8 @@
   box-shadow: var(--shadow-card);
 }
 
-.tile:has(.tileLink:focus-visible) {
+.tile:has(.tileLink:focus-visible),
+.overlayTile:has(.tileLink:focus-visible) {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
 }
@@ -121,126 +161,194 @@
   color: var(--color-stone);
 }
 
-/* This season: one white frame. */
-.season {
+/* Collections: the photo fills the tile and its name sits over the foot of it. */
+.overlayTile {
+  position: relative;
   display: grid;
-  gap: var(--space-4);
-  justify-items: start;
-  padding: var(--space-8) var(--space-6);
-}
-
-.seasonText {
-  max-width: 40em;
-  margin: 0;
-  color: var(--color-ink-muted);
-}
-
-/* A photo beside text. */
-.story {
-  display: grid;
-  align-content: start;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-3) var(--space-8);
-}
-
-.storyPhoto {
+  align-items: end;
   overflow: hidden;
-  border-radius: 4px;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 7 / 8;
+  background: var(--color-brand950);
 }
 
-.storyPhoto img {
-  display: block;
-  width: 100%;
-  height: 100%;
+.overlayTile img {
   object-fit: cover;
   transition: scale 0.8s var(--motion-ease);
 }
 
-.story:hover .storyPhoto img {
-  scale: 1.04;
+.overlayTile::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 0;
+  background: linear-gradient(to top, rgb(20 10 20 / 0.5), transparent);
+  pointer-events: none;
 }
 
-.storyText {
+.overlayTile:has(.tileLink:hover) img {
+  scale: 1.05;
+}
+
+.overlayTitle {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: var(--space-4) var(--space-3) var(--space-6);
+  font-size: clamp(1.375rem, 1rem + 1vw, 2.25rem);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.overlayTitle .tileLink {
+  color: var(--color-white);
+}
+
+/* Why Talasey: a photo beside the heading on aubergine, then the numbers and reasons. */
+.whyFeature {
   display: grid;
-  justify-items: start;
-  gap: var(--space-3);
-  padding-inline: var(--space-4);
 }
 
-.storyText > * {
+.whyPhoto {
+  position: relative;
+  min-height: 16rem;
+}
+
+.whyPhoto img {
+  object-fit: cover;
+}
+
+.whyPanel {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-6);
+  background: var(--color-brand950);
+  color: var(--color-white);
+  text-align: center;
+}
+
+.whyPanel > * {
   margin: 0;
 }
 
-.storyText h2 {
-  font-size: 1.75rem;
-  font-weight: 350;
+.whyPanel :global(.eyebrow) {
+  color: var(--color-white);
 }
 
-.storyText p:not(:global(.eyebrow)) {
-  color: var(--color-ink-muted);
+.whyPanel h2 {
+  max-width: 12em;
+  color: var(--color-white);
+  font-size: clamp(2.25rem, 1.6rem + 2.2vw, 3.75rem);
+  line-height: 1.1;
 }
 
-.intro {
-  max-width: 44em;
-  margin: 0;
-  color: var(--color-ink-muted);
-}
-
-/* Why Talasey: four reasons and the numbers behind them. */
-.why {
+.whyColumns {
   display: grid;
-  gap: var(--space-8);
-  padding: var(--space-8) var(--space-6);
-}
-
-.points {
-  display: grid;
-  gap: var(--space-6);
-  margin: 0;
+  gap: var(--space-8) var(--space-6);
+  margin: var(--space-12) 0 0;
   padding: 0;
   list-style: none;
+  text-align: center;
 }
 
-.points h3 {
-  margin: 0 0 var(--space-2);
-  font-size: 1.25rem;
-}
-
-.points p {
-  margin: 0;
-  color: var(--color-ink-muted);
-}
-
-.stats {
+.whyColumns li {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6);
+  align-content: start;
+  justify-items: center;
+}
+
+.whyColumns h3 {
+  max-width: 11em;
+  margin: var(--space-6) 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: 1.5rem;
+  font-weight: var(--font-weight-light);
+  line-height: 1.2;
+}
+
+.whyColumns p {
+  max-width: 17em;
   margin: 0;
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--color-line);
 }
 
-.stats > div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--space-1);
+.stat {
+  display: grid;
+  justify-items: center;
 }
 
-.stats dt {
-  color: var(--color-ink-muted);
-  font-size: var(--font-size-small);
-}
-
-.stats dd {
-  margin: 0;
+.statValue {
   color: var(--color-brand950);
   font-family: var(--font-display);
-  font-size: 2.5rem;
+  font-size: clamp(3rem, 2.2rem + 2.4vw, 4.5rem);
   line-height: 1;
 }
 
-/* The four planning steps. */
+.statValue sup {
+  margin-left: 0.05em;
+  font-size: 0.4em;
+  vertical-align: 1.2em;
+}
+
+.statLabel {
+  color: var(--color-brand950);
+  font-size: 1.0625rem;
+}
+
+/* Featured products: one row that scrolls sideways, with arrows either side. */
+.carousel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+
+.track {
+  display: grid;
+  grid-auto-columns: calc((100% - var(--space-4)) / 1.6);
+  grid-auto-flow: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0 0 var(--space-2);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track > li {
+  display: grid;
+  scroll-snap-align: start;
+}
+
+.arrow {
+  display: none;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}
+
+.arrow:hover:not(:disabled) {
+  color: var(--color-brand950);
+}
+
+.arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.previous svg {
+  rotate: 90deg;
+}
+
+.next svg {
+  rotate: -90deg;
+}
+
+/* The four planning steps, each on its own white card. */
 .steps {
   display: grid;
   gap: var(--space-4);
@@ -252,35 +360,145 @@
 .steps > li {
   display: grid;
   align-content: start;
-  gap: var(--space-3);
-  padding: var(--space-6);
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-6);
+  background: var(--color-white);
+  text-align: center;
 }
 
 .steps h3 {
   margin: 0;
+  font-family: var(--font-body);
   font-size: 1.5rem;
+  font-weight: var(--font-weight-light);
 }
 
 .stepNumber {
-  color: var(--color-brand600);
+  color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: 4rem;
   line-height: 1;
 }
 
 .stepLinks {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-2);
-  margin: 0;
+  margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
 }
 
-/* Latest articles. */
+/* Thin outlined pills, as the designer drew the links. */
+.pill,
+.lightPill,
+.darkPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-ink-muted);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: 1rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) var(--motion-ease);
+}
+
+.pill:hover,
+.lightPill:hover {
+  background: var(--color-brand950);
+  border-color: var(--color-brand950);
+  color: var(--color-white);
+}
+
+.lightPill {
+  min-height: var(--target-min);
+  padding-inline: var(--space-6);
+  border-color: var(--color-white);
+  color: var(--color-brand950);
+  font-size: 1.0625rem;
+}
+
+.darkPill {
+  min-height: var(--target-min);
+  padding-inline: var(--space-6);
+  border-color: var(--color-brand950);
+  background: var(--color-brand950);
+  color: var(--color-white);
+  font-size: 1.0625rem;
+}
+
+.darkPill:hover {
+  background: var(--color-brand600);
+  border-color: var(--color-brand600);
+  color: var(--color-white);
+}
+
+/* This season: a photo beside the offer on aubergine. */
+.season {
+  display: grid;
+}
+
+.seasonPhoto {
+  position: relative;
+  min-height: 16rem;
+}
+
+.seasonPhoto img {
+  object-fit: cover;
+}
+
+.seasonPanel {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-6);
+  background: var(--color-brand950);
+  color: var(--color-white);
+  text-align: center;
+}
+
+.seasonPanel > * {
+  margin: 0;
+}
+
+.seasonPanel :global(.eyebrow) {
+  color: var(--color-white);
+  font-size: 1.125rem;
+  letter-spacing: 0.02em;
+}
+
+.seasonPanel h2 {
+  color: var(--color-white);
+  font-size: clamp(2.25rem, 1.6rem + 2.2vw, 3.75rem);
+  line-height: 1.05;
+}
+
+.seasonPanel p {
+  max-width: 34em;
+  color: var(--color-white);
+}
+
+/* Latest articles: photo, topic, title, a few words and a Read article pill. */
+.newsHead {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
 .news {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-12) var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -289,38 +507,108 @@
 .newsCard {
   position: relative;
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto auto 1fr auto;
+  justify-items: center;
   gap: var(--space-3);
-  padding: var(--space-6);
+  text-align: center;
 }
 
 .newsCard > * {
   margin: 0;
 }
 
+.newsPhoto {
+  position: relative;
+  justify-self: stretch;
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+  aspect-ratio: 3 / 2;
+  background: var(--color-silver);
+}
+
+.newsPhoto img {
+  object-fit: cover;
+  transition: scale 0.8s var(--motion-ease);
+}
+
+.newsCard:has(.tileLink:hover) .newsPhoto img {
+  scale: 1.04;
+}
+
 .newsCard h3 {
-  font-size: 1.375rem;
+  max-width: 16em;
+  font-family: var(--font-body);
+  font-size: 1.625rem;
+  font-weight: var(--font-weight-light);
+  line-height: 1.15;
 }
 
-.newsCard p:not(:global(.eyebrow)) {
-  color: var(--color-ink-muted);
-}
-
-.readMore {
-  color: var(--color-brand600);
-  font-weight: var(--font-weight-semibold);
+.newsCard:has(.tileLink:hover) h3 {
   text-decoration: underline;
+  text-decoration-thickness: 1px;
 }
 
-/* Samples and brochures. */
+.newsCard:has(.tileLink:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.newsSummary {
+  max-width: 28em;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.newsCard .pill {
+  margin-top: var(--space-2);
+}
+
+/* Samples and brochures: a photo to the screen's edge beside the offer on grey. */
 .samples {
-  align-items: center;
+  display: grid;
+  margin-top: var(--space-16);
+  background: color-mix(in srgb, var(--color-silver) 75%, var(--color-white));
 }
 
-.ticks {
+.samplesPhoto {
+  position: relative;
+  min-height: 18rem;
+}
+
+.samplesPhoto img {
+  object-fit: cover;
+}
+
+.samplesText {
   display: grid;
-  gap: var(--space-2) var(--space-6);
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--layout-gutter-mobile);
+  text-align: center;
+}
+
+.samplesText > * {
   margin: 0;
+}
+
+.samplesText h2 {
+  font-size: clamp(2.25rem, 1.6rem + 2.2vw, 3.75rem);
+  line-height: 1.05;
+}
+
+.samplesText p:not(:global(.eyebrow)) {
+  max-width: 40em;
+}
+
+.samplesText .ticks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3) var(--space-8);
+  margin-block: var(--space-4);
   padding: 0;
   list-style: none;
 }
@@ -329,17 +617,20 @@
   display: flex;
   gap: var(--space-2);
   align-items: center;
+  font-size: 1.0625rem;
 }
 
 .ticks svg {
   flex: none;
-  color: var(--color-brand600);
+  color: var(--color-brand950);
 }
 
+.samplesActions,
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  justify-content: center;
+  gap: var(--space-3) var(--space-6);
 }
 
 /* The closing call to action. */
@@ -361,10 +652,6 @@
   max-width: 42em;
   color: var(--color-stone);
   opacity: 0.85;
-}
-
-.closing .actions {
-  justify-content: center;
 }
 
 .closing :global(.button) {
@@ -405,18 +692,13 @@
     display: inline-grid;
   }
 
-  .points,
-  .steps,
-  .news {
+  .whyColumns,
+  .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .ticks {
-    grid-template-columns: repeat(2, minmax(0, max-content));
+  .track {
+    grid-auto-columns: calc((100% - var(--space-4) * 2) / 3);
   }
 }
 
@@ -425,8 +707,14 @@
     padding: var(--space-16) var(--layout-gutter-desktop) 0;
   }
 
+  .band {
+    margin-top: var(--space-16);
+    padding: var(--space-16) var(--layout-gutter-desktop);
+  }
+
   .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
   }
 
   .grid.gridThree {
@@ -437,13 +725,47 @@
     aspect-ratio: 4 / 3;
   }
 
-  .why {
-    padding: var(--space-12);
+  .whyFeature,
+  .season {
+    grid-template-columns: 55fr 45fr;
+    min-height: 27rem;
   }
 
-  .points,
+  .whyColumns,
   .steps {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .steps {
+    gap: var(--space-8);
+  }
+
+  .carousel {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-4);
+    margin-inline: calc(-1 * (var(--target-min) + var(--space-4)));
+  }
+
+  .arrow {
+    display: grid;
+  }
+
+  .track {
+    grid-auto-columns: calc((100% - var(--space-6) * 3) / 4);
+    gap: var(--space-6);
+  }
+
+  .newsHead {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+  }
+
+  .newsHead .head {
+    grid-column: 2;
+  }
+
+  .newsHead > .pill {
+    justify-self: end;
   }
 
   .news {
@@ -451,14 +773,12 @@
   }
 
   .samples {
-    grid-template-columns: 1fr 1fr;
-    padding-bottom: var(--space-3);
+    grid-template-columns: 43fr 57fr;
+    min-height: 34rem;
   }
 
-  .season {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto;
-    align-items: center;
-    padding: var(--space-8) var(--space-12);
+  .samplesText {
+    padding: var(--space-16) var(--space-12);
   }
 
   .closing {

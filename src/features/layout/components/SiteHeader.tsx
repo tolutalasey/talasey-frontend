@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { rangePhoto } from '@/features/catalogue';
 import { SearchLauncher } from '@/features/search';
 import { Section } from '@/lib/problems/Section';
-import { AccountIcon, ChevronIcon } from '@/ui/icons';
+import { AccountIcon } from '@/ui/icons';
 import { getNavigation, getSiteSettings } from '../loaders.server';
 import type { MenuItem, MenuSection } from '../navigation';
 import { MenuBehaviour } from './MenuBehaviour';
@@ -36,19 +36,15 @@ function Menu({ item }: { item: MenuItem }) {
   const [first] = links;
   return (
     <details className={styles.menu} name="main-menu">
-      <summary>
-        {item.label} <ChevronIcon className={styles.chevron} width={12} height={12} />
-      </summary>
+      <summary data-label={item.label}>{item.label}</summary>
       <Section area="shop" label={`${item.label} menu`} hideWhenFailed>
         <MenuPanel
-          title={item.label}
           verb="Explore"
           links={links}
           feature={{
             image: first?.image ?? '/images/brand/samples-mixed.jpg',
             heading: first?.label ?? item.label,
             href: first?.href ?? '/',
-            action: `Explore ${(first?.label ?? item.label).toLowerCase()}`,
           }}
         />
       </Section>
@@ -81,11 +77,6 @@ export async function SiteHeader({ bag }: { bag: ReactNode }) {
         )}
       </div>
       <div className={styles.bar}>
-        <div className={styles.search}>
-          <Section area="shop" label="Header search" hideWhenFailed>
-            <SearchLauncher />
-          </Section>
-        </div>
         <NextLink href="/" className={styles.logo}>
           <Image
             src="/images/brand/talasey-logo.png"
@@ -96,14 +87,24 @@ export async function SiteHeader({ bag }: { bag: ReactNode }) {
             priority
           />
         </NextLink>
+        <div className={styles.search}>
+          <Section area="shop" label="Header search" hideWhenFailed>
+            <SearchLauncher />
+          </Section>
+        </div>
         <div className={styles.actions}>
-          <NextLink href="/account/" className={styles.action}>
-            Log in / join
-          </NextLink>
           <NextLink href="/account/" className={styles.iconLink} aria-label="Your account">
-            <AccountIcon width={22} height={22} strokeWidth={1.6} />
+            <AccountIcon width={24} height={24} strokeWidth={1.6} />
           </NextLink>
           {bag}
+          <div className={styles.offers}>
+            <NextLink href="/brochures/" className={styles.brochures}>
+              Brochures
+            </NextLink>
+            <NextLink href="/samples/" className={styles.samples}>
+              Free Samples
+            </NextLink>
+          </div>
           <MobileMenu navigation={navigation} />
         </div>
       </div>
@@ -111,9 +112,6 @@ export async function SiteHeader({ bag }: { bag: ReactNode }) {
         <Section area="shop" label="Menu behaviour" hideWhenFailed>
           <MenuBehaviour navId="main-nav" />
         </Section>
-        <NextLink href="/samples/" className={`${styles.navLink} ${styles.samplesLink}`}>
-          Free samples
-        </NextLink>
         {navigation.menu.map((item) => (
           <Menu key={item.label} item={item} />
         ))}

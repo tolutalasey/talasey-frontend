@@ -94,7 +94,7 @@ const kindsOf = (record: SearchRecord) =>
 // stock. Range and brand names are left out, as Amy asked: filters stay generic. Thickness, slip rating, use and coverage aren't in the product data yet, so those
 // facets wait for it; a facet with no values is never shown.
 export const FACETS: Facet[] = [
-  { id: 'type', label: 'Type', valuesOf: kindsOf },
+  { id: 'type', label: 'Material', valuesOf: kindsOf },
   {
     id: 'colour',
     label: 'Colour',

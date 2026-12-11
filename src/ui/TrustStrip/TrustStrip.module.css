@@ -85,3 +85,45 @@
   color: var(--color-brand600);
   text-decoration: underline;
 }
+
+/* The homepage's promises: on white, each one centred under its icon, with no frames. */
+.centred {
+  padding-block: var(--space-8);
+  background: var(--color-white);
+}
+
+.centred .item {
+  grid-template-columns: 1fr;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  box-shadow: none;
+  text-align: center;
+}
+
+.centred .item:hover {
+  background: none;
+}
+
+.centred .ring {
+  grid-row: auto;
+  width: auto;
+  height: auto;
+  margin-bottom: var(--space-2);
+  background: none;
+}
+
+.centred .item:hover .ring {
+  background: none;
+}
+
+.centred .title {
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-regular);
+}
+
+.centred .text {
+  color: var(--color-ink);
+  font-size: 1rem;
+}

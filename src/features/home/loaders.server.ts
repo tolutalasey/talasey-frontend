@@ -23,5 +23,6 @@ export async function getLatestNews(): Promise<NewsItem[]> {
     topic: post.categories[0] ?? 'News',
     summary: post.excerpt,
     href: newsPostPath(post),
+    photo: post.photo ? { src: post.photo.src, alt: post.photo.alt } : null,
   }));
 }

@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import NextLink from 'next/link';
 import { useState } from 'react';
-import { ArrowIcon } from '@/ui/icons';
 import styles from './SiteChrome.module.css';
 
 export interface MenuLink {
@@ -18,80 +17,70 @@ interface Feature {
   image: string;
   heading: string;
   href: string;
-  action: string;
 }
 
 interface MenuPanelProps {
-  title: string;
   links: MenuLink[];
   feature: Feature;
-  // The word before a link's name on the card, such as Shop or Plan.
+  // The word before a group's name on the photo, such as Explore.
   verb: string;
 }
 
-// Drops below the header as a white frame: the links in columns, and one card to the side. The
-// card shows the link under the pointer, or in focus, and goes back to its own offer after.
-export function MenuPanel({ title, links, feature, verb }: MenuPanelProps) {
+// Drops below the header across the full width: each group's name in bold with its links under
+// it, flowing into columns, and a photo to the side. The photo shows the group under the
+// pointer, or in focus, and goes back to the first group after.
+export function MenuPanel({ links, feature, verb }: MenuPanelProps) {
   const [active, setActive] = useState<MenuLink | null>(null);
   const shown: Feature = active
-    ? {
-        image: active.image,
-        heading: active.label,
-        href: active.href,
-        action: `${verb} ${active.label.toLowerCase()}`,
-      }
+    ? { image: active.image, heading: active.label, href: active.href }
     : feature;
 
   return (
     <div className={styles.panel}>
       <div className={styles.panelInner} onPointerLeave={() => setActive(null)}>
-        <div>
-          <p className="eyebrow">{title}</p>
-          <ul className={styles.menuList}>
-            {links.map((link) => (
-              <li key={link.href + link.label}>
-                <NextLink
-                  href={link.href}
-                  onPointerEnter={() => setActive(link)}
-                  onFocus={() => setActive(link)}
-                >
-                  {link.label}
-                  <ArrowIcon width={14} height={14} />
-                </NextLink>
-                {link.children && link.children.length > 0 && (
-                  <ul className={styles.subList}>
-                    {link.children.map((child) => (
-                      <li key={child.href + child.label}>
-                        <NextLink
-                          href={child.href}
-                          onPointerEnter={() => setActive(link)}
-                          onFocus={() => setActive(link)}
-                        >
-                          {child.label}
-                        </NextLink>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className={styles.menuList}>
+          {links.map((link) => (
+            <li key={link.href + link.label} className={styles.menuGroup}>
+              <NextLink
+                href={link.href}
+                className={styles.groupLink}
+                onPointerEnter={() => setActive(link)}
+                onFocus={() => setActive(link)}
+              >
+                {link.label}
+              </NextLink>
+              {link.children && link.children.length > 0 && (
+                <ul className={styles.subList}>
+                  {link.children.map((child) => (
+                    <li key={child.href + child.label}>
+                      <NextLink
+                        href={child.href}
+                        onPointerEnter={() => setActive(link)}
+                        onFocus={() => setActive(link)}
+                      >
+                        {child.label}
+                      </NextLink>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
         <NextLink href={shown.href} className={styles.feature}>
-          <span className={styles.featurePhoto}>
-            {[feature, ...links].map((item) => (
-              <Image
-                key={item.image + ('href' in item ? item.href : '')}
-                src={item.image}
-                alt=""
-                fill
-                sizes="22rem"
-                data-shown={item.image === shown.image || undefined}
-              />
-            ))}
-          </span>
-          <strong className={styles.featureHeading}>{shown.heading}</strong>
-          <span className={styles.featureAction}>{shown.action} →</span>
+          {[feature, ...links].map((item) => (
+            <Image
+              key={item.image + item.href}
+              src={item.image}
+              alt=""
+              fill
+              sizes="(min-width: 64rem) 32vw, 100vw"
+              data-shown={item.image === shown.image || undefined}
+            />
+          ))}
+          <strong className={styles.featureHeading}>
+            {verb} {shown.heading}
+          </strong>
         </NextLink>
       </div>
     </div>

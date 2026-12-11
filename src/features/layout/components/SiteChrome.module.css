@@ -1,8 +1,9 @@
-/* Look 4: the header sits on the stone page. Search, logo in the middle, the bag on the right,
-   and the menus centred underneath in small capitals. */
+/* The designer's header: white, the logo on the left, a wide grey search, the account and bag
+   icons, then Brochures and Free Samples side by side. The menus spread across underneath. */
 .header {
   position: relative;
   z-index: 20;
+  background: var(--color-white);
 }
 
 /* Contact details and quick links above the logo, like the current site. */
@@ -53,7 +54,7 @@
     'search search';
   align-items: center;
   gap: var(--space-3) var(--space-4);
-  padding: var(--space-3) var(--layout-gutter-mobile) var(--space-2);
+  padding: var(--space-3) var(--layout-gutter-mobile);
 }
 
 .logo {
@@ -77,18 +78,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-4);
-}
-
-.action {
-  display: none;
-  color: var(--color-ink);
-  font-size: 0.9375rem;
-  text-decoration: none;
-}
-
-.action:hover {
-  color: var(--color-brand600);
+  gap: var(--space-2);
 }
 
 .iconLink {
@@ -96,35 +86,70 @@
   place-items: center;
   min-width: var(--target-min);
   min-height: var(--target-min);
-  border-radius: 999px;
   color: var(--color-ink);
 }
 
 .iconLink:hover {
-  background: var(--color-white);
+  color: var(--color-brand600);
 }
 
 .bag {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--target-min);
   min-height: var(--target-min);
-  padding-inline: var(--space-2);
-  border-radius: 999px;
   color: var(--color-ink);
-  font-size: 0.9375rem;
   text-decoration: none;
-  transition: background-color var(--motion-fast) var(--motion-ease);
 }
 
 .bag:hover {
-  background: var(--color-white);
-  color: var(--color-ink);
+  color: var(--color-brand600);
 }
 
-.bagWord {
+.bag .count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+}
+
+.offers {
   display: none;
+}
+
+.brochures,
+.samples {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding-inline: var(--space-6);
+  color: var(--color-white);
+  font-size: 1rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--motion-fast) var(--motion-ease);
+}
+
+.brochures {
+  background: var(--color-brand600);
+}
+
+.samples {
+  background: var(--color-brand950);
+}
+
+.brochures:hover {
+  background: var(--color-brand800);
+  color: var(--color-white);
+}
+
+.samples:hover {
+  background: var(--color-brand800);
+  color: var(--color-white);
+}
+
+.offers a:focus-visible {
+  outline-offset: 2px;
 }
 
 .count {
@@ -242,10 +267,6 @@
 
 .nav {
   display: none;
-  gap: var(--space-6);
-  padding: 0 var(--layout-gutter-mobile) var(--space-3);
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .menu > summary,
@@ -253,27 +274,23 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
   min-height: var(--target-min);
   color: var(--color-ink);
-  font-size: 0.75rem;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.2em;
+  font-size: 1.0625rem;
   text-decoration: none;
-  text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
 }
 
-/* A line draws under the item on hover and stays while its menu is open. */
+/* A line draws under the item on hover and stays, with the name in bold, while its menu is open. */
 .menu > summary::after,
 .navLink::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 8px;
-  height: 1px;
+  bottom: 6px;
+  height: 2px;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
@@ -287,30 +304,30 @@
   transform: scaleX(1);
 }
 
-.navLink:hover,
-.menu > summary:hover {
-  color: var(--color-ink);
+.menu[open] > summary,
+.navLink[aria-current] {
+  color: var(--color-brand950);
+  font-weight: var(--font-weight-semibold);
 }
 
-.samplesLink,
-.samplesLink:hover {
-  color: var(--color-brand600);
-}
-
+/* Bold text is wider, so each name keeps room for it and the row does not shift. */
 .menu > summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   list-style: none;
+}
+
+.menu > summary::before {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  font-weight: var(--font-weight-semibold);
+  visibility: hidden;
 }
 
 .menu > summary::-webkit-details-marker {
   display: none;
-}
-
-.chevron {
-  transition: rotate var(--motion-medium) var(--motion-ease);
-}
-
-.menu[open] .chevron {
-  rotate: 180deg;
 }
 
 .panel {
@@ -318,7 +335,9 @@
   top: 100%;
   left: 0;
   right: 0;
-  padding: 0 var(--layout-gutter-mobile);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-white);
+  box-shadow: 0 24px 40px rgb(31 2 29 / 0.12);
 }
 
 .menu[open] .panel {
@@ -334,94 +353,62 @@
 
 .panelInner {
   display: grid;
-  gap: var(--space-6);
-  max-height: calc(100vh - 10rem);
+  gap: var(--space-8);
+  max-height: calc(100vh - 12rem);
   overflow: auto;
-  padding: var(--space-6);
-  border-radius: var(--radius-card);
-  background: var(--color-white);
-  box-shadow: var(--shadow-card);
-}
-
-.panelInner :global(.eyebrow) {
-  margin: 0 0 var(--space-3);
+  padding: var(--space-8) var(--layout-gutter-mobile);
 }
 
 .menuList {
-  display: grid;
-  gap: 0 var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.menuList a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: var(--target-min);
-  border-bottom: 1px solid var(--color-line);
-  color: var(--color-ink);
-  text-decoration: none;
+.menuGroup {
+  break-inside: avoid;
+  padding-bottom: var(--space-6);
 }
 
-.menuList a svg {
-  opacity: 0;
-  translate: -4px 0;
-  transition:
-    opacity var(--motion-fast) var(--motion-ease),
-    translate var(--motion-medium) var(--motion-ease);
+.menuList a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.125rem;
+  color: var(--color-ink);
+  font-size: 1.0625rem;
+  text-decoration: none;
 }
 
 .menuList a:hover {
   color: var(--color-brand600);
+  text-decoration: underline;
 }
 
-.menuList a:hover svg,
-.menuList a:focus-visible svg {
-  opacity: 1;
-  translate: 0 0;
+.menuList .groupLink {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-bold);
 }
 
 .subList {
   display: grid;
-  margin: var(--space-1) 0 var(--space-3);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.subList a {
-  min-height: 2.25rem;
-  border-bottom: 0;
-  color: var(--color-ink-muted);
-  font-size: 0.875rem;
-}
-
+/* The photo, with "Explore …" over its lower left in the display face. */
 .feature {
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-3) var(--space-4);
-  border-radius: var(--radius-card);
-  background: var(--color-stone);
-  color: var(--color-ink);
-  text-decoration: none;
-}
-
-.featurePhoto {
   position: relative;
   display: block;
   overflow: hidden;
-  border-radius: 4px;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
+  background: var(--color-brand950);
+  color: var(--color-white);
+  text-decoration: none;
 }
 
-/* Every photo is loaded with the menu and the one for the hovered link fades in. */
-.featurePhoto img {
-  display: block;
-  width: 100%;
-  height: 100%;
+/* Every photo is loaded with the menu and the one for the hovered group fades in. */
+.feature img {
   object-fit: cover;
   opacity: 0;
   transition:
@@ -429,77 +416,111 @@
     scale 0.8s var(--motion-ease);
 }
 
-.featurePhoto img[data-shown] {
+.feature img[data-shown] {
   opacity: 1;
 }
 
-.feature:hover .featurePhoto img {
-  scale: 1.05;
+.feature:hover img {
+  scale: 1.04;
+}
+
+.feature::after {
+  content: '';
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.35), transparent);
 }
 
 .featureHeading {
-  padding-inline: var(--space-2);
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  bottom: var(--space-6);
+  z-index: 1;
   font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: 350;
-  line-height: 1.2;
+  font-size: clamp(1.5rem, 1rem + 1vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.15;
 }
 
-.featureAction {
-  padding-inline: var(--space-2);
-  color: var(--color-brand600);
-  font-weight: var(--font-weight-semibold);
+.feature:hover,
+.feature:focus-visible {
+  color: var(--color-white);
 }
 
-.feature:hover {
-  color: var(--color-ink);
-}
-
-/* Footer: a rounded aubergine panel inset from the page edges. */
+/* Footer: aubergine across the screen, as the designer drew it. */
 .footer {
   margin-top: auto;
   padding: var(--space-12) var(--layout-gutter-mobile) var(--space-6);
+  background: var(--color-brand950);
+  color: var(--color-white);
 }
 
 .footerInner {
   display: grid;
-  justify-items: center;
+  gap: var(--space-12);
+}
+
+.footerAbout {
+  display: grid;
+  justify-items: start;
+  align-content: start;
   gap: var(--space-6);
-  padding: var(--space-12) var(--space-6) var(--space-8);
-  border-radius: var(--radius-card);
-  background: var(--color-brand950);
-  color: var(--color-stone);
-  text-align: center;
 }
 
 .footerLogo {
   width: auto;
-  height: 2.75rem;
+  height: 3.25rem;
 }
 
 .footerLine {
-  max-width: 30em;
+  max-width: 36em;
   margin: 0;
+  color: var(--color-white);
+  font-weight: var(--font-weight-light);
+  line-height: 1.8;
+}
+
+.followHeading,
+.footerColumns h2 {
+  margin: 0 0 var(--space-4);
+  color: var(--color-white);
+  font-family: var(--font-body);
+  font-size: 1.375rem;
+  font-weight: var(--font-weight-light);
+}
+
+.followHeading {
+  margin-bottom: var(--space-2);
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.socials a {
+  display: grid;
+  place-items: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  margin-left: -0.75rem;
+  margin-right: 0.75rem;
+  color: var(--color-white);
+}
+
+.socials a:hover {
   color: var(--color-stone-muted);
-  font-weight: 300;
 }
 
 .footerColumns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   gap: var(--space-8) var(--space-6);
-  width: 100%;
-  text-align: left;
-}
-
-.footerColumns h2 {
-  margin: 0 0 var(--space-3);
-  color: var(--color-white);
-  font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
 }
 
 .footerColumns ul {
@@ -510,20 +531,33 @@
   list-style: none;
 }
 
-.footerColumns address {
-  margin: 0 0 var(--space-2);
-  color: var(--color-stone-muted);
-  font-size: 0.875rem;
+.footerColumns address,
+.footerColumns li {
+  color: var(--color-white);
+  font-size: 0.9375rem;
   font-style: normal;
-  white-space: pre-line;
+  font-weight: var(--font-weight-light);
+}
+
+.footerColumns li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.3em;
+}
+
+.footerColumns address {
+  max-width: 18em;
+  margin: 0 0 var(--space-4);
+  line-height: 1.9;
 }
 
 .footerColumns a {
   display: inline-flex;
   align-items: center;
   min-height: 2rem;
-  color: var(--color-stone);
-  font-size: 0.875rem;
+  color: var(--color-white);
+  font-size: 0.9375rem;
   text-decoration: none;
 }
 
@@ -532,24 +566,30 @@
   text-decoration: underline;
 }
 
+.footerBase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-12);
+  padding-top: var(--space-4);
+  border-top: 1px solid rgb(255 255 255 / 0.15);
+}
+
 .footerLinks {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--space-2) var(--space-8);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
 }
 
 .footerLinks > * {
   display: inline-flex;
   align-items: center;
   min-height: var(--target-min);
-  color: var(--color-stone);
-  letter-spacing: inherit;
+  color: var(--color-stone-muted);
   text-decoration: none;
-  text-transform: inherit;
 }
 
 .footerLinks > *:hover {
@@ -557,7 +597,8 @@
   text-decoration: underline;
 }
 
-.footer a:focus-visible {
+.footer a:focus-visible,
+.footer button:focus-visible {
   outline-color: var(--focus-ring-color-on-dark);
 }
 
@@ -567,48 +608,20 @@
   font-size: 0.8125rem;
 }
 
-@media (min-width: 48rem) {
-  .menuList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .panelInner {
-    grid-template-columns: minmax(0, 1fr) 22rem;
-    padding: var(--space-8);
-  }
-}
-
-@media (min-width: 64rem) and (max-width: 88rem) {
-  .menu > summary,
-  .navLink {
-    font-size: 0.6875rem;
-    letter-spacing: 0.1em;
-  }
-}
-
 @media (min-width: 64rem) {
   .bar {
-    grid-template-columns: 1fr auto 1fr;
-    grid-template-areas: 'search logo actions';
-    padding: var(--space-6) var(--layout-gutter-desktop) var(--space-2);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'logo search actions';
+    gap: var(--space-8);
+    padding: var(--space-8) var(--layout-gutter-desktop) var(--space-4);
   }
 
   .logo {
-    height: 3rem;
+    height: 3.25rem;
   }
 
   .search {
-    max-width: 20rem;
-  }
-
-  .action,
-  .bagWord {
-    display: inline;
-  }
-
-  .iconLink,
-  .samplesLink {
-    display: none;
+    padding-inline: var(--space-4);
   }
 
   .topBar {
@@ -620,7 +633,12 @@
   }
 
   .actions {
-    gap: var(--space-6);
+    gap: var(--space-4);
+  }
+
+  .offers {
+    display: flex;
+    margin-left: var(--space-4);
   }
 
   .mobileMenu {
@@ -629,36 +647,52 @@
 
   .nav {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0 clamp(1rem, 1.9vw, 2.5rem);
-    padding: 0 var(--layout-gutter-desktop) var(--space-4);
-    overflow: visible;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: 0 var(--layout-gutter-desktop) var(--space-3);
   }
 
-  .panel {
-    padding: 0 var(--layout-gutter-desktop);
+  .panelInner {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 32%);
+    padding: var(--space-8) var(--layout-gutter-desktop) var(--space-12);
   }
 
   .menuList {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    columns: 3 12rem;
+    column-gap: var(--space-8);
+  }
+
+  .feature {
+    align-self: start;
+    aspect-ratio: 1.9;
   }
 
   .footer {
-    padding: var(--space-16) var(--layout-gutter-desktop) var(--space-8);
+    padding: var(--space-16) var(--layout-gutter-desktop) var(--space-6);
   }
 
   .footerInner {
-    padding: var(--space-12) var(--space-12) var(--space-8);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-12);
   }
 
   .footerColumns {
-    grid-template-columns: repeat(5, auto);
+    grid-template-columns: repeat(4, auto);
     justify-content: space-between;
   }
 
   .footerColumns a,
-  .footerColumns h2 {
+  .footerColumns h2,
+  .footerColumns li {
     white-space: nowrap;
+  }
+
+  .footerColumns li {
+    flex-wrap: nowrap;
+  }
+
+  .footerColumns address {
+    width: 17em;
   }
 }

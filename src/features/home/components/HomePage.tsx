@@ -9,6 +9,7 @@ import { PlanningSteps } from './PlanningSteps';
 import { SamplesBlock } from './SamplesBlock';
 import { SeasonalBlock } from './SeasonalBlock';
 import { TileSection } from './TileSection';
+import styles from './HomeSections.module.css';
 import { WhyTalasey } from './WhyTalasey';
 
 export interface HomePageProps {
@@ -28,22 +29,24 @@ const reasonsOf = (content: HomeContent): TrustPoint[] =>
     icon: ICONS[index % ICONS.length] ?? 'truck',
   }));
 
-// In the order of the current talasey.co.uk homepage, with the shop's own sections added.
+// In the order of the designer's homepage, with the shop's own sections kept where they were.
 export function HomePage({ content, season, featured, news }: HomePageProps) {
   return (
-    <>
+    <div className={styles.home}>
       <HomeHero content={content} />
       {!content.hideTrust && (
-        <TrustStrip points={reasonsOf(content)} label="Why buy from Talasey" />
+        <TrustStrip points={reasonsOf(content)} label="Why buy from Talasey" look="centred" />
       )}
       {!content.hideProjects && (
-        <TileSection
-          id="projects-title"
-          eyebrow={content.projectsEyebrow}
-          heading={content.projectsHeading}
-          intro={content.projectsIntro}
-          tiles={content.projectTiles}
-        />
+        <div className={`${styles.band} ${styles.stoneBand}`}>
+          <TileSection
+            id="projects-title"
+            eyebrow={content.projectsEyebrow}
+            heading={content.projectsHeading}
+            intro={content.projectsIntro}
+            tiles={content.projectTiles}
+          />
+        </div>
       )}
       {!content.hideWhy && <WhyTalasey {...content} />}
       {!content.hideCollections && (
@@ -53,6 +56,7 @@ export function HomePage({ content, season, featured, news }: HomePageProps) {
           heading={content.collectionsHeading}
           intro={content.collectionsIntro}
           tiles={content.collections}
+          overlaid
         />
       )}
       {!content.hideFeatured && (
@@ -78,6 +82,6 @@ export function HomePage({ content, season, featured, news }: HomePageProps) {
       )}
       {!content.hideSamples && <SamplesBlock {...content} />}
       {!content.hideClosing && <ClosingBlock {...content} />}
-    </>
+    </div>
   );
 }

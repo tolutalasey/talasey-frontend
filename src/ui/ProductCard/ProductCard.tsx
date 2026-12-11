@@ -53,6 +53,8 @@ export function ProductCard({
   loading = 'lazy',
   actions,
 }: ProductCardProps) {
+  const stockTag = stock?.level === 'in-stock' && stock.label === 'In stock';
+  const tag = badge ?? (stockTag ? stock.label : undefined);
   return (
     <article className={styles.card} data-actions={actions ? '' : undefined}>
       <div className={styles.media}>
@@ -65,7 +67,7 @@ export function ProductCard({
           loading={loading}
           decoding="async"
         />
-        {badge && <p className={styles.badge}>{badge}</p>}
+        {tag && <p className={styles.badge}>{tag}</p>}
       </div>
       <div className={styles.body}>
         <h3 className={styles.name}>
@@ -83,21 +85,9 @@ export function ProductCard({
           {price ?? 'Price on request'}
           {price && priceNote && <span className={styles.priceNote}> {priceNote}</span>}
         </p>
-        {stock && <StockStatus {...stock} />}
+        {stock && !(stockTag && !badge) && <StockStatus {...stock} />}
       </div>
       {actions && <div className={styles.actions}>{actions}</div>}
-      <span className={styles.go} aria-hidden="true">
-        <svg
-          viewBox="0 0 24 24"
-          width="16"
-          height="16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
-      </span>
     </article>
   );
 }

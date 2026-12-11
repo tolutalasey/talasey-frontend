@@ -10,10 +10,20 @@ export interface TrustPoint {
   href?: string;
 }
 
+interface TrustStripProps {
+  points: readonly TrustPoint[];
+  label: string;
+  // Centred: the icon, title and words stacked on white, as on the homepage.
+  look?: 'cards' | 'centred';
+}
+
 // The reasons to buy here, laid out like the "Why choose a Talasey pergola" brochure page.
-export function TrustStrip({ points, label }: { points: readonly TrustPoint[]; label: string }) {
+export function TrustStrip({ points, label, look = 'cards' }: TrustStripProps) {
   return (
-    <section className={styles.strip} aria-label={label}>
+    <section
+      className={look === 'centred' ? `${styles.strip} ${styles.centred}` : styles.strip}
+      aria-label={label}
+    >
       <ul className={styles.list}>
         {points.map(({ icon, title, text, href }) => {
           const Icon = ICONS[icon];

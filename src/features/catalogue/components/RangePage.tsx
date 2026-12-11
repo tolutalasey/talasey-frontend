@@ -106,143 +106,145 @@ export function RangePage({ range, curated, listing, params, lead, samples = [] 
 
   return (
     <article className={styles.rangePage}>
-      <PageBreadcrumbs items={crumbs} />
-      <header className={styles.rangeHeader}>
-        <div className={`frame ${styles.headerText}`}>
-          {curated && <p className="eyebrow">{range.name}</p>}
-          <h1>{curated?.h1 ?? range.h1}</h1>
-          {paragraphsOf(curated?.intro ?? range.description ?? range.intro).map((paragraph) => (
-            <p key={paragraph} className={styles.intro}>
-              {paragraph}
-            </p>
-          ))}
-          {price && <p className={styles.priceLine}>{price}</p>}
-          <p className={styles.headerActions}>
-            {range.headerAction && (
-              <a href={range.headerAction.href} className="button">
-                {range.headerAction.label}
-              </a>
-            )}
-            {inRange > 0 && (
-              <a
-                href="#results-title"
-                className={range.headerAction ? 'button-secondary' : 'button'}
-              >
-                View all products
-              </a>
-            )}
-            {offersSamples(range.slug) && (
-              <NextLink href="/samples/" className="button-secondary">
-                Order free samples
-              </NextLink>
-            )}
-          </p>
-        </div>
-        <div className={styles.headerPhoto}>
-          {range.slides?.length ? (
-            <RangeSlides name={range.name} photos={range.slides} />
-          ) : (
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              width={photo.width}
-              height={photo.height}
-              sizes="(min-width: 64rem) 55vw, 100vw"
-              priority
-            />
-          )}
-        </div>
-      </header>
-      {video && <VideoPlayer youtube={video} title={range.h1} />}
-      {lead}
-      {listing.stocked.length > 0 && (
-        <nav aria-label={`More ${range.name.toLowerCase()}`} className={styles.curated}>
-          <ul>
-            <li>
-              <NextLink href={base} aria-current={curated ? undefined : 'page'}>
-                All {range.name.toLowerCase()}
-              </NextLink>
-            </li>
-            {listing.stocked.map((page) => (
-              <li key={page.slug}>
-                <NextLink
-                  href={curatedPath(range, page)}
-                  aria-current={page.slug === curated?.slug ? 'page' : undefined}
-                >
-                  {page.name}
-                </NextLink>
-              </li>
+      <div className={styles.rangeTop}>
+        <PageBreadcrumbs items={crumbs} />
+        <header className={styles.rangeHeader}>
+          <div className={styles.headerText}>
+            {curated && <p className="eyebrow">{range.name}</p>}
+            <h1>{curated?.h1 ?? range.h1}</h1>
+            {paragraphsOf(curated?.intro ?? range.description ?? range.intro).map((paragraph) => (
+              <p key={paragraph} className={styles.intro}>
+                {paragraph}
+              </p>
             ))}
-          </ul>
-        </nav>
-      )}
-
-      {inRange === 0 ? (
-        <RangeGallery
-          name={range.name}
-          items={gallery}
-          withEnquiry={!range.enquiry}
-          samples={offersSamples(range.slug)}
-        />
-      ) : (
-        <div className={styles.layout}>
-          <FilterForm
-            action={base}
-            facets={facets}
-            sort={params.sort ?? 'relevance'}
-            applied={applied}
-            curated={targets}
-          />
-          <section aria-labelledby="results-title" className={styles.results}>
-            <div className={styles.resultsBar}>
-              <h2 id="results-title" className={styles.resultsTitle}>
-                Products
-              </h2>
-              <p role="status" className={styles.total}>
-                {productCount(result.total)}
-              </p>
-            </div>
-            <ActiveFilters
-              facets={facets}
-              removeHref={(facet, slug) =>
-                hrefWith({ filters: withoutFilter(current.filters, facet, slug), page: 1 })
-              }
-              clearHref={base}
-            />
-            {result.total === 0 ? (
-              <p className={`frame ${styles.noMatch}`}>
-                No products match {hasFilters(current.filters) ? 'these filters' : 'yet'}.{' '}
-                <NextLink href={base}>Clear filters</NextLink>
-              </p>
+            {price && <p className={styles.priceLine}>{price}</p>}
+            <p className={styles.headerActions}>
+              {range.headerAction && (
+                <a href={range.headerAction.href} className="button">
+                  {range.headerAction.label}
+                </a>
+              )}
+              {inRange > 0 && (
+                <a
+                  href="#results-title"
+                  className={range.headerAction ? 'button-secondary' : 'button'}
+                >
+                  View all products
+                </a>
+              )}
+              {offersSamples(range.slug) && (
+                <NextLink href="/samples/" className="button-secondary">
+                  Order free samples
+                </NextLink>
+              )}
+            </p>
+          </div>
+          <div className={styles.headerPhoto}>
+            {range.slides?.length ? (
+              <RangeSlides name={range.name} photos={range.slides} />
             ) : (
-              <ProductGrid
-                products={ordered.hits}
-                label={curated?.h1 ?? range.h1}
-                eager={4}
-                byColour={{ offers: samples }}
-                fit={range.cardPhotos}
-                last={bespokeCard}
-                insert={
-                  restHeading
-                    ? {
-                        after: ordered.exact,
-                        content: <h3 className={styles.restHeading}>{restHeading}</h3>,
-                        full: true,
-                      }
-                    : offersSamples(range.slug)
-                      ? { after: 4, content: <SamplesCard /> }
-                      : undefined
-                }
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                width={photo.width}
+                height={photo.height}
+                sizes="(min-width: 64rem) 55vw, 100vw"
+                priority
               />
             )}
-            <Pagination
-              page={result.page}
-              pageCount={result.pageCount}
-              hrefFor={(page) => hrefWith({ page })}
+          </div>
+        </header>
+        {video && <VideoPlayer youtube={video} title={range.h1} />}
+        {lead}
+        {listing.stocked.length > 0 && (
+          <nav aria-label={`More ${range.name.toLowerCase()}`} className={styles.curated}>
+            <ul>
+              <li>
+                <NextLink href={base} aria-current={curated ? undefined : 'page'}>
+                  All {range.name.toLowerCase()}
+                </NextLink>
+              </li>
+              {listing.stocked.map((page) => (
+                <li key={page.slug}>
+                  <NextLink
+                    href={curatedPath(range, page)}
+                    aria-current={page.slug === curated?.slug ? 'page' : undefined}
+                  >
+                    {page.name}
+                  </NextLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        {inRange === 0 ? (
+          <RangeGallery
+            name={range.name}
+            items={gallery}
+            withEnquiry={!range.enquiry}
+            samples={offersSamples(range.slug)}
+          />
+        ) : (
+          <div className={styles.layout}>
+            <FilterForm
+              action={base}
+              facets={facets}
+              sort={params.sort ?? 'relevance'}
+              applied={applied}
+              curated={targets}
             />
-          </section>
-        </div>
-      )}
+            <section aria-labelledby="results-title" className={styles.results}>
+              <div className={styles.resultsBar}>
+                <h2 id="results-title" className={styles.resultsTitle}>
+                  Products
+                </h2>
+                <p role="status" className={styles.total}>
+                  {productCount(result.total)}
+                </p>
+              </div>
+              <ActiveFilters
+                facets={facets}
+                removeHref={(facet, slug) =>
+                  hrefWith({ filters: withoutFilter(current.filters, facet, slug), page: 1 })
+                }
+                clearHref={base}
+              />
+              {result.total === 0 ? (
+                <p className={`frame ${styles.noMatch}`}>
+                  No products match {hasFilters(current.filters) ? 'these filters' : 'yet'}.{' '}
+                  <NextLink href={base}>Clear filters</NextLink>
+                </p>
+              ) : (
+                <ProductGrid
+                  products={ordered.hits}
+                  label={curated?.h1 ?? range.h1}
+                  eager={4}
+                  byColour={{ offers: samples }}
+                  fit={range.cardPhotos}
+                  last={bespokeCard}
+                  insert={
+                    restHeading
+                      ? {
+                          after: ordered.exact,
+                          content: <h3 className={styles.restHeading}>{restHeading}</h3>,
+                          full: true,
+                        }
+                      : offersSamples(range.slug)
+                        ? { after: 4, content: <SamplesCard /> }
+                        : undefined
+                  }
+                />
+              )}
+              <Pagination
+                page={result.page}
+                pageCount={result.pageCount}
+                hrefFor={(page) => hrefWith({ page })}
+              />
+            </section>
+          </div>
+        )}
+      </div>
 
       {range.bespoke && (
         <section

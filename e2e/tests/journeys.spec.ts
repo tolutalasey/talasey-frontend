@@ -103,11 +103,12 @@ test.describe('without JavaScript', () => {
     );
   });
 
-  test('filters with the Show results button', async ({ page }) => {
+  test('filters with the View results button', async ({ page }) => {
     await page.goto('/fire-pits/');
-    await page.getByText('Filter and sort').click();
-    await page.getByLabel('Sort by').selectOption('price-high');
-    await page.getByRole('button', { name: 'Show results' }).click();
+    await page.getByText('More Filters & Sort').click();
+    await page.getByText('Sort', { exact: true }).click();
+    await page.getByLabel('Price, high to low').check();
+    await page.getByRole('button', { name: 'View results' }).click();
     await expect(page).toHaveURL('/fire-pits/?sort=price-high');
     const names = await page
       .getByRole('list', { name: 'Fire pits' })

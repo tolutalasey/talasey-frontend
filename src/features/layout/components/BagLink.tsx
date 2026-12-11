@@ -8,10 +8,7 @@ export function BagLink({ count }: { count: number }) {
   const label = count > 0 ? `Your bag, ${count} ${count === 1 ? 'item' : 'items'}` : 'Your bag';
   return (
     <NextLink href="/basket/" className={styles.bag} aria-label={label}>
-      <BagIcon width={22} height={22} strokeWidth={1.6} />
-      <span className={styles.bagWord} aria-hidden="true">
-        Bag
-      </span>
+      <BagIcon width={24} height={24} strokeWidth={1.6} />
       {count > 0 && (
         <span className={styles.count} aria-hidden="true">
           {count}
